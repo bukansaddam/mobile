@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
@@ -12,9 +13,11 @@ import 'package:akar/features/linmas/activation/data/models/pending_activation_r
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
 import 'package:akar/features/linmas/activation/data/mappers/activation_run_mapper.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_submission_entity.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/delete_activation_report_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_runs_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_submissions_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/submit_activation_report_usecase.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/update_activation_report_usecase.dart';
 import 'package:akar/utils/app_logger.dart';
 
 part 'activation_event.dart';
@@ -24,6 +27,8 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
   final GetActivationRunsUsecase getActivationRunsUsecase;
   final GetActivationSubmissionsUsecase getActivationSubmissionsUsecase;
   final SubmitActivationReportUsecase submitActivationReportUsecase;
+  final UpdateActivationReportUsecase? updateActivationReportUsecase;
+  final DeleteActivationReportUsecase? deleteActivationReportUsecase;
   final ActivationPendingReportLocalDatasource pendingReportStore;
   final OfflineQueueLocalDatasource? offlineQueue;
   final AuthLocalDatasource authLocalDatasource;
@@ -33,6 +38,8 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
     required this.getActivationRunsUsecase,
     required this.getActivationSubmissionsUsecase,
     required this.submitActivationReportUsecase,
+    this.updateActivationReportUsecase,
+    this.deleteActivationReportUsecase,
     required this.pendingReportStore,
     this.offlineQueue,
     required this.authLocalDatasource,
@@ -48,6 +55,14 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
     on<ResetActivationFiltersEvent>(_onResetFilters);
     on<AddActivationReportEvent>(_onAddReport);
     on<SubmitActivationReportApiEvent>(_onSubmitApiReport);
+    on<UpdateActivationSubmissionApiEvent>(
+      _onUpdateSubmission,
+      transformer: _droppable(),
+    );
+    on<DeleteActivationSubmissionApiEvent>(
+      _onDeleteSubmission,
+      transformer: _droppable(),
+    );
     on<SyncPendingReportsEvent>(_onSyncPendingReports);
     on<DeletePendingReportEvent>(_onDeletePendingReport);
 
@@ -121,18 +136,52 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
         emit(state.copyWith(isLoadingSubmissions: false));
       },
       (submissions) {
-        final reports = submissions.map(_toReport).toList();
-        final activities = state.activities
-            .map(
-              (activity) => activity.id == event.participantId
-                  ? activity.copyWith(reports: reports)
-                  : activity,
-            )
-            .toList();
         emit(
-          state.copyWith(activities: activities, isLoadingSubmissions: false),
+          _applySubmissionsForParticipant(
+            participantId: event.participantId,
+            submissions: submissions,
+            isLoadingSubmissions: false,
+          ),
         );
       },
+    );
+  }
+
+  ActivationState _applySubmissionsForParticipant({
+    required String participantId,
+    required List<ActivationSubmissionEntity> submissions,
+    bool? isLoadingSubmissions,
+    bool? isMutatingSubmission,
+    bool clearSubmissionActionError = false,
+    int? targetDone,
+    int? totalTarget,
+    bool clampCompletedStepsToList = false,
+  }) {
+    final reports = submissions.map(_toReport).toList();
+    final updatedMap = Map<String, List<ActivationSubmissionEntity>>.from(
+      state.submissionsByParticipant,
+    )..[participantId] = submissions;
+
+    final activities = state.activities.map((activity) {
+      if (activity.id != participantId) return activity;
+      final newTotal = totalTarget ?? activity.totalSteps;
+      var newCompleted = targetDone ?? activity.completedSteps;
+      if (clampCompletedStepsToList && newCompleted > submissions.length) {
+        newCompleted = submissions.length.clamp(0, newTotal);
+      }
+      return activity.copyWith(
+        reports: reports,
+        completedSteps: newCompleted,
+        totalSteps: newTotal,
+      );
+    }).toList();
+
+    return state.copyWith(
+      activities: activities,
+      submissionsByParticipant: updatedMap,
+      isLoadingSubmissions: isLoadingSubmissions,
+      isMutatingSubmission: isMutatingSubmission,
+      clearSubmissionActionError: clearSubmissionActionError,
     );
   }
 
@@ -227,6 +276,165 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
 
       emit(state.copyWith(activities: activities));
     }
+
+    event.onSuccess?.call();
+  }
+
+  Future<void> _onUpdateSubmission(
+    UpdateActivationSubmissionApiEvent event,
+    Emitter<ActivationState> emit,
+  ) async {
+    if (state.isMutatingSubmission) return;
+    final usecase = updateActivationReportUsecase;
+    if (usecase == null) {
+      const msg = 'Layanan edit laporan belum tersedia';
+      emit(state.copyWith(submissionActionError: msg));
+      event.onError?.call(msg);
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isMutatingSubmission: true,
+        clearSubmissionActionError: true,
+      ),
+    );
+
+    final result = await usecase(
+      participantId: event.participantId,
+      submissionId: event.submissionId,
+      attachments: event.attachments,
+      notes: event.notes,
+      receiverNik: event.receiverNik,
+      receiverName: event.receiverName,
+    );
+
+    if (result.isLeft) {
+      final msg = result.left.message;
+      AppLogger.e('[ACTIVATION_BLOC] Update submission failed: $msg');
+      emit(
+        state.copyWith(
+          isMutatingSubmission: false,
+          submissionActionError: msg,
+        ),
+      );
+      event.onError?.call(msg);
+      return;
+    }
+
+    final updated = result.right;
+    final pid = event.participantId.toString();
+    final reloadResult = await getActivationSubmissionsUsecase(
+      participantId: pid,
+    );
+
+    reloadResult.fold(
+      (failure) {
+        AppLogger.w(
+          '[ACTIVATION_BLOC] Reload submissions after update failed: ${failure.message}',
+        );
+        final currentList = state.submissionsForParticipant(pid);
+        final replaced = currentList
+            .map((item) => item.id == updated.id ? updated : item)
+            .toList();
+        emit(
+          _applySubmissionsForParticipant(
+            participantId: pid,
+            submissions: replaced,
+            isMutatingSubmission: false,
+            targetDone: updated.targetDone,
+            totalTarget: updated.totalTarget,
+          ),
+        );
+      },
+      (submissions) {
+        emit(
+          _applySubmissionsForParticipant(
+            participantId: pid,
+            submissions: submissions,
+            isMutatingSubmission: false,
+            targetDone: updated.targetDone,
+            totalTarget: updated.totalTarget,
+          ),
+        );
+      },
+    );
+
+    event.onSuccess?.call();
+  }
+
+  Future<void> _onDeleteSubmission(
+    DeleteActivationSubmissionApiEvent event,
+    Emitter<ActivationState> emit,
+  ) async {
+    if (state.isMutatingSubmission) return;
+    final usecase = deleteActivationReportUsecase;
+    if (usecase == null) {
+      const msg = 'Layanan hapus laporan belum tersedia';
+      emit(state.copyWith(submissionActionError: msg));
+      event.onError?.call(msg);
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        isMutatingSubmission: true,
+        clearSubmissionActionError: true,
+      ),
+    );
+
+    final result = await usecase(
+      participantId: event.participantId,
+      submissionId: event.submissionId,
+    );
+
+    if (result.isLeft) {
+      final msg = result.left.message;
+      AppLogger.e('[ACTIVATION_BLOC] Delete submission failed: $msg');
+      emit(
+        state.copyWith(
+          isMutatingSubmission: false,
+          submissionActionError: msg,
+        ),
+      );
+      event.onError?.call(msg);
+      return;
+    }
+
+    final pid = event.participantId.toString();
+    final reloadResult = await getActivationSubmissionsUsecase(
+      participantId: pid,
+    );
+
+    reloadResult.fold(
+      (failure) {
+        AppLogger.w(
+          '[ACTIVATION_BLOC] Reload submissions after delete failed: ${failure.message}',
+        );
+        final remaining = state
+            .submissionsForParticipant(pid)
+            .where((item) => item.id != event.submissionId)
+            .toList();
+        emit(
+          _applySubmissionsForParticipant(
+            participantId: pid,
+            submissions: remaining,
+            isMutatingSubmission: false,
+            clampCompletedStepsToList: true,
+          ),
+        );
+      },
+      (submissions) {
+        emit(
+          _applySubmissionsForParticipant(
+            participantId: pid,
+            submissions: submissions,
+            isMutatingSubmission: false,
+            clampCompletedStepsToList: true,
+          ),
+        );
+      },
+    );
 
     event.onSuccess?.call();
   }
@@ -537,5 +745,55 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
 
       emit(state.copyWith(activities: activities));
     }
+  }
+
+  static EventTransformer<E> _droppable<E>() {
+    return (events, mapper) {
+      late final StreamController<E> controller;
+      StreamSubscription<E>? activeSubscription;
+      StreamSubscription<E>? sourceSubscription;
+      var isSourceDone = false;
+
+      controller = StreamController<E>(
+        sync: true,
+        onListen: () {
+          sourceSubscription = events.listen(
+            (event) {
+              if (activeSubscription != null) return;
+              var isDone = false;
+              activeSubscription = mapper(event).listen(
+                controller.add,
+                onError: controller.addError,
+                onDone: () {
+                  isDone = true;
+                  activeSubscription = null;
+                  if (isSourceDone && !controller.isClosed) {
+                    controller.close();
+                  }
+                },
+              );
+              if (isDone) {
+                activeSubscription = null;
+              }
+            },
+            onError: controller.addError,
+            onDone: () {
+              isSourceDone = true;
+              if (activeSubscription == null && !controller.isClosed) {
+                controller.close();
+              }
+            },
+          );
+        },
+        onCancel: () async {
+          await activeSubscription?.cancel();
+          activeSubscription = null;
+          await sourceSubscription?.cancel();
+          sourceSubscription = null;
+        },
+      );
+
+      return controller.stream;
+    };
   }
 }

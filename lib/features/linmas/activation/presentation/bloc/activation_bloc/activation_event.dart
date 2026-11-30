@@ -131,3 +131,52 @@ class DeletePendingReportEvent extends ActivationEvent {
   @override
   List<Object?> get props => [id];
 }
+
+class UpdateActivationSubmissionApiEvent extends ActivationEvent {
+  final int participantId;
+  final int submissionId;
+  final List<File> attachments;
+  final String? notes;
+  final String? receiverNik;
+  final String? receiverName;
+  final VoidCallback? onSuccess;
+  final void Function(String message)? onError;
+
+  const UpdateActivationSubmissionApiEvent({
+    required this.participantId,
+    required this.submissionId,
+    this.attachments = const [],
+    this.notes,
+    this.receiverNik,
+    this.receiverName,
+    this.onSuccess,
+    this.onError,
+  });
+
+  @override
+  List<Object?> get props => [
+    participantId,
+    submissionId,
+    attachments.map((file) => file.path).toList(),
+    notes,
+    receiverNik,
+    receiverName,
+  ];
+}
+
+class DeleteActivationSubmissionApiEvent extends ActivationEvent {
+  final int participantId;
+  final int submissionId;
+  final VoidCallback? onSuccess;
+  final void Function(String message)? onError;
+
+  const DeleteActivationSubmissionApiEvent({
+    required this.participantId,
+    required this.submissionId,
+    this.onSuccess,
+    this.onError,
+  });
+
+  @override
+  List<Object?> get props => [participantId, submissionId];
+}

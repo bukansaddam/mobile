@@ -144,9 +144,11 @@ import 'package:akar/features/linmas/activation/data/datasources/activation_pend
 import 'package:akar/features/linmas/activation/data/datasources/activation_remote_datasource.dart';
 import 'package:akar/features/linmas/activation/data/repositories/activation_repository_impl.dart';
 import 'package:akar/features/linmas/activation/domain/repositories/activation_repository.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/delete_activation_report_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_runs_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_submissions_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/submit_activation_report_usecase.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/update_activation_report_usecase.dart';
 
 // Announcement
 import 'package:akar/features/linmas/announcement/data/datasources/announcement_remote_datasource.dart';
@@ -600,12 +602,20 @@ Future<void> init() async {
   sl.registerLazySingleton<SubmitActivationReportUsecase>(
     () => SubmitActivationReportUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateActivationReportUsecase>(
+    () => UpdateActivationReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteActivationReportUsecase>(
+    () => DeleteActivationReportUsecase(sl()),
+  );
 
   sl.registerFactory<ActivationBloc>(
     () => ActivationBloc(
       getActivationRunsUsecase: sl(),
       getActivationSubmissionsUsecase: sl(),
       submitActivationReportUsecase: sl(),
+      updateActivationReportUsecase: sl(),
+      deleteActivationReportUsecase: sl(),
       pendingReportStore: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),

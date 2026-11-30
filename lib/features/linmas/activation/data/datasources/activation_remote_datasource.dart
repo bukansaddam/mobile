@@ -30,10 +30,31 @@ abstract class ActivationRemoteDatasource {
     String? idempotencyKey,
     bool skipMediaPreparation = false,
   });
+
+  Future<ActivationSubmissionResponseModel> updateActivationReport({
+    required int participantId,
+    required int submissionId,
+    List<File> attachments = const [],
+    String? notes,
+    String? receiverNik,
+    String? receiverName,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<void> deleteActivationReport({
+    required int participantId,
+    required int submissionId,
+  });
 }
 
 class ActivationRemoteDatasourceImpl extends BaseRemoteDataSource
     implements ActivationRemoteDatasource {
+  final Dio? _dioOverride;
+
+  ActivationRemoteDatasourceImpl({Dio? dio}) : _dioOverride = dio;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
   @override
   Future<ActivationRunResponseModel> getActivationRuns({
     int? page,
@@ -89,25 +110,19 @@ class ActivationRemoteDatasourceImpl extends BaseRemoteDataSource
 
   static const String _attachmentsField = 'files[]';
 
-  Future<FormData> _createFormData({
-    required List<File> attachments,
+  Map<String, dynamic> _buildPayloadMap({
     String? notes,
     String? receiverNik,
     String? receiverName,
-  }) async {
-    final map = <String, dynamic>{
-      _attachmentsField: [
-        for (final file in attachments)
-          await MultipartFile.fromFile(
-            file.path,
-            filename: file.path.split('/').last,
-            contentType: _mediaTypeOf(file.path),
-          ),
-      ],
-    };
+    bool includeEmptyNotes = false,
+  }) {
+    final map = <String, dynamic>{};
 
-    if (notes != null && notes.trim().isNotEmpty) {
-      map['notes'] = notes.trim();
+    if (notes != null) {
+      final trimmedNotes = notes.trim();
+      if (trimmedNotes.isNotEmpty || includeEmptyNotes) {
+        map['notes'] = trimmedNotes;
+      }
     }
     if (receiverNik != null && receiverNik.trim().isNotEmpty) {
       map['receiver_nik'] = receiverNik.trim();
@@ -116,7 +131,52 @@ class ActivationRemoteDatasourceImpl extends BaseRemoteDataSource
       map['receiver_name'] = receiverName.trim();
     }
 
+    return map;
+  }
+
+  Future<FormData> _createFormData({
+    required List<File> attachments,
+    String? notes,
+    String? receiverNik,
+    String? receiverName,
+    bool includeEmptyNotes = false,
+  }) async {
+    final map = _buildPayloadMap(
+      notes: notes,
+      receiverNik: receiverNik,
+      receiverName: receiverName,
+      includeEmptyNotes: includeEmptyNotes,
+    );
+    map[_attachmentsField] = [
+      for (final file in attachments)
+        await MultipartFile.fromFile(
+          file.path,
+          filename: file.path.split('/').last,
+          contentType: _mediaTypeOf(file.path),
+        ),
+    ];
+
     return FormData.fromMap(map);
+  }
+
+  ActivationSubmissionResponseModel _parseSubmissionResponse(dynamic json) {
+    if (json is Map<String, dynamic>) {
+      return ActivationSubmissionResponseModel(
+        success: true,
+        data: ActivationSubmissionDataModel.fromJson(
+          _normalizeSubmission(json),
+        ),
+      );
+    }
+    if (json is Map) {
+      return ActivationSubmissionResponseModel(
+        success: true,
+        data: ActivationSubmissionDataModel.fromJson(
+          _normalizeSubmission(Map<String, dynamic>.from(json)),
+        ),
+      );
+    }
+    return const ActivationSubmissionResponseModel();
   }
 
   DioMediaType _mediaTypeOf(String path) {
@@ -249,17 +309,7 @@ class ActivationRemoteDatasourceImpl extends BaseRemoteDataSource
           ),
           options: requestOptions,
         ),
-        fromJson: (json) {
-          if (json is Map<String, dynamic>) {
-            return ActivationSubmissionResponseModel(
-              success: true,
-              data: ActivationSubmissionDataModel.fromJson(
-                _normalizeSubmission(json),
-              ),
-            );
-          }
-          return const ActivationSubmissionResponseModel();
-        },
+        fromJson: _parseSubmissionResponse,
       );
 
       if (response.success && response.data != null) {
@@ -272,6 +322,92 @@ class ActivationRemoteDatasourceImpl extends BaseRemoteDataSource
       }
     } catch (e, s) {
       AppLogger.e('[ACTIVATION_DS] Error in submitActivationReport: $e', e, s);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ActivationSubmissionResponseModel> updateActivationReport({
+    required int participantId,
+    required int submissionId,
+    List<File> attachments = const [],
+    String? notes,
+    String? receiverNik,
+    String? receiverName,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final endpoint = ApiConstants.participantSubmissionDetail(
+        participantId,
+        submissionId,
+      );
+      final prepared = attachments.isEmpty || skipMediaPreparation
+          ? attachments
+          : await ImageCompressHelper.prepareMediaFiles(
+              attachments,
+              resolveDeviceLocationIfMissing: true,
+            );
+
+      final response = await handleRequest<ActivationSubmissionResponseModel>(
+        () async {
+          if (prepared.isEmpty) {
+            return dio.patch(
+              endpoint,
+              data: _buildPayloadMap(
+                notes: notes,
+                receiverNik: receiverNik,
+                receiverName: receiverName,
+                includeEmptyNotes: true,
+              ),
+            );
+          }
+          return dio.patch(
+            endpoint,
+            data: await _createFormData(
+              attachments: prepared,
+              notes: notes,
+              receiverNik: receiverNik,
+              receiverName: receiverName,
+              includeEmptyNotes: true,
+            ),
+            options: _uploadOptions.copyWith(contentType: 'multipart/form-data'),
+          );
+        },
+        fromJson: _parseSubmissionResponse,
+      );
+
+      if (response.success && response.data != null) {
+        return response.data!;
+      }
+      throwResponseError(
+        response,
+        fallbackMessage: 'Gagal memperbarui laporan penugasan',
+      );
+    } catch (e, s) {
+      AppLogger.e('[ACTIVATION_DS] Error in updateActivationReport: $e', e, s);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteActivationReport({
+    required int participantId,
+    required int submissionId,
+  }) async {
+    try {
+      final response = await handleRequest<void>(
+        () => dio.delete(
+          ApiConstants.participantSubmissionDetail(participantId, submissionId),
+        ),
+      );
+
+      if (response.success) return;
+      throwResponseError(
+        response,
+        fallbackMessage: 'Gagal menghapus laporan penugasan',
+      );
+    } catch (e, s) {
+      AppLogger.e('[ACTIVATION_DS] Error in deleteActivationReport: $e', e, s);
       rethrow;
     }
   }

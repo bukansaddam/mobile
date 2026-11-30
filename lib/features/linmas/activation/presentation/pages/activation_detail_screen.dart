@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/linmas/activation/data/models/pending_activation_report_model.dart';
+import 'package:akar/features/linmas/activation/domain/entities/activation_submission_entity.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/camera_capture_screen.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -234,7 +236,7 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                 _buildAddressSection(activity),
                 const SizedBox(height: 24),
 
-                _buildReportsSection(context, activity),
+                _buildReportsSection(context, state, activity),
                 const SizedBox(height: 32),
               ],
             ),
@@ -585,20 +587,15 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
 
   Widget _buildReportsSection(
     BuildContext context,
+    ActivationState state,
     ActivationActivity activity,
   ) {
     final colors = context.appColors;
     final timeFormat = DateFormat('dd MMM yyyy, HH:mm');
-    final pendingReports = context
-        .read<ActivationBloc>()
-        .state
-        .pendingReports
+    final pendingReports = state.pendingReports
         .where((report) => report.participantId == activity.id)
         .toList();
-    final isLoadingReports = context
-        .read<ActivationBloc>()
-        .state
-        .isLoadingSubmissions;
+    final isLoadingReports = state.isLoadingSubmissions;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -704,7 +701,7 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: 0.82,
+              childAspectRatio: 0.72,
             ),
             itemCount: pendingReports.length + activity.reports.length,
             itemBuilder: (context, idx) {
@@ -712,7 +709,13 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                 return _buildPendingReportCard(pendingReports[idx], timeFormat);
               }
               final report = activity.reports[idx - pendingReports.length];
-              return _buildReportCard(context, report, activity, timeFormat);
+              return _buildReportCard(
+                context,
+                state,
+                report,
+                activity,
+                timeFormat,
+              );
             },
           ),
       ],
@@ -1071,8 +1074,96 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
     );
   }
 
+  ActivationSubmissionEntity _resolveSubmissionEntity(
+    ActivationState state,
+    ActivationActivity activity,
+    ActivationReport report,
+    int submissionId,
+  ) {
+    final existing = state
+        .submissionsForParticipant(activity.id)
+        .where((item) => item.id == submissionId);
+    if (existing.isNotEmpty) return existing.first;
+
+    return ActivationSubmissionEntity(
+      id: submissionId,
+      receiverNik: report.recipientNik,
+      receiverName: report.recipientName,
+      notes: report.notes,
+      createdAt: report.submittedAt.toIso8601String(),
+      attachments: [
+        for (final url in report.photoUrls)
+          ActivationAttachmentEntity(
+            submissionId: submissionId,
+            mimeType: 'image/jpeg',
+            fileUrl: url,
+          ),
+        for (final url in report.videoUrls)
+          ActivationAttachmentEntity(
+            submissionId: submissionId,
+            mimeType: 'video/mp4',
+            fileUrl: url,
+          ),
+      ],
+    );
+  }
+
+  Future<void> _confirmDeleteSubmission(
+    BuildContext context, {
+    required int participantId,
+    required int submissionId,
+  }) async {
+    final confirmed = await AppDialogs.showConfirmation(
+      context,
+      title: 'Hapus laporan?',
+      message: 'Laporan yang sudah dikirim akan dihapus secara permanen.',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
+    );
+
+    if (!confirmed || !context.mounted) return;
+
+    context.read<ActivationBloc>().add(
+      DeleteActivationSubmissionApiEvent(
+        participantId: participantId,
+        submissionId: submissionId,
+        onSuccess: () {
+          if (!context.mounted) return;
+          final colors = context.appColors;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Laporan berhasil dihapus',
+                style: TextStyle(color: colors.onPrimary),
+              ),
+              backgroundColor: colors.primary,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+        onError: (message) {
+          if (!context.mounted) return;
+          final colors = context.appColors;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                message,
+                style: TextStyle(color: colors.onErrorSolid),
+              ),
+              backgroundColor: colors.errorSolid,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildReportCard(
     BuildContext context,
+    ActivationState state,
     ActivationReport report,
     ActivationActivity activity,
     DateFormat timeFormat,
@@ -1082,6 +1173,14 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
     const mediaFg = Color(0xFFFFFFFF); // media-overlay
     const mediaCountScrim = Color(0xBF000000); // media-overlay
     const mediaBadgeScrim = Color(0xB3000000); // media-overlay
+    final participantId = int.tryParse(activity.id);
+    final submissionId = int.tryParse(report.id);
+    final canModify =
+        ReportMutationPolicy.canModifyActivationStatus(activity.status) &&
+        participantId != null &&
+        participantId > 0 &&
+        submissionId != null &&
+        submissionId > 0;
 
     return Container(
       decoration: BoxDecoration(
@@ -1258,6 +1357,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                     children: [
                       Text(
                         timeFormat.format(report.submittedAt),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelSmall.copyWith(
                           fontSize: 10,
                           color: colors.textMuted,
@@ -1284,6 +1385,63 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      if (canModify) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            IconButton(
+                              tooltip: 'Edit',
+                              onPressed: state.isMutatingSubmission
+                                  ? null
+                                  : () {
+                                      final submission =
+                                          _resolveSubmissionEntity(
+                                            state,
+                                            activity,
+                                            report,
+                                            submissionId,
+                                          );
+                                      AddReportBottomSheet.show(
+                                        context,
+                                        activity: activity,
+                                        initialSubmission: submission,
+                                      );
+                                    },
+                              constraints: const BoxConstraints(
+                                minWidth: 48,
+                                minHeight: 48,
+                              ),
+                              padding: EdgeInsets.zero,
+                              icon: Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: colors.primary,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Hapus',
+                              onPressed: state.isMutatingSubmission
+                                  ? null
+                                  : () => _confirmDeleteSubmission(
+                                      context,
+                                      participantId: participantId,
+                                      submissionId: submissionId,
+                                    ),
+                              constraints: const BoxConstraints(
+                                minWidth: 48,
+                                minHeight: 48,
+                              ),
+                              padding: EdgeInsets.zero,
+                              icon: Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: colors.error,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ],

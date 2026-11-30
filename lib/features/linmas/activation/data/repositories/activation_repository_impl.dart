@@ -72,4 +72,48 @@ class ActivationRepositoryImpl implements ActivationRepository {
       return Left(ErrorUtils.toFailure(e));
     }
   }
+
+  @override
+  Future<Either<Failure, ActivationSubmissionEntity>> updateActivationReport({
+    required int participantId,
+    required int submissionId,
+    List<File> attachments = const [],
+    String? notes,
+    String? receiverNik,
+    String? receiverName,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final responseModel = await remoteDatasource.updateActivationReport(
+        participantId: participantId,
+        submissionId: submissionId,
+        attachments: attachments,
+        notes: notes,
+        receiverNik: receiverNik,
+        receiverName: receiverName,
+        skipMediaPreparation: skipMediaPreparation,
+      );
+      return Right(responseModel.toDomain());
+    } on FileSecurityException catch (e) {
+      return Left(ValidationFailure(e.message));
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteActivationReport({
+    required int participantId,
+    required int submissionId,
+  }) async {
+    try {
+      await remoteDatasource.deleteActivationReport(
+        participantId: participantId,
+        submissionId: submissionId,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
 }
