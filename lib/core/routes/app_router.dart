@@ -15,6 +15,7 @@ import 'package:akar/features/linmas/demografi/presentation/pages/demografi_list
 import 'package:akar/features/linmas/demografi/tokoh/presentation/pages/add_tokoh_screen.dart';
 import 'package:akar/features/linmas/demografi/institusi/presentation/pages/add_institusi_screen.dart';
 import 'package:akar/features/linmas/demografi/organisasi/presentation/pages/add_organisasi_screen.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/bank_sampah_list_screen.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/add_bank_sampah_report_screen.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
@@ -446,7 +447,12 @@ class AppRouter {
       GoRoute(
         path: tambahBankSampahPath,
         name: tambahBankSampah,
-        builder: (context, state) => const AddBankSampahReportScreen(),
+        builder: (context, state) {
+          final initialReport = state.extra is BankSampahReportEntity
+              ? state.extra as BankSampahReportEntity
+              : null;
+          return AddBankSampahReportScreen(initialReport: initialReport);
+        },
       ),
       GoRoute(
         path: laporanInsidentilPath,

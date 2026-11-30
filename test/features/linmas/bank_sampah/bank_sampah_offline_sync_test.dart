@@ -16,6 +16,7 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/add_bank_sampah
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/delete_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_locations_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_reports_usecase.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/usecases/update_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -211,6 +212,7 @@ void main() {
       final bloc = BankSampahBloc(
         getReportsUsecase: GetBankSampahReportsUsecase(mockRepo),
         addReportUsecase: AddBankSampahReportUsecase(mockRepo),
+        updateReportUsecase: UpdateBankSampahReportUsecase(mockRepo),
         deleteReportUsecase: DeleteBankSampahReportUsecase(mockRepo),
         getLocationsUsecase: GetBankSampahLocationsUsecase(mockRepo),
         addLocationUsecase: AddBankSampahLocationUsecase(mockRepo),

@@ -7,12 +7,15 @@ import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
+import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/bank_sampah/core/constants/bank_sampah_constants.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_location_entity.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_card.dart';
+import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_detail_sheet.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_search_sheet.dart';
 
 class BankSampahListScreen extends StatefulWidget {
@@ -390,7 +393,10 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                           final item = filteredList[index];
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 12.0),
-                            child: BankSampahCard(report: item),
+                            child: BankSampahCard(
+                              report: item,
+                              onTap: () => _openReportDetail(context, item),
+                            ),
                           );
                         } else {
                           return Padding(
@@ -417,6 +423,36 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  void _openReportDetail(
+    BuildContext context,
+    BankSampahReportEntity report,
+  ) {
+    BankSampahDetailSheet.show(
+      context,
+      report: report,
+      onEdit: () {
+        Navigator.of(context).pop();
+        context.pushNamed(AppRouter.tambahBankSampah, extra: report);
+      },
+      onDelete: () async {
+        final confirmed = await AppDialogs.showConfirmation(
+          context,
+          title: 'Hapus Setoran Bank Sampah',
+          message:
+              'Apakah Anda yakin ingin menghapus setoran ini? Data yang dihapus tidak dapat dikembalikan.',
+          confirmText: 'Hapus',
+          cancelText: 'Batal',
+          isDestructive: true,
+        );
+        if (!confirmed || !context.mounted) return;
+        Navigator.of(context).pop();
+        context.read<BankSampahBloc>().add(
+          DeleteBankSampahReportEvent(report.id),
+        );
+      },
     );
   }
 

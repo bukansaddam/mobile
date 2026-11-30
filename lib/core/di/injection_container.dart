@@ -107,6 +107,7 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/add_bank_sampah
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/delete_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_locations_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_reports_usecase.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/usecases/update_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/data/datasources/jaga_tanah_remote_datasource.dart';
 import 'package:akar/features/linmas/jaga_tanah/data/repositories/jaga_tanah_repository_impl.dart';
@@ -463,6 +464,9 @@ Future<void> init() async {
   sl.registerLazySingleton<AddBankSampahReportUsecase>(
     () => AddBankSampahReportUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateBankSampahReportUsecase>(
+    () => UpdateBankSampahReportUsecase(sl()),
+  );
   sl.registerLazySingleton<DeleteBankSampahReportUsecase>(
     () => DeleteBankSampahReportUsecase(sl()),
   );
@@ -629,6 +633,7 @@ Future<void> init() async {
     () => BankSampahBloc(
       getReportsUsecase: sl(),
       addReportUsecase: sl(),
+      updateReportUsecase: sl(),
       deleteReportUsecase: sl(),
       getLocationsUsecase: sl(),
       addLocationUsecase: sl(),

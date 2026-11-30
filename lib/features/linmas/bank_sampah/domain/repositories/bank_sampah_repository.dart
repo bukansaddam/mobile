@@ -17,6 +17,10 @@ abstract class BankSampahRepository {
     String? idempotencyKey,
     bool skipMediaPreparation = false,
   });
+  Future<Either<Failure, BankSampahReportEntity>> updateReport(
+    BankSampahReportEntity report, {
+    bool skipMediaPreparation = false,
+  });
   Future<Either<Failure, bool>> deleteReport(String id);
   Future<Either<Failure, List<BankSampahLocationEntity>>> getLocations();
   Future<Either<Failure, BankSampahLocationEntity>> addLocation(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,12 +12,21 @@ import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_rep
 
 class BankSampahDetailSheet extends StatelessWidget {
   final BankSampahReportEntity report;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const BankSampahDetailSheet({super.key, required this.report});
+  const BankSampahDetailSheet({
+    super.key,
+    required this.report,
+    this.onEdit,
+    this.onDelete,
+  });
 
   static Future<void> show(
     BuildContext context, {
     required BankSampahReportEntity report,
+    VoidCallback? onEdit,
+    VoidCallback? onDelete,
   }) {
     final colors = context.appColors;
     return showModalBottomSheet(
@@ -26,7 +36,11 @@ class BankSampahDetailSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => BankSampahDetailSheet(report: report),
+      builder: (context) => BankSampahDetailSheet(
+        report: report,
+        onEdit: onEdit,
+        onDelete: onDelete,
+      ),
     );
   }
 
@@ -94,28 +108,39 @@ class BankSampahDetailSheet extends StatelessWidget {
         ? report.fotoPath!
         : (hasUrlPhoto ? photoUrl : '');
 
-    return SafeArea(
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.9,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: colors.borderStrong,
-                    borderRadius: BorderRadius.circular(10),
+    final canModify = ReportMutationPolicy.canModifyStatus(report.status);
+    final normalizedStatus = report.status.toLowerCase();
+    final statusColor = normalizedStatus == 'verified'
+        ? colors.success
+        : (normalizedStatus == 'rejected' || normalizedStatus == 'ditolak'
+              ? colors.errorDark
+              : colors.earth);
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
+      padding: const EdgeInsets.fromLTRB(20.0, 16.0, 20.0, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 44,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: colors.borderStrong,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
+                  const SizedBox(height: 16),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -489,27 +514,17 @@ class BankSampahDetailSheet extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                (report.status.toLowerCase() == 'verified'
-                                        ? colors.success
-                                        : colors.earth)
-                                    .withValues(alpha: 0.12),
+                            color: statusColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color:
-                                  (report.status.toLowerCase() == 'verified'
-                                          ? colors.success
-                                          : colors.earth)
-                                      .withValues(alpha: 0.3),
+                              color: statusColor.withValues(alpha: 0.3),
                             ),
                           ),
                           child: Text(
                             report.statusLabel,
                             style: AppTextStyles.caption.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: report.status.toLowerCase() == 'verified'
-                                  ? colors.success
-                                  : colors.earth,
+                              color: statusColor,
                             ),
                           ),
                         ),
@@ -544,29 +559,102 @@ class BankSampahDetailSheet extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: colors.textPrimary,
-                    side: BorderSide(color: colors.borderStrong),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 16),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (canModify) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: onDelete,
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                            ),
+                            label: const Text(
+                              'Hapus',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: colors.errorLight,
+                              foregroundColor: colors.error,
+                              side: BorderSide(color: colors.errorBorder),
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: onEdit,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: const Text(
+                              'Ubah',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: colors.onPrimary,
+                              minimumSize: const Size(48, 48),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colors.textPrimary,
+                        side: BorderSide(color: colors.borderStrong),
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Tutup',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                  child: const Text(
-                    'Tutup',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                ),
+                ],
               ),
-              const SizedBox(height: 8),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

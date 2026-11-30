@@ -32,6 +32,19 @@ abstract class BankSampahRemoteDataSource {
     String? idempotencyKey,
     bool skipMediaPreparation = false,
   });
+
+  Future<BankSampahReportModel> updateDeposit({
+    required int id,
+    required int bankId,
+    required String wasteType,
+    required double weightKg,
+    required String reportDate,
+    String? notes,
+    File? photo,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<void> deleteDeposit(int id);
 }
 
 class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
@@ -140,15 +153,14 @@ class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
     }
   }
 
-  @override
-  Future<BankSampahReportModel> addDeposit({
+  Future<Map<String, dynamic>> _buildDepositPayload({
     required int bankId,
     required String wasteType,
     required double weightKg,
     required String reportDate,
     String? notes,
     File? photo,
-    String? idempotencyKey,
+    bool includeEmptyNotes = false,
     bool skipMediaPreparation = false,
   }) async {
     final map = <String, dynamic>{
@@ -157,8 +169,11 @@ class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
       'weight_kg': weightKg,
       'report_date': reportDate,
     };
-    if (notes != null && notes.trim().isNotEmpty) {
-      map['notes'] = notes.trim();
+    if (notes != null) {
+      final trimmedNotes = notes.trim();
+      if (trimmedNotes.isNotEmpty || includeEmptyNotes) {
+        map['notes'] = trimmedNotes;
+      }
     }
     if (photo != null) {
       FileSecurityUtils.validateImageFile(photo);
@@ -174,6 +189,35 @@ class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
         filename: fileName,
       );
     }
+    return map;
+  }
+
+  BankSampahReportModel _parseReportModel(dynamic json) {
+    return BankSampahReportModel.fromJson(
+      json is Map ? Map<String, dynamic>.from(json) : const {},
+    );
+  }
+
+  @override
+  Future<BankSampahReportModel> addDeposit({
+    required int bankId,
+    required String wasteType,
+    required double weightKg,
+    required String reportDate,
+    String? notes,
+    File? photo,
+    String? idempotencyKey,
+    bool skipMediaPreparation = false,
+  }) async {
+    final map = await _buildDepositPayload(
+      bankId: bankId,
+      wasteType: wasteType,
+      weightKg: weightKg,
+      reportDate: reportDate,
+      notes: notes,
+      photo: photo,
+      skipMediaPreparation: skipMediaPreparation,
+    );
 
     final trimmedKey = idempotencyKey?.trim();
     final headers = (trimmedKey != null && trimmedKey.isNotEmpty)
@@ -187,9 +231,7 @@ class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
         data: formData,
         options: Options(contentType: 'multipart/form-data', headers: headers),
       ),
-      fromJson: (json) => BankSampahReportModel.fromJson(
-        json is Map ? Map<String, dynamic>.from(json) : const {},
-      ),
+      fromJson: _parseReportModel,
     );
 
     if (response.success && response.data != null) {
@@ -198,6 +240,65 @@ class BankSampahRemoteDataSourceImpl extends BaseRemoteDataSource
     throwResponseError(
       response,
       fallbackMessage: 'Gagal menambahkan setoran sampah',
+    );
+  }
+
+  @override
+  Future<BankSampahReportModel> updateDeposit({
+    required int id,
+    required int bankId,
+    required String wasteType,
+    required double weightKg,
+    required String reportDate,
+    String? notes,
+    File? photo,
+    bool skipMediaPreparation = false,
+  }) async {
+    final map = await _buildDepositPayload(
+      bankId: bankId,
+      wasteType: wasteType,
+      weightKg: weightKg,
+      reportDate: reportDate,
+      notes: notes,
+      photo: photo,
+      includeEmptyNotes: true,
+      skipMediaPreparation: skipMediaPreparation,
+    );
+
+    final response = await handleRequest<BankSampahReportModel>(
+      () => photo != null
+          ? dio.patch(
+              ApiConstants.bankSampahDepositDetail(id),
+              data: FormData.fromMap(map),
+              options: Options(contentType: 'multipart/form-data'),
+            )
+          : dio.patch(
+              ApiConstants.bankSampahDepositDetail(id),
+              data: map,
+            ),
+      fromJson: _parseReportModel,
+    );
+
+    if (response.success && response.data != null) {
+      return response.data!;
+    }
+    throwResponseError(
+      response,
+      fallbackMessage: 'Gagal memperbarui setoran sampah',
+    );
+  }
+
+  @override
+  Future<void> deleteDeposit(int id) async {
+    final response = await handleRequest<void>(
+      () => dio.delete(ApiConstants.bankSampahDepositDetail(id)),
+    );
+    if (response.success) {
+      return;
+    }
+    throwResponseError(
+      response,
+      fallbackMessage: 'Gagal menghapus setoran sampah',
     );
   }
 }

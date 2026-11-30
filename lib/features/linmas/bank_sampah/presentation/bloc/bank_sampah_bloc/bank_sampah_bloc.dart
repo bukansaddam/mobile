@@ -17,6 +17,7 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/add_bank_sampah
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/delete_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_locations_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_reports_usecase.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/usecases/update_bank_sampah_report_usecase.dart';
 
 part 'bank_sampah_event.dart';
 part 'bank_sampah_state.dart';
@@ -24,6 +25,7 @@ part 'bank_sampah_state.dart';
 class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
   final GetBankSampahReportsUsecase getReportsUsecase;
   final AddBankSampahReportUsecase addReportUsecase;
+  final UpdateBankSampahReportUsecase updateReportUsecase;
   final DeleteBankSampahReportUsecase deleteReportUsecase;
   final GetBankSampahLocationsUsecase getLocationsUsecase;
   final AddBankSampahLocationUsecase addLocationUsecase;
@@ -152,6 +154,7 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
   BankSampahBloc({
     required this.getReportsUsecase,
     required this.addReportUsecase,
+    required this.updateReportUsecase,
     required this.deleteReportUsecase,
     required this.getLocationsUsecase,
     required this.addLocationUsecase,
@@ -163,6 +166,7 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
     on<SetBankSampahFilterEvent>(_onSetFilter);
     on<ResetBankSampahFilterEvent>(_onResetFilter);
     on<CreateBankSampahReportEvent>(_onCreateReport);
+    on<UpdateBankSampahReportEvent>(_onUpdateReport);
     on<DeleteBankSampahReportEvent>(_onDeleteReport);
     on<AddBankSampahLocationEvent>(_onAddLocation);
     on<UpdateBankSampahUserLocationEvent>(_onUpdateUserLocation);
@@ -386,10 +390,39 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
     );
   }
 
+  Future<void> _onUpdateReport(
+    UpdateBankSampahReportEvent event,
+    Emitter<BankSampahState> emit,
+  ) async {
+    if (state is BankSampahActionLoading) return;
+    emit(BankSampahActionLoading());
+    final result = await updateReportUsecase.call(event.report);
+
+    result.fold(
+      (failure) {
+        emit(BankSampahActionFailure(failure.message));
+      },
+      (updated) {
+        final index = listReports.indexWhere((item) => item.id == updated.id);
+        if (index != -1) {
+          listReports[index] = updated;
+        }
+        emit(
+          BankSampahActionSuccess(
+            report: updated,
+            message: 'Laporan bank sampah berhasil diperbarui',
+          ),
+        );
+        add(const RefreshBankSampahReportsEvent());
+      },
+    );
+  }
+
   Future<void> _onDeleteReport(
     DeleteBankSampahReportEvent event,
     Emitter<BankSampahState> emit,
   ) async {
+    if (state is BankSampahActionLoading) return;
     emit(BankSampahActionLoading());
     final result = await deleteReportUsecase.call(event.id);
 

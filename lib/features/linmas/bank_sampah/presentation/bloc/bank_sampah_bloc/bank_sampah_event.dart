@@ -144,6 +144,15 @@ class CreateBankSampahReportEvent extends BankSampahEvent {
   List<Object?> get props => [report];
 }
 
+class UpdateBankSampahReportEvent extends BankSampahEvent {
+  final BankSampahReportEntity report;
+
+  const UpdateBankSampahReportEvent(this.report);
+
+  @override
+  List<Object?> get props => [report];
+}
+
 class DeleteBankSampahReportEvent extends BankSampahEvent {
   final String id;
 

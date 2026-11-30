@@ -76,10 +76,58 @@ class BankSampahRepositoryImpl implements BankSampahRepository {
   }
 
   @override
+  Future<Either<Failure, BankSampahReportEntity>> updateReport(
+    BankSampahReportEntity report, {
+    bool skipMediaPreparation = false,
+  }) async {
+    final reportIdInt = int.tryParse(report.id);
+    if (reportIdInt == null || reportIdInt <= 0) {
+      return const Left(ServerFailure('ID laporan tidak valid.'));
+    }
+
+    final bankIdInt = int.tryParse(report.bankSampahId);
+    if (bankIdInt == null || bankIdInt <= 0) {
+      return const Left(
+        ServerFailure(
+          'Lokasi Bank Sampah tidak valid atau belum dipilih dari server. Silakan pilih kembali unit Bank Sampah.',
+        ),
+      );
+    }
+
+    try {
+      final reportDateStr = DateFormat('yyyy-MM-dd').format(report.createdAt);
+      final file = (report.fotoPath != null && report.fotoPath!.isNotEmpty)
+          ? File(report.fotoPath!)
+          : null;
+      final remoteModel = await remoteDataSource.updateDeposit(
+        id: reportIdInt,
+        bankId: bankIdInt,
+        wasteType: report.jenisSampah,
+        weightKg: report.beratKg,
+        reportDate: reportDateStr,
+        notes: report.catatan.trim(),
+        photo: file,
+        skipMediaPreparation: skipMediaPreparation,
+      );
+      return Right(remoteModel.toDomain());
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, bool>> deleteReport(String id) async {
-    return const Left(
-      ServerFailure('Fitur hapus laporan belum didukung di server.'),
-    );
+    final reportIdInt = int.tryParse(id);
+    if (reportIdInt == null || reportIdInt <= 0) {
+      return const Left(ServerFailure('ID laporan tidak valid.'));
+    }
+
+    try {
+      await remoteDataSource.deleteDeposit(reportIdInt);
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
   }
 
   @override
