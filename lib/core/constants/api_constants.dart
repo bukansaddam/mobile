@@ -261,6 +261,7 @@ class ApiConstants {
     27,
     170,
   ]);
+  static String incidentReportDetail(dynamic id) => '$incidentReports/$id';
   static final String incidentReportsMe = EndpointSecurity.decode(const <int>[
     117,
     79,
@@ -468,6 +469,10 @@ class ApiConstants {
   ]);
   static String participantSubmissions(dynamic id) =>
       '$_subPrefix$id$_subSuffix';
+  static String participantSubmissionDetail(
+    dynamic participantId,
+    dynamic submissionId,
+  ) => '${participantSubmissions(participantId)}/$submissionId';
 
   // Tracking
   static final String position = EndpointSecurity.decode(const <int>[
@@ -519,6 +524,8 @@ class ApiConstants {
     123,
     172,
   ]);
+  static String figureOrganizationDetail(dynamic id) =>
+      '$figureOrganizations/$id';
 
   // Demografi / Tokoh
   static final String figures = EndpointSecurity.decode(const <int>[
@@ -534,6 +541,7 @@ class ApiConstants {
     90,
     167,
   ]);
+  static String figureDetail(dynamic id) => '$figures/$id';
 
   // Demografi / Institusi
   static final String figureInstitutions = EndpointSecurity.decode(const <int>[
@@ -562,6 +570,8 @@ class ApiConstants {
     115,
     102,
   ]);
+  static String figureInstitutionDetail(dynamic id) =>
+      '$figureInstitutions/$id';
 
   // Master Categories
   static final String categories = EndpointSecurity.decode(const <int>[
@@ -747,6 +757,8 @@ class ApiConstants {
     97,
     172,
   ]);
+  static String bankSampahDepositDetail(dynamic id) =>
+      '$bankSampahDeposits/$id';
   static final String bankSampahMap = EndpointSecurity.decode(const <int>[
     117,
     79,
