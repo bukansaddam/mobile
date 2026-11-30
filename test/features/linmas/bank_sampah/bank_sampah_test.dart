@@ -753,6 +753,7 @@ void main() {
 
         final entityToUpdate = updatedReport.toDomain();
         bloc.add(UpdateBankSampahReportEvent(entityToUpdate));
+        bloc.add(UpdateBankSampahReportEvent(entityToUpdate));
         await pumpEventQueue();
         bloc.add(UpdateBankSampahReportEvent(entityToUpdate));
         await pumpEventQueue();
@@ -768,10 +769,21 @@ void main() {
             ),
           ),
         );
+        await pumpEventQueue();
 
+        expect(remoteDataSource.updateCallCount, 1);
+        expect(emitted.whereType<BankSampahActionSuccess>().length, 1);
         expect(emitted.any((s) => s is BankSampahActionLoading), isTrue);
         expect(emitted.any((s) => s is BankSampahActionSuccess), isTrue);
         expect(bloc.totalNilaiRupiah, 75000.0);
+
+        remoteDataSource.updateGate = null;
+        bloc.add(UpdateBankSampahReportEvent(entityToUpdate));
+        await expectLater(
+          bloc.stream,
+          emitsThrough(isA<BankSampahActionSuccess>()),
+        );
+        expect(remoteDataSource.updateCallCount, 2);
       },
     );
 
@@ -800,6 +812,7 @@ void main() {
         addTearDown(sub.cancel);
 
         bloc.add(const DeleteBankSampahReportEvent('362415'));
+        bloc.add(const DeleteBankSampahReportEvent('362415'));
         await pumpEventQueue();
         bloc.add(const DeleteBankSampahReportEvent('362415'));
         await pumpEventQueue();
@@ -815,12 +828,23 @@ void main() {
             ),
           ),
         );
+        await pumpEventQueue();
 
+        expect(remoteDataSource.deleteCallCount, 1);
+        expect(emitted.whereType<BankSampahActionSuccess>().length, 1);
         expect(emitted.any((s) => s is BankSampahActionLoading), isTrue);
         expect(emitted.any((s) => s is BankSampahActionSuccess), isTrue);
         expect(bloc.totalLaporanCount, 0);
         expect(bloc.totalBeratKg, 0.0);
         expect(bloc.totalNilaiRupiah, 0.0);
+
+        remoteDataSource.deleteGate = null;
+        bloc.add(const DeleteBankSampahReportEvent('362415'));
+        await expectLater(
+          bloc.stream,
+          emitsThrough(isA<BankSampahActionSuccess>()),
+        );
+        expect(remoteDataSource.deleteCallCount, 2);
       },
     );
   });

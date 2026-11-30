@@ -166,8 +166,14 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
     on<SetBankSampahFilterEvent>(_onSetFilter);
     on<ResetBankSampahFilterEvent>(_onResetFilter);
     on<CreateBankSampahReportEvent>(_onCreateReport);
-    on<UpdateBankSampahReportEvent>(_onUpdateReport);
-    on<DeleteBankSampahReportEvent>(_onDeleteReport);
+    on<UpdateBankSampahReportEvent>(
+      _onUpdateReport,
+      transformer: _droppable(),
+    );
+    on<DeleteBankSampahReportEvent>(
+      _onDeleteReport,
+      transformer: _droppable(),
+    );
     on<AddBankSampahLocationEvent>(_onAddLocation);
     on<UpdateBankSampahUserLocationEvent>(_onUpdateUserLocation);
     on<GetBankSampahLocationsEvent>(_onGetLocations);
@@ -565,5 +571,55 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
     });
 
     return list;
+  }
+
+  static EventTransformer<E> _droppable<E>() {
+    return (events, mapper) {
+      late final StreamController<E> controller;
+      StreamSubscription<E>? activeSubscription;
+      StreamSubscription<E>? sourceSubscription;
+      var isSourceDone = false;
+
+      controller = StreamController<E>(
+        sync: true,
+        onListen: () {
+          sourceSubscription = events.listen(
+            (event) {
+              if (activeSubscription != null) return;
+              var isDone = false;
+              activeSubscription = mapper(event).listen(
+                controller.add,
+                onError: controller.addError,
+                onDone: () {
+                  isDone = true;
+                  activeSubscription = null;
+                  if (isSourceDone && !controller.isClosed) {
+                    controller.close();
+                  }
+                },
+              );
+              if (isDone) {
+                activeSubscription = null;
+              }
+            },
+            onError: controller.addError,
+            onDone: () {
+              isSourceDone = true;
+              if (activeSubscription == null && !controller.isClosed) {
+                controller.close();
+              }
+            },
+          );
+        },
+        onCancel: () async {
+          await activeSubscription?.cancel();
+          activeSubscription = null;
+          await sourceSubscription?.cancel();
+          sourceSubscription = null;
+        },
+      );
+
+      return controller.stream;
+    };
   }
 }
