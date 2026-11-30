@@ -7,7 +7,7 @@ import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_categ
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:equatable/equatable.dart';
@@ -34,11 +34,11 @@ class CreateJagaTanahBloc
     on<LoadJagaTanahCategoriesEvent>(_onLoadCategories);
     on<SubmitJagaTanahReportEvent>(
       _onSubmit,
-      transformer: droppableJagaTanahTransformer(),
+      transformer: droppableTransformer(),
     );
     on<UpdateJagaTanahReportEvent>(
       _onUpdate,
-      transformer: droppableJagaTanahTransformer(),
+      transformer: droppableTransformer(),
     );
   }
 

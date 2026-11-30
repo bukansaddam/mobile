@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:akar/features/linmas/demografi/core/utils/demografi_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/entities/tokoh_entity.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/add_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/delete_tokoh_usecase.dart';

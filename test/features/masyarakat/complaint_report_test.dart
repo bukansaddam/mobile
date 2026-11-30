@@ -1283,5 +1283,93 @@ void main() {
         expect(poppedResult, isTrue);
       },
     );
+
+    testWidgets(
+      'mengunci PopScope saat proses hapus berlangsung di ComplaintDetailPage',
+      (tester) async {
+        final gate = Completer<void>();
+        final repository = _FakeRepository()
+          ..deleteGate = gate
+          ..detailResult = const Right(
+            ComplaintReportEntity(
+              id: '100',
+              ticketNumber: 'PGD-2026-00100',
+              title: 'Lampu Jalan Padam',
+              description: 'Lampu jalan mati sejak kemarin malam.',
+              status: 'pending',
+            ),
+          );
+
+        if (sl.isRegistered<ComplaintDetailBloc>()) {
+          sl.unregister<ComplaintDetailBloc>();
+        }
+        sl.registerFactory<ComplaintDetailBloc>(
+          () => ComplaintDetailBloc(
+            getComplaintDetail: GetComplaintDetailUsecase(repository),
+            deleteComplaint: DeleteComplaintUsecase(repository),
+          ),
+        );
+        addTearDown(() {
+          if (!gate.isCompleted) gate.complete();
+          if (sl.isRegistered<ComplaintDetailBloc>()) {
+            sl.unregister<ComplaintDetailBloc>();
+          }
+        });
+
+        bool? poppedResult;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () async {
+                    poppedResult = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ComplaintDetailPage(
+                          item: buildItem(
+                            ComplaintStatus.pending,
+                            statusCode: 'pending',
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Detail'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Detail'));
+        await tester.pumpAndSettle();
+
+        final popScopeFinder = find.descendant(
+          of: find.byType(ComplaintDetailPage),
+          matching: find.byType(PopScope),
+        );
+        expect(popScopeFinder, findsOneWidget);
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isTrue);
+
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hapus').last);
+        await tester.pump();
+
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isFalse);
+
+        final navState = tester.state<NavigatorState>(find.byType(Navigator));
+        await navState.maybePop();
+        await tester.pump();
+        expect(find.byType(ComplaintDetailPage), findsOneWidget);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(poppedResult, isTrue);
+      },
+    );
   });
 }

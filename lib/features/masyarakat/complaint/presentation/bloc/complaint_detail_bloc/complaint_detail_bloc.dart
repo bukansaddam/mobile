@@ -1,7 +1,7 @@
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/delete_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_complaint_detail_usecase.dart';
-import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,7 +22,7 @@ class ComplaintDetailBloc
     on<FetchComplaintDetailEvent>(_onFetch);
     on<DeleteComplaintEvent>(
       _onDelete,
-      transformer: droppableComplaintTransformer(),
+      transformer: droppableTransformer(),
     );
   }
 

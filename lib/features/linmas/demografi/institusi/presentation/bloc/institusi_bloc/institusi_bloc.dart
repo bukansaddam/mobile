@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:akar/features/linmas/demografi/core/constants/demografi_constants.dart';
-import 'package:akar/features/linmas/demografi/core/utils/demografi_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_category_entity.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/add_institusi_usecase.dart';

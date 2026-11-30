@@ -68,6 +68,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
 
     return BlocListener<BankSampahBloc, BankSampahState>(
       listener: (context, state) {
+        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
         if (state is BankSampahActionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(

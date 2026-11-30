@@ -10,7 +10,7 @@ EventTransformer<E> droppableTransformer<E>() {
     StreamSubscription<E>? sourceSubscription;
     var isSourceDone = false;
 
-    controller = StreamController<E>(
+    controller = StreamController<E>.broadcast(
       sync: true,
       onListen: () {
         sourceSubscription = events.listen(
@@ -35,6 +35,7 @@ EventTransformer<E> droppableTransformer<E>() {
           onError: controller.addError,
           onDone: () {
             isSourceDone = true;
+            sourceSubscription = null;
             if (activeSubscription == null && !controller.isClosed) {
               controller.close();
             }
@@ -46,6 +47,9 @@ EventTransformer<E> droppableTransformer<E>() {
         activeSubscription = null;
         await sourceSubscription?.cancel();
         sourceSubscription = null;
+        if (!controller.isClosed) {
+          await controller.close();
+        }
       },
     );
 

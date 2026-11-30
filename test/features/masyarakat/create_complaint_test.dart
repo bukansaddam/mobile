@@ -577,5 +577,275 @@ void main() {
         expect(find.text('Laporan Insidentil Diperbarui!'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'mengunci navigasi kembali dengan PopScope saat proses submit berlangsung',
+      (tester) async {
+        final gate = Completer<void>();
+        final fakeRepo = _FakeRepository()
+          ..updateGate = gate
+          ..result = const Right(
+            ComplaintReportEntity(
+              id: '55',
+              ticketNumber: 'PGD-2026-00055',
+              title: 'Saluran Air Tersumbat',
+              status: 'pending',
+            ),
+          );
+
+        if (sl.isRegistered<CreateComplaintBloc>()) {
+          sl.unregister<CreateComplaintBloc>();
+        }
+        sl.registerFactory<CreateComplaintBloc>(
+          () => CreateComplaintBloc(
+            createComplaint: CreateComplaintUsecase(fakeRepo),
+            updateComplaint: UpdateComplaintUsecase(fakeRepo),
+          ),
+        );
+        addTearDown(() {
+          if (!gate.isCompleted) gate.complete();
+          if (sl.isRegistered<CreateComplaintBloc>()) {
+            sl.unregister<CreateComplaintBloc>();
+          }
+        });
+
+        final initialItem = ComplaintItem(
+          id: 'PGD-2026-00055',
+          reportId: '55',
+          title: 'Saluran Air Tersumbat',
+          category: 'Lingkungan',
+          dateTime: DateTime(2026, 11, 20, 8, 30),
+          description: 'Air meluap ke jalan setiap hujan turun.',
+          location: 'Jl. Kenanga No. 12',
+          latitude: -6.225,
+          longitude: 106.845,
+          attachments: const [],
+          status: ComplaintStatus.pending,
+          statusCode: 'pending',
+          statusHistory: const [],
+          icon: Icons.park_rounded,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => CreateComplaintPage.show(
+                    context,
+                    initialItem: initialItem,
+                  ),
+                  child: const Text('Buka Edit'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Edit'));
+        await tester.pumpAndSettle();
+
+        final popScopeFinder = find.descendant(
+          of: find.byType(CreateComplaintPage),
+          matching: find.byType(PopScope),
+        );
+        expect(popScopeFinder, findsOneWidget);
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isTrue);
+
+        await tester.tap(find.text('SIMPAN PERUBAHAN'));
+        await tester.pump();
+
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isFalse);
+
+        final navState = tester.state<NavigatorState>(find.byType(Navigator));
+        await navState.maybePop();
+        await tester.pump();
+        expect(find.byType(CreateComplaintPage), findsOneWidget);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isTrue);
+        expect(find.text('Pengaduan Diperbarui!'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'edit mode memperhitungkan lampiran tersimpan untuk batas maksimal 5 lampiran dan 1 video',
+      (tester) async {
+        final fakeRepo = _FakeRepository();
+        if (sl.isRegistered<CreateComplaintBloc>()) {
+          sl.unregister<CreateComplaintBloc>();
+        }
+        sl.registerFactory<CreateComplaintBloc>(
+          () => CreateComplaintBloc(
+            createComplaint: CreateComplaintUsecase(fakeRepo),
+            updateComplaint: UpdateComplaintUsecase(fakeRepo),
+          ),
+        );
+        addTearDown(() {
+          if (sl.isRegistered<CreateComplaintBloc>()) {
+            sl.unregister<CreateComplaintBloc>();
+          }
+        });
+
+        ComplaintItem buildItemWithAttachments(
+          List<String> attachments, {
+          Set<String> videoUrls = const {},
+        }) {
+          return ComplaintItem(
+            id: 'PGD-2026-00055',
+            reportId: '55',
+            title: 'Saluran Air Tersumbat',
+            category: 'Lingkungan',
+            dateTime: DateTime(2026, 11, 20, 8, 30),
+            description: 'Air meluap ke jalan setiap hujan turun.',
+            location: 'Jl. Kenanga No. 12',
+            latitude: -6.225,
+            longitude: 106.845,
+            attachments: attachments,
+            videoUrls: videoUrls,
+            status: ComplaintStatus.pending,
+            statusCode: 'pending',
+            statusHistory: const [],
+            icon: Icons.park_rounded,
+          );
+        }
+
+        // 1. 5 existing attachments -> Foto and Video add tiles must be blocked/hidden.
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: CreateComplaintPage(
+              key: const ValueKey('edit-5-attachments'),
+              initialItem: buildItemWithAttachments(const [
+                'https://example.test/media/1.webp',
+                'https://example.test/media/2.webp',
+                'https://example.test/media/3.webp',
+                'https://example.test/media/4.webp',
+                'https://example.test/media/5.webp',
+              ]),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byIcon(Icons.camera_alt_rounded), findsNothing);
+        expect(find.byIcon(Icons.videocam_rounded), findsNothing);
+
+        // 2. 1 existing video identified by videoUrls (without .mp4 extension)
+        // -> Video add tile must be hidden, Foto add tile remains visible.
+        const opaqueVideoUrl =
+            'https://example.test/api/reports/attachments/2438/file';
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: CreateComplaintPage(
+              key: const ValueKey('edit-1-video'),
+              initialItem: buildItemWithAttachments(
+                const [opaqueVideoUrl],
+                videoUrls: const {opaqueVideoUrl},
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.videocam_rounded), findsNothing);
+
+        // 3. 4 existing photos -> adding 1 photo reaches 5/5 and removes add tiles.
+        final tempDir = Directory.systemTemp.createTempSync('complaint_cap_');
+        addTearDown(() {
+          if (tempDir.existsSync()) {
+            tempDir.deleteSync(recursive: true);
+          }
+        });
+        final tempPhoto = File('${tempDir.path}/new_photo.png')
+          ..writeAsBytesSync(const <int>[
+            0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+            0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+            0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+            0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+            0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
+            0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+            0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+            0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+            0x42, 0x60, 0x82,
+          ]);
+        var photoCalls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: CreateComplaintPage(
+              key: const ValueKey('edit-4-photos'),
+              initialItem: buildItemWithAttachments(const [
+                'https://example.test/media/1.webp',
+                'https://example.test/media/2.webp',
+                'https://example.test/media/3.webp',
+                'https://example.test/media/4.webp',
+              ]),
+              photoPicker: () async {
+                photoCalls++;
+                return tempPhoto.path;
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.text('4 tersimpan'), findsOneWidget);
+        expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.videocam_rounded), findsOneWidget);
+
+        await tester.ensureVisible(find.byIcon(Icons.camera_alt_rounded));
+        await tester.pump();
+        await tester.tap(find.byIcon(Icons.camera_alt_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(photoCalls, 1);
+        expect(find.text('5/5 lampiran'), findsOneWidget);
+        expect(find.byIcon(Icons.camera_alt_rounded), findsNothing);
+        expect(find.byIcon(Icons.videocam_rounded), findsNothing);
+
+        // 4. 3 existing photos + adding 1 video -> 4/5 and blocks 2nd video while Foto remains.
+        var videoCalls = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: CreateComplaintPage(
+              key: const ValueKey('edit-3-photos-add-video'),
+              initialItem: buildItemWithAttachments(const [
+                'https://example.test/media/1.webp',
+                'https://example.test/media/2.webp',
+                'https://example.test/media/3.webp',
+              ]),
+              videoPicker: () async {
+                videoCalls++;
+                return '${tempDir.path}/new_video_$videoCalls.mp4';
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        await tester.ensureVisible(find.byIcon(Icons.videocam_rounded));
+        await tester.pump();
+        await tester.tap(find.byIcon(Icons.videocam_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(videoCalls, 1);
+        expect(find.text('4/5 lampiran'), findsOneWidget);
+        expect(find.byIcon(Icons.camera_alt_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.videocam_rounded), findsNothing);
+      },
+    );
   });
 }

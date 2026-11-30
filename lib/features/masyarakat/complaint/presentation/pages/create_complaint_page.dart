@@ -53,12 +53,18 @@ class CreateComplaintPage extends StatefulWidget {
   final ComplaintCategory? initialCategory;
   final bool isInsidentil;
   final ComplaintItem? initialItem;
+  @visibleForTesting
+  final Future<String?> Function()? photoPicker;
+  @visibleForTesting
+  final Future<String?> Function()? videoPicker;
 
   const CreateComplaintPage({
     super.key,
     this.initialCategory,
     this.isInsidentil = false,
     this.initialItem,
+    this.photoPicker,
+    this.videoPicker,
   });
 
   static Future<bool?> show(
@@ -113,7 +119,12 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
 
   bool get _isEditMode => widget.initialItem != null;
 
-  bool get _hasVideo => _attachments.any(FileSecurityUtils.isVideoPath);
+  int get _totalAttachmentCount =>
+      _existingAttachments.length + _attachments.length;
+
+  bool get _hasVideo =>
+      _attachments.any(FileSecurityUtils.isVideoPath) ||
+      _existingAttachments.any(_isVideoAttachment);
 
   @override
   void initState() {
@@ -570,19 +581,25 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Future<void> _addPhoto() async {
-    if (_attachments.length >= _maxAttachments) {
+    if (_totalAttachmentCount >= _maxAttachments) {
       _showMessage('Maksimal $_maxAttachments lampiran.');
       return;
     }
 
-    final path = await CameraCaptureScreen.open(context);
+    final path = widget.photoPicker != null
+        ? await widget.photoPicker!()
+        : await CameraCaptureScreen.open(context);
     if (path != null && mounted) {
+      if (_totalAttachmentCount >= _maxAttachments) {
+        _showMessage('Maksimal $_maxAttachments lampiran.');
+        return;
+      }
       setState(() => _attachments.add(path));
     }
   }
 
   Future<void> _addVideo() async {
-    if (_attachments.length >= _maxAttachments) {
+    if (_totalAttachmentCount >= _maxAttachments) {
       _showMessage('Maksimal $_maxAttachments lampiran.');
       return;
     }
@@ -591,8 +608,18 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
       return;
     }
 
-    final path = await CameraCaptureScreen.openVideo(context);
+    final path = widget.videoPicker != null
+        ? await widget.videoPicker!()
+        : await CameraCaptureScreen.openVideo(context);
     if (path != null && mounted) {
+      if (_totalAttachmentCount >= _maxAttachments) {
+        _showMessage('Maksimal $_maxAttachments lampiran.');
+        return;
+      }
+      if (_hasVideo) {
+        _showMessage('Maksimal 1 video per pengaduan.');
+        return;
+      }
       setState(() => _attachments.add(path));
     }
   }
@@ -940,15 +967,24 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
           AppToast.showError(context, message: state.message);
         }
       },
-      child: Scaffold(
-        backgroundColor: colors.background,
-        appBar: AppPageBar(
-          title: _isEditMode
-              ? (widget.isInsidentil
-                    ? 'Ubah Laporan Insidentil'
-                    : 'Ubah Pengaduan')
-              : (widget.isInsidentil ? 'Laporan Insidentil' : 'Buat Pengaduan'),
-        ),
+      child: BlocSelector<CreateComplaintBloc, CreateComplaintState, bool>(
+        bloc: _bloc,
+        selector: (state) => state is CreateComplaintSubmitting,
+        builder: (context, isSubmitting) {
+          return PopScope(
+            canPop: !isSubmitting,
+            child: Scaffold(
+              backgroundColor: colors.background,
+              appBar: AppPageBar(
+                title: _isEditMode
+                    ? (widget.isInsidentil
+                          ? 'Ubah Laporan Insidentil'
+                          : 'Ubah Pengaduan')
+                    : (widget.isInsidentil
+                          ? 'Laporan Insidentil'
+                          : 'Buat Pengaduan'),
+                isBackEnabled: !isSubmitting,
+              ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1257,11 +1293,11 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                     Text(
                       _isEditMode && _attachments.isEmpty
                           ? '${_existingAttachments.length} tersimpan'
-                          : '${_attachments.length}/$_maxAttachments lampiran',
+                          : '$_totalAttachmentCount/$_maxAttachments lampiran',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: _attachments.length >= _maxAttachments
+                        color: _totalAttachmentCount >= _maxAttachments
                             ? colors.warning
                             : colors.textMuted,
                       ),
@@ -1285,7 +1321,7 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                   child: Builder(
                     builder: (context) {
                       final tiles = <Widget>[
-                        if (_attachments.length < _maxAttachments) ...[
+                        if (_totalAttachmentCount < _maxAttachments) ...[
                           _buildAddTile(
                             icon: Icons.camera_alt_rounded,
                             label: 'Foto',
@@ -1332,51 +1368,47 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
               ),
             ],
           ),
-          child: BlocBuilder<CreateComplaintBloc, CreateComplaintState>(
-            bloc: _bloc,
-            builder: (context, state) {
-              final isSubmitting = state is CreateComplaintSubmitting;
-
-              return SafeArea(
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: isSubmitting ? null : _submitComplaint,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: isSubmitting
-                        ? SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                colors.onPrimary,
-                              ),
-                            ),
-                          )
-                        : Text(
-                            _isEditMode ? 'SIMPAN PERUBAHAN' : 'KIRIM',
-                            style: TextStyle(
-                              color: colors.onPrimary,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
+          child: SafeArea(
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: isSubmitting ? null : _submitComplaint,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-              );
-            },
+                child: isSubmitting
+                    ? SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            colors.onPrimary,
+                          ),
+                        ),
+                      )
+                    : Text(
+                        _isEditMode ? 'SIMPAN PERUBAHAN' : 'KIRIM',
+                        style: TextStyle(
+                          color: colors.onPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+              ),
+            ),
           ),
         ),
+            ),
+          );
+        },
       ),
     );
   }

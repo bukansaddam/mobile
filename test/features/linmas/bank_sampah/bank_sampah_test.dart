@@ -27,6 +27,7 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/update_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/add_bank_sampah_report_screen.dart';
+import 'package:akar/features/linmas/bank_sampah/presentation/pages/bank_sampah_list_screen.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_detail_sheet.dart';
 
 class _FakeDioAdapter implements HttpClientAdapter {
@@ -1004,6 +1005,97 @@ void main() {
         expect(remoteDataSource.updateCallCount, 1);
         expect(remoteDataSource.lastUpdatedId, 362415);
         expect(remoteDataSource.lastUpdatedPhoto, isNull);
+      },
+    );
+
+    testWidgets(
+      'BankSampahListScreen suppresses background SnackBar while child route is active and shows it when current',
+      (tester) async {
+        if (bloc.state is! BankSampahLoaded) {
+          await tester.runAsync(
+            () => bloc.stream.firstWhere(
+              (s) => s is BankSampahLoaded && bloc.listReports.isNotEmpty,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<BankSampahBloc>.value(value: bloc),
+              BlocProvider<AuthBloc>.value(value: _FakeAuthBloc()),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: const BankSampahListScreen(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final navigator = Navigator.of(
+          tester.element(find.byType(BankSampahListScreen)),
+        );
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(
+              body: Center(child: Text('Child Form Screen')),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text('Child Form Screen'), findsOneWidget);
+
+        // Background success while child route is active -> no SnackBar.
+        final successFuture = bloc.stream.firstWhere(
+          (s) => s is BankSampahActionSuccess,
+        );
+        bloc.add(UpdateBankSampahReportEvent(initialReport.toDomain()));
+        await tester.runAsync(() => successFuture);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsNothing);
+
+        // Background failure while child route is active -> no SnackBar.
+        remoteDataSource.shouldThrow = true;
+        final failFuture = bloc.stream.firstWhere(
+          (s) => s is BankSampahActionFailure,
+        );
+        bloc.add(UpdateBankSampahReportEvent(initialReport.toDomain()));
+        await tester.runAsync(() => failFuture);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsNothing);
+
+        // Pop child route -> BankSampahListScreen is current again.
+        navigator.pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        remoteDataSource.shouldThrow = false;
+        final currentSuccessFuture = bloc.stream.firstWhere(
+          (s) => s is BankSampahActionSuccess,
+        );
+        bloc.add(const DeleteBankSampahReportEvent('362415'));
+        await tester.runAsync(() => currentSuccessFuture);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsWidgets);
+        expect(find.text('Laporan berhasil dihapus'), findsWidgets);
+
+        ScaffoldMessenger.of(
+          tester.element(find.byType(BankSampahListScreen)),
+        ).clearSnackBars();
+        await tester.pump();
+        expect(find.byType(SnackBar), findsNothing);
+
+        remoteDataSource.shouldThrow = true;
+        final currentFailFuture = bloc.stream.firstWhere(
+          (s) => s is BankSampahActionFailure,
+        );
+        bloc.add(const DeleteBankSampahReportEvent('362415'));
+        await tester.runAsync(() => currentFailFuture);
+        await tester.pump();
+        expect(find.byType(SnackBar), findsWidgets);
       },
     );
   });

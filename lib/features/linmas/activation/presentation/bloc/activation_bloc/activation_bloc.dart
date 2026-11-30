@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
@@ -57,11 +58,11 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
     on<SubmitActivationReportApiEvent>(_onSubmitApiReport);
     on<UpdateActivationSubmissionApiEvent>(
       _onUpdateSubmission,
-      transformer: _droppable(),
+      transformer: droppableTransformer(),
     );
     on<DeleteActivationSubmissionApiEvent>(
       _onDeleteSubmission,
-      transformer: _droppable(),
+      transformer: droppableTransformer(),
     );
     on<SyncPendingReportsEvent>(_onSyncPendingReports);
     on<DeletePendingReportEvent>(_onDeletePendingReport);
@@ -745,55 +746,5 @@ class ActivationBloc extends Bloc<ActivationEvent, ActivationState> {
 
       emit(state.copyWith(activities: activities));
     }
-  }
-
-  static EventTransformer<E> _droppable<E>() {
-    return (events, mapper) {
-      late final StreamController<E> controller;
-      StreamSubscription<E>? activeSubscription;
-      StreamSubscription<E>? sourceSubscription;
-      var isSourceDone = false;
-
-      controller = StreamController<E>(
-        sync: true,
-        onListen: () {
-          sourceSubscription = events.listen(
-            (event) {
-              if (activeSubscription != null) return;
-              var isDone = false;
-              activeSubscription = mapper(event).listen(
-                controller.add,
-                onError: controller.addError,
-                onDone: () {
-                  isDone = true;
-                  activeSubscription = null;
-                  if (isSourceDone && !controller.isClosed) {
-                    controller.close();
-                  }
-                },
-              );
-              if (isDone) {
-                activeSubscription = null;
-              }
-            },
-            onError: controller.addError,
-            onDone: () {
-              isSourceDone = true;
-              if (activeSubscription == null && !controller.isClosed) {
-                controller.close();
-              }
-            },
-          );
-        },
-        onCancel: () async {
-          await activeSubscription?.cancel();
-          activeSubscription = null;
-          await sourceSubscription?.cancel();
-          sourceSubscription = null;
-        },
-      );
-
-      return controller.stream;
-    };
   }
 }

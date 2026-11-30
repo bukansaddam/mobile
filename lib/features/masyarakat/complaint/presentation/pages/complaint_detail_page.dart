@@ -240,9 +240,14 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
         item.reportId != null &&
         item.reportId!.trim().isNotEmpty;
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: const AppPageBar(title: 'Detail Pengaduan'),
+    return PopScope(
+      canPop: !isDeleting,
+      child: Scaffold(
+        backgroundColor: colors.background,
+        appBar: AppPageBar(
+          title: 'Detail Pengaduan',
+          isBackEnabled: !isDeleting,
+        ),
       bottomNavigationBar: canModify
           ? Container(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
@@ -920,6 +925,7 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

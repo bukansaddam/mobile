@@ -6,7 +6,7 @@ import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/create_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/update_complaint_usecase.dart';
-import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,11 +29,11 @@ class CreateComplaintBloc
   }) : super(const CreateComplaintInitial()) {
     on<SubmitComplaintEvent>(
       _onSubmit,
-      transformer: droppableComplaintTransformer(),
+      transformer: droppableTransformer(),
     );
     on<UpdateComplaintEvent>(
       _onUpdate,
-      transformer: droppableComplaintTransformer(),
+      transformer: droppableTransformer(),
     );
   }
 

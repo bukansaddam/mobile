@@ -1,7 +1,7 @@
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/delete_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_detail_usecase.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_bloc_transformers.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +21,7 @@ class JagaTanahDetailBloc
     on<FetchJagaTanahDetailEvent>(_onFetchDetail);
     on<DeleteJagaTanahReportEvent>(
       _onDelete,
-      transformer: droppableJagaTanahTransformer(),
+      transformer: droppableTransformer(),
     );
   }
 
