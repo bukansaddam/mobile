@@ -7,6 +7,7 @@ import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_form_draft.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
+import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_media_strip.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_section_card.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,8 +39,13 @@ class JagaTanahReviewStep extends StatelessWidget {
       attachmentSummary = '$photoCount foto, $videoCount video terlampir';
     } else if (videoCount > 0) {
       attachmentSummary = '$videoCount video terlampir';
-    } else {
+    } else if (draft.photoPaths.isNotEmpty) {
       attachmentSummary = '$photoCount foto terlampir';
+    } else if (draft.existingAttachments.isNotEmpty) {
+      attachmentSummary =
+          '${draft.existingAttachments.length} lampiran tersimpan';
+    } else {
+      attachmentSummary = '0 foto terlampir';
     }
 
     final sections = <({int step, String title, List<(String, String)> rows})>[
@@ -254,6 +260,14 @@ class JagaTanahReviewStep extends StatelessWidget {
                         );
                       },
                     ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                if (sections[s].step == 1 &&
+                    draft.existingAttachments.isNotEmpty) ...[
+                  JagaTanahDetailMediaStrip(
+                    attachments: draft.existingAttachments,
+                    headerLabel: 'Lampiran Tersimpan',
                   ),
                   const SizedBox(height: 8),
                 ],

@@ -6,6 +6,8 @@ import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_category_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_bloc_transformers.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:equatable/equatable.dart';
@@ -17,18 +19,27 @@ part 'create_jaga_tanah_state.dart';
 class CreateJagaTanahBloc
     extends Bloc<CreateJagaTanahEvent, CreateJagaTanahState> {
   final CreateJagaTanahReportUsecase _createReport;
+  final UpdateJagaTanahReportUsecase? _updateReport;
   final GetJagaTanahCategoriesUsecase _getCategories;
   final OfflineQueueLocalDatasource? _offlineQueue;
   final AuthLocalDatasource? _authLocalDatasource;
 
   CreateJagaTanahBloc({
     required this._createReport,
+    this._updateReport,
     required this._getCategories,
     this._offlineQueue,
     this._authLocalDatasource,
   }) : super(const CreateJagaTanahState()) {
     on<LoadJagaTanahCategoriesEvent>(_onLoadCategories);
-    on<SubmitJagaTanahReportEvent>(_onSubmit);
+    on<SubmitJagaTanahReportEvent>(
+      _onSubmit,
+      transformer: droppableJagaTanahTransformer(),
+    );
+    on<UpdateJagaTanahReportEvent>(
+      _onUpdate,
+      transformer: droppableJagaTanahTransformer(),
+    );
   }
 
   Future<void> _onLoadCategories(
@@ -169,6 +180,79 @@ class CreateJagaTanahBloc
         state.copyWith(
           submitStatus: CreateJagaTanahSubmitStatus.success,
           submittedReport: report,
+          clearSubmitError: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onUpdate(
+    UpdateJagaTanahReportEvent event,
+    Emitter<CreateJagaTanahState> emit,
+  ) async {
+    if (state.isSubmitting) return;
+    final updateReport = _updateReport;
+    if (updateReport == null) {
+      emit(
+        state.copyWith(
+          submitStatus: CreateJagaTanahSubmitStatus.failure,
+          errorMessage: 'Layanan pembaruan laporan belum tersedia.',
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        submitStatus: CreateJagaTanahSubmitStatus.submitting,
+        isQueuedOffline: false,
+        clearSubmitError: true,
+      ),
+    );
+
+    final result = await updateReport(
+      id: event.id,
+      title: event.title,
+      description: event.description,
+      address: event.address,
+      latitude: event.latitude,
+      longitude: event.longitude,
+      attachments: event.attachments,
+      categoryId: event.categoryId,
+      subCategoryId: event.subCategoryId,
+      type: event.type,
+      locationAccess: event.locationAccess,
+      fieldCondition: event.fieldCondition,
+      dominantLandCover: event.dominantLandCover,
+      visibleUsage: event.visibleUsage,
+      usageLevel: event.usageLevel,
+      maintenanceStatus: event.maintenanceStatus,
+      conditionInfoSource: event.conditionInfoSource,
+      tenureInfoSource: event.tenureInfoSource,
+      possessionMarkers: event.possessionMarkers,
+      conflictInfo: event.conflictInfo,
+      boundaryGeojson: event.boundaryGeojson,
+      estimatedArea: event.estimatedArea,
+    );
+
+    result.fold(
+      (failure) {
+        AppLogger.e(
+          '[CREATE_JAGA_TANAH_BLOC] Perbarui laporan gagal: ${failure.message}',
+        );
+        emit(
+          state.copyWith(
+            submitStatus: CreateJagaTanahSubmitStatus.failure,
+            errorMessage: failure.message,
+            isQueuedOffline: false,
+          ),
+        );
+      },
+      (report) => emit(
+        state.copyWith(
+          submitStatus: CreateJagaTanahSubmitStatus.success,
+          submittedReport: report,
+          isQueuedOffline: false,
           clearSubmitError: true,
         ),
       ),

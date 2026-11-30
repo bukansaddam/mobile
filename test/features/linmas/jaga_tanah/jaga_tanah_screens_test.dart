@@ -11,10 +11,12 @@ import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detai
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/repositories/jaga_tanah_repository.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/delete_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_my_jaga_tanah_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -86,6 +88,18 @@ class _FakeJagaTanahRepository implements JagaTanahRepository {
   int fetchCalls = 0;
   int categoryCalls = 0;
   int createCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
+  String? lastUpdatedId;
+  String? lastDeletedId;
+  Either<Failure, ComplaintReportEntity> updateResponse = const Right(
+    ComplaintReportEntity(
+      id: '89',
+      ticketNumber: 'JGT-2611200001',
+      title: 'Laporan Diperbarui',
+    ),
+  );
+  Either<Failure, void> deleteResponse = const Right(null);
   String? lastStatusFilter;
   String? lastCategoryFilter;
   String? lastSubmittedTitle;
@@ -290,6 +304,65 @@ class _FakeJagaTanahRepository implements JagaTanahRepository {
         : const Right(
             ComplaintReportEntity(id: '89', ticketNumber: 'JGT-2611200001'),
           );
+  }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  }) async {
+    updateCalls++;
+    lastUpdatedId = id;
+    lastSubmittedTitle = title;
+    lastSubmittedDescription = description;
+    lastSubmittedAddress = address;
+    lastSubmittedLatitude = latitude;
+    lastSubmittedLongitude = longitude;
+    lastSubmittedAttachmentPaths = attachments.map((f) => f.path).toList();
+    lastSubmittedCategoryId = categoryId;
+    lastSubmittedSubCategoryId = subCategoryId;
+    lastSubmittedType = type;
+    lastSubmittedLocationAccess = locationAccess;
+    lastSubmittedFieldCondition = fieldCondition;
+    lastSubmittedDominantLandCover = dominantLandCover;
+    lastSubmittedVisibleUsage = visibleUsage;
+    lastSubmittedUsageLevel = usageLevel;
+    lastSubmittedMaintenanceStatus = maintenanceStatus;
+    lastSubmittedConditionInfoSource = conditionInfoSource;
+    lastSubmittedTenureInfoSource = tenureInfoSource;
+    lastSubmittedPossessionMarkers = possessionMarkers;
+    lastSubmittedConflictInfo = conflictInfo;
+    lastSubmittedBoundaryGeojson = boundaryGeojson;
+    lastSubmittedEstimatedArea = estimatedArea;
+    return updateResponse;
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteReport(String id) async {
+    deleteCalls++;
+    lastDeletedId = id;
+    return deleteResponse;
   }
 }
 
@@ -2628,6 +2701,377 @@ void main() {
         expect(find.text('SUKOMULYO'), findsOneWidget);
         expect(find.text('Jl. Pahlawan No. 10, Sukomulyo'), findsOneWidget);
         expect(find.text('Map -7.561'), findsOneWidget);
+      },
+    );
+  });
+
+  group('Jaga Tanah Edit & Delete', () {
+    JagaTanahDetailEntity samplePendingDetail() => JagaTanahDetailEntity(
+      id: '89',
+      ticketNumber: 'JGT-2611200001',
+      title: 'Lahan Kas Desa Sukomulyo',
+      description: 'Sebagian lahan semak belukar',
+      status: 'pending',
+      statusLabel: 'Menunggu Verifikasi',
+      category: 'tanah pemda',
+      subCategory: 'kabupaten/kota',
+      reportedAt: DateTime(2026, 11, 20, 15, 0),
+      address: '± 500 m arah barat Balai Desa',
+      province: 'Jawa Timur',
+      regency: 'Kab. Mojokerto',
+      district: 'Ngoro',
+      village: 'Sukomulyo',
+      latitude: -7.983921,
+      longitude: 112.621508,
+      polygonPoints: const [
+        LatLng(-7.983421, 112.621008),
+        LatLng(-7.983421, 112.622008),
+        LatLng(-7.984421, 112.622008),
+      ],
+      estimatedArea: '± 1,2 Ha',
+      locationAccess: 'Jalan lingkungan',
+      fieldCondition: 'Sebagian dimanfaatkan',
+      dominantLandCover: 'Semak belukar',
+      visibleUsage: 'Perkebunan',
+      usageLevel: 'Rendah (< 25% dari luas)',
+      maintenanceStatus: 'Tidak terpelihara (tidak ada aktivitas)',
+      conditionInfoSource: 'Pengamatan langsung oleh Aslinmas',
+      tenureInfoSource: 'Papan di lokasi',
+      possessionMarkers: 'Ada papan, tanpa pagar',
+      conflictInfo: 'Tidak ada informasi',
+      attachments: const [
+        ComplaintAttachmentEntity(
+          mimeType: 'image/jpeg',
+          url: '/tmp/non_existent_existing.jpg',
+        ),
+      ],
+    );
+
+    testWidgets(
+      'JagaTanahDetailPage menampilkan Edit & Hapus saat pending, menyembunyikan saat verified/rejected, dan menghapus via dialog konfirmasi',
+      (tester) async {
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+
+        final repository = _FakeJagaTanahRepository()
+          ..detailResponse = Right(samplePendingDetail());
+        final detailBloc = JagaTanahDetailBloc(
+          getReportDetail: GetJagaTanahDetailUsecase(repository),
+          deleteReport: DeleteJagaTanahReportUsecase(repository),
+        );
+        addTearDown(detailBloc.close);
+
+        bool? poppedResult;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (rootContext) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () async {
+                    poppedResult = await Navigator.of(rootContext).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: detailBloc,
+                          child: const JagaTanahDetailPage(reportId: '89'),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Detail'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Detail'));
+        await tester.pumpAndSettle();
+
+        detailBloc.add(const FetchJagaTanahDetailEvent('89'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit'), findsOneWidget);
+        expect(find.text('Hapus'), findsOneWidget);
+
+        // Hapus -> batal tidak memanggil deleteReport
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        expect(find.text('Hapus Laporan Jaga Tanah?'), findsOneWidget);
+        await tester.tap(find.text('Batal'));
+        await tester.pumpAndSettle();
+        expect(repository.deleteCalls, 0);
+
+        // Hapus -> konfirmasi memanggil deleteReport dan pop true
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hapus').last);
+        await tester.pumpAndSettle();
+
+        expect(repository.deleteCalls, 1);
+        expect(repository.lastDeletedId, '89');
+        expect(poppedResult, isTrue);
+
+        // Verified & rejected tidak menampilkan Edit / Hapus
+        for (final terminalStatus in ['verified', 'rejected']) {
+          final terminalRepo = _FakeJagaTanahRepository()
+            ..detailResponse = Right(
+              JagaTanahDetailEntity(
+                id: '90',
+                ticketNumber: 'JGT-090',
+                title: 'Laporan $terminalStatus',
+                status: terminalStatus,
+                statusLabel: terminalStatus,
+                category: 'Tanah Kas Desa',
+                address: 'Jl. Desa',
+              ),
+            );
+          final terminalBloc = JagaTanahDetailBloc(
+            getReportDetail: GetJagaTanahDetailUsecase(terminalRepo),
+            deleteReport: DeleteJagaTanahReportUsecase(terminalRepo),
+          );
+          addTearDown(terminalBloc.close);
+
+          await tester.pumpWidget(
+            MaterialApp(
+              home: BlocProvider.value(
+                value: terminalBloc,
+                child: const JagaTanahDetailPage(reportId: '90'),
+              ),
+            ),
+          );
+          terminalBloc.add(const FetchJagaTanahDetailEvent('90'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Edit'), findsNothing);
+          expect(find.text('Hapus'), findsNothing);
+        }
+      },
+    );
+
+    testWidgets(
+      'CreateJagaTanahPage(initialDetail) melakukan prefill seluruh field, mencocokkan kategori case-insensitive, menampilkan lampiran tersimpan tanpa foto baru, dan mengirim UpdateJagaTanahReportEvent',
+      (tester) async {
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+
+        final repository = _FakeJagaTanahRepository();
+        final createBloc = CreateJagaTanahBloc(
+          createReport: CreateJagaTanahReportUsecase(repository),
+          updateReport: UpdateJagaTanahReportUsecase(repository),
+          getCategories: GetJagaTanahCategoriesUsecase(repository),
+        );
+        addTearDown(createBloc.close);
+
+        bool? popResult;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (rootContext) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () async {
+                    popResult = await Navigator.of(rootContext).push<bool>(
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider.value(
+                          value: createBloc,
+                          child: CreateJagaTanahPage(
+                            initialDetail: samplePendingDetail(),
+                            autoFetchLocation: true,
+                            regionsUsecase: GetJagaTanahRegionsUsecase(
+                              repository,
+                            ),
+                            mapPreviewBuilder: (_, center) => Container(
+                              key: const ValueKey('edit_fake_map'),
+                              alignment: Alignment.center,
+                              child: Text(
+                                'Map ${center.latitude.toStringAsFixed(3)}',
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Edit Jaga Tanah'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Edit Jaga Tanah'));
+        await tester.pumpAndSettle();
+
+        // Categories load asynchronously after opening
+        createBloc.add(const LoadJagaTanahCategoriesEvent());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Edit Laporan Jaga Tanah'), findsOneWidget);
+        expect(find.text('Tanah Pemda'), findsOneWidget);
+        expect(find.text('Kabupaten/Kota'), findsOneWidget);
+        expect(find.text('Lahan Kas Desa Sukomulyo'), findsOneWidget);
+        expect(find.text('Sebagian lahan semak belukar'), findsOneWidget);
+
+        // Step 2: Wilayah, alamat, polygon, dan lampiran tersimpan tampil tanpa butuh foto baru
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lokasi dan Data Spasial'), findsOneWidget);
+        expect(find.text('JAWA TIMUR'), findsOneWidget);
+        expect(find.text('KABUPATEN MOJOKERTO'), findsOneWidget);
+        expect(find.text('NGORO'), findsOneWidget);
+        expect(find.text('SUKOMULYO'), findsOneWidget);
+        expect(find.text('± 500 m arah barat Balai Desa'), findsOneWidget);
+        expect(find.text('3 titik sudut'), findsOneWidget);
+        expect(find.text('1 tersimpan'), findsOneWidget);
+        expect(find.text('Jalan lingkungan'), findsOneWidget);
+
+        // Step 3: Kondisi
+        await tester.ensureVisible(find.text('Lanjut'));
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sebagian dimanfaatkan'), findsOneWidget);
+        expect(find.text('Semak belukar'), findsOneWidget);
+
+        // Step 4: Penguasaan
+        await tester.ensureVisible(find.text('Lanjut'));
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+        expect(find.text('Papan di lokasi'), findsOneWidget);
+        expect(find.text('Ada papan, tanpa pagar'), findsOneWidget);
+        expect(find.text('Tidak ada informasi'), findsOneWidget);
+
+        // Step 5: Review & Simpan
+        await tester.ensureVisible(find.text('Lanjut'));
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+        expect(find.text('Review Data Laporan'), findsOneWidget);
+        expect(find.text('Simpan'), findsOneWidget);
+
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+
+        expect(repository.updateCalls, 1);
+        expect(repository.createCalls, 0);
+        expect(repository.lastUpdatedId, '89');
+        expect(repository.lastSubmittedCategoryId, 21);
+        expect(repository.lastSubmittedSubCategoryId, 22);
+        expect(repository.lastSubmittedAttachmentPaths, isEmpty);
+        expect(repository.lastSubmittedType, 'geometries');
+        expect(repository.lastSubmittedBoundaryGeojson, isNotNull);
+
+        expect(find.text('Laporan Diperbarui'), findsOneWidget);
+        await tester.tap(find.text('Selesai'));
+        await tester.pumpAndSettle();
+        expect(popResult, isTrue);
+      },
+    );
+
+    testWidgets(
+      'JagaTanahListScreen me-refresh daftar saat JagaTanahDetailPage pop true setelah edit atau hapus',
+      (tester) async {
+        final repository = _FakeJagaTanahRepository()
+          ..listResponse = Right(
+            ComplaintPaginatedEntity(
+              data: [
+                ComplaintReportEntity(
+                  id: '89',
+                  ticketNumber: 'JGT-2611200001',
+                  title: 'Lahan Kas Desa Sukomulyo',
+                  category: 'Tanah Pemda',
+                  address: 'Desa Sukomulyo',
+                  status: 'pending',
+                  statusLabel: 'Menunggu Verifikasi',
+                  reportedAt: DateTime(2026, 11, 20),
+                ),
+              ],
+              currentPage: 1,
+              lastPage: 1,
+              total: 1,
+            ),
+          )
+          ..detailResponse = Right(samplePendingDetail());
+
+        final listBloc = JagaTanahListBloc(
+          getMyReports: GetMyJagaTanahReportsUsecase(repository),
+          getCategories: GetJagaTanahCategoriesUsecase(repository),
+        )..add(const FetchJagaTanahReportsEvent());
+        final detailBloc = JagaTanahDetailBloc(
+          getReportDetail: GetJagaTanahDetailUsecase(repository),
+          deleteReport: DeleteJagaTanahReportUsecase(repository),
+        );
+        addTearDown(listBloc.close);
+        addTearDown(detailBloc.close);
+
+        final router = GoRouter(
+          initialLocation: AppRouter.jagaTanahPath,
+          routes: [
+            GoRoute(
+              path: AppRouter.jagaTanahPath,
+              name: AppRouter.jagaTanah,
+              builder: (_, _) => BlocProvider.value(
+                value: listBloc,
+                child: const JagaTanahListScreen(),
+              ),
+            ),
+            GoRoute(
+              path: AppRouter.jagaTanahDetailPath,
+              name: AppRouter.jagaTanahDetail,
+              builder: (_, state) {
+                final item = state.extra as ComplaintItem;
+                detailBloc.add(FetchJagaTanahDetailEvent(item.reportId!));
+                return BlocProvider.value(
+                  value: detailBloc,
+                  child: JagaTanahDetailPage(
+                    reportId: item.reportId!,
+                    initialItem: item,
+                  ),
+                );
+              },
+            ),
+            GoRoute(
+              path: AppRouter.tambahJagaTanahPath,
+              name: AppRouter.tambahJagaTanah,
+              builder: (context, state) {
+                final extraDetail = state.extra as JagaTanahDetailEntity?;
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text('Edit ${extraDetail?.id ?? ""}'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        await tester.pumpAndSettle();
+        final callsBeforeDetail = repository.fetchCalls;
+
+        // 1. Edit flow: Detail -> Edit -> pop true -> Detail pops true -> List refreshes
+        await tester.tap(find.text('Lahan Kas Desa Sukomulyo'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Edit'));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit 89'), findsOneWidget);
+
+        await tester.tap(find.text('Edit 89'));
+        await tester.pumpAndSettle();
+        expect(repository.fetchCalls, callsBeforeDetail + 1);
+
+        // 2. Delete flow: Detail -> Hapus -> pop true -> List refreshes
+        await tester.tap(find.text('Lahan Kas Desa Sukomulyo'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hapus').last);
+        await tester.pumpAndSettle();
+
+        expect(repository.fetchCalls, callsBeforeDetail + 2);
       },
     );
   });

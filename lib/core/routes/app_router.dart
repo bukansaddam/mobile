@@ -18,6 +18,7 @@ import 'package:akar/features/linmas/demografi/organisasi/presentation/pages/add
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/bank_sampah_list_screen.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/add_bank_sampah_report_screen.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -505,13 +506,16 @@ class AppRouter {
         path: tambahJagaTanahPath,
         name: tambahJagaTanah,
         pageBuilder: (context, state) {
+          final initialDetail = state.extra is JagaTanahDetailEntity
+              ? state.extra as JagaTanahDetailEntity
+              : null;
           return CustomTransitionPage(
             key: state.pageKey,
             child: BlocProvider(
               create: (_) =>
                   sl<CreateJagaTanahBloc>()
                     ..add(const LoadJagaTanahCategoriesEvent()),
-              child: const CreateJagaTanahPage(),
+              child: CreateJagaTanahPage(initialDetail: initialDetail),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
@@ -797,15 +801,18 @@ class AppRouter {
     );
   }
 
-  static Future<bool?> toTambahJagaTanah(BuildContext context) {
-    return context.pushNamed<bool>(tambahJagaTanah);
+  static Future<bool?> toTambahJagaTanah(
+    BuildContext context, {
+    JagaTanahDetailEntity? initialDetail,
+  }) {
+    return context.pushNamed<bool>(tambahJagaTanah, extra: initialDetail);
   }
 
-  static Future<void> toJagaTanahDetail(
+  static Future<bool?> toJagaTanahDetail(
     BuildContext context,
     ComplaintItem item,
   ) {
-    return context.pushNamed(jagaTanahDetail, extra: item);
+    return context.pushNamed<bool>(jagaTanahDetail, extra: item);
   }
 
   static Future<void> toEditProfile(BuildContext context) {

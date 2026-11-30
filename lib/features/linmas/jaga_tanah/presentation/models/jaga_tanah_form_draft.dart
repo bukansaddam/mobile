@@ -1,3 +1,4 @@
+import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Ringkasan nilai form Jaga Tanah yang telah lolos validasi sebelum dikirim ke backend.
@@ -23,6 +24,7 @@ class JagaTanahFormDraft {
   final double? accuracyMeters;
   final List<LatLng> polygonPoints;
   final List<String> photoPaths;
+  final List<ComplaintAttachmentEntity> existingAttachments;
   final String aksesLokasi;
   final String kondisiUtama;
   final String penutupLahan;
@@ -55,6 +57,7 @@ class JagaTanahFormDraft {
     this.accuracyMeters,
     this.polygonPoints = const [],
     required this.photoPaths,
+    this.existingAttachments = const [],
     required this.aksesLokasi,
     required this.kondisiUtama,
     required this.penutupLahan,

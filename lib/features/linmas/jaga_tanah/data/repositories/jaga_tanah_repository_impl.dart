@@ -187,4 +187,76 @@ class JagaTanahRepositoryImpl implements JagaTanahRepository {
       return Left(ErrorUtils.toFailure(e));
     }
   }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final model = await remoteDatasource.updateReport(
+        id: id,
+        title: title,
+        description: description,
+        address: address,
+        latitude: latitude,
+        longitude: longitude,
+        attachments: attachments,
+        categoryId: categoryId,
+        subCategoryId: subCategoryId,
+        type: type,
+        locationAccess: locationAccess,
+        fieldCondition: fieldCondition,
+        dominantLandCover: dominantLandCover,
+        visibleUsage: visibleUsage,
+        usageLevel: usageLevel,
+        maintenanceStatus: maintenanceStatus,
+        conditionInfoSource: conditionInfoSource,
+        tenureInfoSource: tenureInfoSource,
+        possessionMarkers: possessionMarkers,
+        conflictInfo: conflictInfo,
+        boundaryGeojson: boundaryGeojson,
+        estimatedArea: estimatedArea,
+        skipMediaPreparation: skipMediaPreparation,
+      );
+      return Right(model.toDomain());
+    } on FileSecurityException catch (e) {
+      return Left(ValidationFailure(e.message));
+    } catch (e, s) {
+      AppLogger.e('[JAGA_TANAH_REPO] Error updateReport', e, s);
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteReport(String id) async {
+    try {
+      await remoteDatasource.deleteReport(id);
+      return const Right(null);
+    } catch (e, s) {
+      AppLogger.e('[JAGA_TANAH_REPO] Error deleteReport', e, s);
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
 }

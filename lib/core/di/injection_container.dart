@@ -116,10 +116,12 @@ import 'package:akar/features/linmas/jaga_tanah/data/datasources/jaga_tanah_remo
 import 'package:akar/features/linmas/jaga_tanah/data/repositories/jaga_tanah_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/repositories/jaga_tanah_repository.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/delete_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_my_jaga_tanah_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -538,6 +540,12 @@ Future<void> init() async {
   sl.registerLazySingleton<CreateJagaTanahReportUsecase>(
     () => CreateJagaTanahReportUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateJagaTanahReportUsecase>(
+    () => UpdateJagaTanahReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteJagaTanahReportUsecase>(
+    () => DeleteJagaTanahReportUsecase(sl()),
+  );
   sl.registerLazySingleton<GetJagaTanahDetailUsecase>(
     () => GetJagaTanahDetailUsecase(sl()),
   );
@@ -714,13 +722,17 @@ Future<void> init() async {
   sl.registerFactory<CreateJagaTanahBloc>(
     () => CreateJagaTanahBloc(
       createReport: sl(),
+      updateReport: sl(),
       getCategories: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
     ),
   );
   sl.registerFactory<JagaTanahDetailBloc>(
-    () => JagaTanahDetailBloc(getReportDetail: sl()),
+    () => JagaTanahDetailBloc(
+      getReportDetail: sl(),
+      deleteReport: sl(),
+    ),
   );
   sl.registerFactory<LocationPickerBloc>(
     () => LocationPickerBloc(

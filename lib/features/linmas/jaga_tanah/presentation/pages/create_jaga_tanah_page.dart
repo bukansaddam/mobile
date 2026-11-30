@@ -11,6 +11,7 @@ import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/camera_capture_screen.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_category_entity.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
@@ -79,6 +80,7 @@ typedef JagaTanahMapLocationPickerOpener =
 
 /// Form pelaporan kondisi dan penyalahgunaan tanah 5 langkah (seperti Laporan Harian).
 class CreateJagaTanahPage extends HookWidget {
+  final JagaTanahDetailEntity? initialDetail;
   final bool autoFetchLocation;
   final JagaTanahMapPreviewBuilder? mapPreviewBuilder;
   final JagaTanahPolygonPickerOpener? onOpenPolygonOverride;
@@ -91,6 +93,7 @@ class CreateJagaTanahPage extends HookWidget {
 
   const CreateJagaTanahPage({
     super.key,
+    this.initialDetail,
     this.autoFetchLocation = true,
     this.mapPreviewBuilder,
     this.onOpenPolygonOverride,
@@ -101,6 +104,157 @@ class CreateJagaTanahPage extends HookWidget {
     this.onPickMapLocationOverride,
     this.regionsUsecase,
   });
+
+  bool get _isEditMode => initialDetail != null;
+
+  static JagaTanahRegionEntity? _initialRegion(String? name) {
+    final trimmed = name?.trim() ?? '';
+    if (trimmed.isEmpty) return null;
+    return JagaTanahRegionEntity(
+      id: 'existing:${trimmed.toLowerCase()}',
+      name: trimmed,
+    );
+  }
+
+  static Map<_DropdownKey, String> _initialDropdownValues(
+    JagaTanahDetailEntity? detail,
+  ) {
+    if (detail == null) return const {};
+    final pairs = <(_DropdownKey, String?)>[
+      (_DropdownKey.aksesLokasi, detail.locationAccess),
+      (_DropdownKey.kondisiUtama, detail.fieldCondition),
+      (_DropdownKey.penutupLahan, detail.dominantLandCover),
+      (_DropdownKey.penggunaanTerlihat, detail.visibleUsage),
+      (_DropdownKey.tingkatPenggunaan, detail.usageLevel),
+      (_DropdownKey.pemeliharaanFasilitas, detail.maintenanceStatus),
+      (_DropdownKey.sumberInformasiKondisi, detail.conditionInfoSource),
+      (_DropdownKey.sumberInformasiPenguasaan, detail.tenureInfoSource),
+      (_DropdownKey.tandaPenguasaan, detail.possessionMarkers),
+      (_DropdownKey.informasiKonflik, detail.conflictInfo),
+    ];
+    final map = <_DropdownKey, String>{};
+    for (final (key, value) in pairs) {
+      final trimmed = value?.trim() ?? '';
+      if (trimmed.isNotEmpty) {
+        map[key] = trimmed;
+      }
+    }
+    return map;
+  }
+
+  static ({
+    JagaTanahCategoryEntity? category,
+    JagaTanahCategoryEntity? subCategory,
+  })
+  _matchCategorySelection(
+    List<JagaTanahCategoryEntity> categories,
+    JagaTanahDetailEntity detail,
+  ) {
+    final targetCategory = detail.category.trim().toLowerCase();
+    final targetSubCategory = detail.subCategory?.trim().toLowerCase() ?? '';
+    if (targetCategory.isEmpty) {
+      return (category: null, subCategory: null);
+    }
+
+    JagaTanahCategoryEntity? matchedCategory;
+    for (final item in categories) {
+      if (item.label.trim().toLowerCase() == targetCategory ||
+          item.code.trim().toLowerCase() == targetCategory) {
+        matchedCategory = item;
+        break;
+      }
+    }
+
+    if (matchedCategory != null) {
+      JagaTanahCategoryEntity? matchedSub;
+      if (targetSubCategory.isNotEmpty) {
+        for (final child in matchedCategory.children) {
+          if (child.label.trim().toLowerCase() == targetSubCategory ||
+              child.code.trim().toLowerCase() == targetSubCategory) {
+            matchedSub = child;
+            break;
+          }
+        }
+      }
+      return (category: matchedCategory, subCategory: matchedSub);
+    }
+
+    // Fallback when detail.category holds a child category name directly.
+    for (final root in categories) {
+      for (final child in root.children) {
+        if (child.label.trim().toLowerCase() == targetCategory ||
+            child.code.trim().toLowerCase() == targetCategory) {
+          return (category: root, subCategory: child);
+        }
+      }
+    }
+
+    return (category: null, subCategory: null);
+  }
+
+  Future<void> _resolveExistingRegions(
+    BuildContext context, {
+    required JagaTanahDetailEntity detail,
+    required GetJagaTanahRegionsUsecase regionsUsecase,
+    required ObjectRef<int> locationRequestSeq,
+    required int initialSeq,
+    required ValueNotifier<JagaTanahRegionEntity?> selectedProvince,
+    required ValueNotifier<JagaTanahRegionEntity?> selectedRegency,
+    required ValueNotifier<JagaTanahRegionEntity?> selectedDistrict,
+    required ValueNotifier<JagaTanahRegionEntity?> selectedVillage,
+  }) async {
+    final provResult = await regionsUsecase.getProvinces();
+    if (!context.mounted || locationRequestSeq.value != initialSeq) return;
+    final provinces = provResult.fold(
+      (_) => null,
+      (items) => items,
+    );
+    if (provinces == null) return;
+    final matchedProvince = JagaTanahRegionMatcher.findBestMatch(
+      provinces,
+      detail.province,
+      level: JagaTanahRegionLevel.province,
+    );
+    if (matchedProvince == null) return;
+    selectedProvince.value = matchedProvince;
+
+    final regResult = await regionsUsecase.getRegencies(matchedProvince.id);
+    if (!context.mounted || locationRequestSeq.value != initialSeq) return;
+    final regencies = regResult.fold((_) => null, (items) => items);
+    if (regencies == null) return;
+    final matchedRegency = JagaTanahRegionMatcher.findBestMatch(
+      regencies,
+      detail.regency,
+      level: JagaTanahRegionLevel.regency,
+    );
+    if (matchedRegency == null) return;
+    selectedRegency.value = matchedRegency;
+
+    final distResult = await regionsUsecase.getDistricts(matchedRegency.id);
+    if (!context.mounted || locationRequestSeq.value != initialSeq) return;
+    final districts = distResult.fold((_) => null, (items) => items);
+    if (districts == null) return;
+    final matchedDistrict = JagaTanahRegionMatcher.findBestMatch(
+      districts,
+      detail.district,
+      level: JagaTanahRegionLevel.district,
+    );
+    if (matchedDistrict == null) return;
+    selectedDistrict.value = matchedDistrict;
+
+    final vilResult = await regionsUsecase.getVillages(matchedDistrict.id);
+    if (!context.mounted || locationRequestSeq.value != initialSeq) return;
+    final villages = vilResult.fold((_) => null, (items) => items);
+    if (villages == null) return;
+    final matchedVillage = JagaTanahRegionMatcher.findBestMatch(
+      villages,
+      detail.village,
+      level: JagaTanahRegionLevel.village,
+    );
+    if (matchedVillage != null) {
+      selectedVillage.value = matchedVillage;
+    }
+  }
 
   static const int _maxPhotos = 5;
 
@@ -820,7 +974,7 @@ class CreateJagaTanahPage extends HookWidget {
           ? step1FormKey.currentState!.validate()
           : landmarkController.text.trim().isNotEmpty;
 
-      final hasPhotos = photos.value.isNotEmpty;
+      final hasPhotos = _isEditMode || photos.value.isNotEmpty;
       photoError.value = hasPhotos
           ? null
           : 'Minimal 1 lampiran foto atau video wajib dilampirkan';
@@ -877,6 +1031,7 @@ class CreateJagaTanahPage extends HookWidget {
     required double? accuracyMeters,
     required List<LatLng> polygonPoints,
     required List<String> photos,
+    required List<ComplaintAttachmentEntity> existingAttachments,
     required Map<_DropdownKey, String> values,
   }) {
     return JagaTanahFormDraft(
@@ -900,6 +1055,7 @@ class CreateJagaTanahPage extends HookWidget {
       accuracyMeters: accuracyMeters,
       polygonPoints: polygonPoints,
       photoPaths: photos,
+      existingAttachments: existingAttachments,
       aksesLokasi: values[_DropdownKey.aksesLokasi] ?? '-',
       kondisiUtama: values[_DropdownKey.kondisiUtama] ?? '-',
       penutupLahan: values[_DropdownKey.penutupLahan] ?? '-',
@@ -1059,15 +1215,19 @@ class CreateJagaTanahPage extends HookWidget {
 
     return AppDialogs.showSuccess<void>(
       context,
-      title: isQueuedOffline
+      title: _isEditMode
+          ? 'Laporan Diperbarui'
+          : isQueuedOffline
           ? 'Disimpan di Antrean Offline'
           : 'Laporan Terkirim',
-      message: isQueuedOffline
+      message: _isEditMode
+          ? 'Perubahan laporan Jaga Tanah berhasil disimpan.'
+          : isQueuedOffline
           ? 'Laporan Jaga Tanah disimpan di antrean offline dan akan dikirim otomatis saat online.'
           : 'Laporan Jaga Tanah berhasil dikirim dan sedang diproses untuk verifikasi (< 24 jam).',
       buttonText: 'Selesai',
       barrierDismissible: false,
-      customContent: hasTicket
+      customContent: !_isEditMode && hasTicket
           ? Builder(
               builder: (dialogContext) {
                 final colors = dialogContext.appColors;
@@ -1198,7 +1358,43 @@ class CreateJagaTanahPage extends HookWidget {
               polygonPoints.value,
             ),
           )
-        : null;
+        : initialDetail?.estimatedArea;
+
+    if (_isEditMode) {
+      final reportId = initialDetail!.id.trim();
+      if (reportId.isEmpty) {
+        AppToast.showWarning(context, message: 'ID laporan tidak ditemukan.');
+        return;
+      }
+      bloc.add(
+        UpdateJagaTanahReportEvent(
+          id: reportId,
+          title: title,
+          description: description,
+          address: address,
+          latitude: lat,
+          longitude: lng,
+          attachments: photos.value.map(File.new).toList(),
+          categoryId: categoryId,
+          subCategoryId: selectedSubCategory.value?.id,
+          type: reportType,
+          locationAccess: values[_DropdownKey.aksesLokasi],
+          fieldCondition: values[_DropdownKey.kondisiUtama],
+          dominantLandCover: values[_DropdownKey.penutupLahan],
+          visibleUsage: values[_DropdownKey.penggunaanTerlihat],
+          usageLevel: values[_DropdownKey.tingkatPenggunaan],
+          maintenanceStatus: values[_DropdownKey.pemeliharaanFasilitas],
+          conditionInfoSource: values[_DropdownKey.sumberInformasiKondisi],
+          tenureInfoSource: values[_DropdownKey.sumberInformasiPenguasaan],
+          possessionMarkers: values[_DropdownKey.tandaPenguasaan],
+          conflictInfo: values[_DropdownKey.informasiKonflik],
+          boundaryGeojson: boundaryGeojson,
+          estimatedArea: estimatedArea,
+        ),
+      );
+      return;
+    }
+
     final idempotencyKey = _resolveIdempotencyKey(
       idempotencyRef,
       categoryId: categoryId,
@@ -1244,15 +1440,19 @@ class CreateJagaTanahPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final detail = initialDetail;
     final step0FormKey = useMemoized(GlobalKey<FormState>.new);
     final step1FormKey = useMemoized(GlobalKey<FormState>.new);
     final scrollController = useScrollController();
     final currentStep = useState<int>(0);
 
-    final titleController = useTextEditingController();
-    final descriptionController = useTextEditingController();
+    final titleController = useTextEditingController(text: detail?.title ?? '');
+    final descriptionController = useTextEditingController(
+      text: detail?.description ?? '',
+    );
     final selectedCategory = useState<JagaTanahCategoryEntity?>(null);
     final selectedSubCategory = useState<JagaTanahCategoryEntity?>(null);
+    final didPrefillCategory = useRef<bool>(false);
     final categoryError = useState<String?>(null);
     final subCategoryError = useState<String?>(null);
 
@@ -1262,30 +1462,52 @@ class CreateJagaTanahPage extends HookWidget {
             ? sl<GetJagaTanahRegionsUsecase>()
             : null);
 
-    final selectedProvince = useState<JagaTanahRegionEntity?>(null);
-    final selectedRegency = useState<JagaTanahRegionEntity?>(null);
-    final selectedDistrict = useState<JagaTanahRegionEntity?>(null);
-    final selectedVillage = useState<JagaTanahRegionEntity?>(null);
+    final selectedProvince = useState<JagaTanahRegionEntity?>(
+      _initialRegion(detail?.province),
+    );
+    final selectedRegency = useState<JagaTanahRegionEntity?>(
+      _initialRegion(detail?.regency),
+    );
+    final selectedDistrict = useState<JagaTanahRegionEntity?>(
+      _initialRegion(detail?.district),
+    );
+    final selectedVillage = useState<JagaTanahRegionEntity?>(
+      _initialRegion(detail?.village),
+    );
     final regionErrors = useState<Map<JagaTanahRegionLevel, String>>(const {});
     final isSyncingRegions = useState<bool>(false);
     final regionSyncNote = useState<String?>(null);
     final regionApiUnavailable = useState<bool>(false);
-    final landmarkController = useTextEditingController();
+    final landmarkController = useTextEditingController(
+      text: detail?.address ?? '',
+    );
 
     final isFetchingLocation = useState(false);
     final locationRequestSeq = useRef<int>(0);
-    final latitude = useState<double?>(null);
-    final longitude = useState<double?>(null);
+    final latitude = useState<double?>(detail?.latitude);
+    final longitude = useState<double?>(detail?.longitude);
     final accuracyMeters = useState<double?>(null);
     final gpsError = useState<String?>(null);
-    final polygonPoints = useState<List<LatLng>>(const []);
+    final polygonPoints = useState<List<LatLng>>(
+      detail?.polygonPoints ?? const [],
+    );
 
+    final existingAttachments = useMemoized(
+      () => detail?.attachments ?? const <ComplaintAttachmentEntity>[],
+      [detail],
+    );
     final photos = useState<List<String>>(const []);
     final photoError = useState<String?>(null);
 
-    final dropdownValues = useState<Map<_DropdownKey, String>>(const {});
+    final dropdownValues = useState<Map<_DropdownKey, String>>(
+      _initialDropdownValues(detail),
+    );
     final dropdownErrors = useState<Map<_DropdownKey, String>>(const {});
     final idempotencyRef = useRef<({String signature, String key})?>(null);
+    final categories = context
+        .select<CreateJagaTanahBloc, List<JagaTanahCategoryEntity>>(
+          (bloc) => bloc.state.categories,
+        );
     final isSubmitting = context.select<CreateJagaTanahBloc, bool>(
       (bloc) => bloc.state.isSubmitting,
     );
@@ -1301,7 +1523,44 @@ class CreateJagaTanahPage extends HookWidget {
     }
 
     useEffect(() {
-      if (!autoFetchLocation) return null;
+      if (detail == null ||
+          didPrefillCategory.value ||
+          categories.isEmpty ||
+          selectedCategory.value != null) {
+        return null;
+      }
+      final matched = _matchCategorySelection(categories, detail);
+      didPrefillCategory.value = true;
+      if (matched.category != null) {
+        selectedCategory.value = matched.category;
+        selectedSubCategory.value = matched.subCategory;
+      }
+      return null;
+    }, [categories, detail]);
+
+    useEffect(() {
+      if (detail == null ||
+          !detail.hasRegionFields ||
+          effectiveRegionsUsecase == null) {
+        return null;
+      }
+      final initialSeq = locationRequestSeq.value;
+      _resolveExistingRegions(
+        context,
+        detail: detail,
+        regionsUsecase: effectiveRegionsUsecase,
+        locationRequestSeq: locationRequestSeq,
+        initialSeq: initialSeq,
+        selectedProvince: selectedProvince,
+        selectedRegency: selectedRegency,
+        selectedDistrict: selectedDistrict,
+        selectedVillage: selectedVillage,
+      );
+      return null;
+    }, [detail, effectiveRegionsUsecase]);
+
+    useEffect(() {
+      if (!autoFetchLocation || _isEditMode) return null;
       _fetchCurrentLocation(
         context,
         isFetchingLocation: isFetchingLocation,
@@ -1324,7 +1583,7 @@ class CreateJagaTanahPage extends HookWidget {
         overwriteExisting: false,
       );
       return null;
-    }, [autoFetchLocation]);
+    }, [autoFetchLocation, _isEditMode]);
 
     List<Widget> buildDropdownWidgets(List<_DropdownSpec> specs) {
       final widgets = <Widget>[];
@@ -1972,9 +2231,10 @@ class CreateJagaTanahPage extends HookWidget {
                 const SizedBox(height: 16),
                 JagaTanahAttachmentSection(
                   attachments: photos.value,
+                  existingAttachments: existingAttachments,
                   maxAttachments: _maxPhotos,
                   hasVideo: photos.value.any(FileSecurityUtils.isVideoPath),
-                  isRequired: true,
+                  isRequired: !_isEditMode,
                   errorText: photoError.value,
                   onAddPhoto: () => _addPhoto(
                     context,
@@ -2038,6 +2298,7 @@ class CreateJagaTanahPage extends HookWidget {
             accuracyMeters: accuracyMeters.value,
             polygonPoints: polygonPoints.value,
             photos: photos.value,
+            existingAttachments: existingAttachments,
             values: dropdownValues.value,
           ),
           mapPreviewBuilder: mapPreviewBuilder,
@@ -2078,7 +2339,9 @@ class CreateJagaTanahPage extends HookWidget {
         child: Scaffold(
           backgroundColor: colors.background,
           appBar: AppPageBar(
-            title: 'Buat Laporan Jaga Tanah',
+            title: _isEditMode
+                ? 'Edit Laporan Jaga Tanah'
+                : 'Buat Laporan Jaga Tanah',
             isBackEnabled: !isSubmitting,
             onBackPressed: () => Navigator.of(context).pop(),
           ),
@@ -2270,7 +2533,9 @@ class CreateJagaTanahPage extends HookWidget {
                                 const SizedBox(width: 10),
                                 Flexible(
                                   child: Text(
-                                    'Mengirim...',
+                                    _isEditMode
+                                        ? 'Menyimpan...'
+                                        : 'Mengirim...',
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTextStyles.button.copyWith(
                                       color: colors.onPrimary,
@@ -2281,7 +2546,9 @@ class CreateJagaTanahPage extends HookWidget {
                               ],
                             )
                           : Text(
-                              isFinalStep ? 'Kirim' : 'Lanjut',
+                              isFinalStep
+                                  ? (_isEditMode ? 'Simpan' : 'Kirim')
+                                  : 'Lanjut',
                               style: AppTextStyles.button.copyWith(
                                 color: colors.onPrimary,
                                 fontWeight: FontWeight.w700,

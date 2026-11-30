@@ -62,4 +62,32 @@ abstract class JagaTanahRepository {
     String? idempotencyKey,
     bool skipMediaPreparation = false,
   });
+
+  Future<Either<Failure, ComplaintReportEntity>> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<Either<Failure, void>> deleteReport(String id);
 }

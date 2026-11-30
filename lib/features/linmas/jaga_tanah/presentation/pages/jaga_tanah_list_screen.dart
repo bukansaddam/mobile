@@ -46,9 +46,14 @@ class JagaTanahListScreen extends HookWidget {
     }
   }
 
-  void _openDetail(BuildContext context, ComplaintItem item) {
+  Future<void> _openDetail(BuildContext context, ComplaintItem item) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    AppRouter.toJagaTanahDetail(context, item);
+    final changed = await AppRouter.toJagaTanahDetail(context, item);
+    if (changed == true && context.mounted) {
+      context.read<JagaTanahListBloc>().add(
+        const FetchJagaTanahReportsEvent(isRefresh: true),
+      );
+    }
   }
 
   void _openFilterSheet(BuildContext context) {
