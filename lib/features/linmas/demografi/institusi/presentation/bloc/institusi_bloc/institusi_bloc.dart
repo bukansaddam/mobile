@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:akar/features/linmas/demografi/core/constants/demografi_constants.dart';
+import 'package:akar/features/linmas/demografi/core/utils/demografi_bloc_transformers.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_category_entity.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/add_institusi_usecase.dart';
+import 'package:akar/features/linmas/demografi/institusi/domain/usecases/delete_institusi_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_categories_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/update_institusi_usecase.dart';
@@ -26,6 +28,7 @@ class InstitusiBloc extends Bloc<InstitusiEvent, InstitusiState> {
   final GetInstitusiListUsecase getInstitusiListUsecase;
   final AddInstitusiUsecase addInstitusiUsecase;
   final UpdateInstitusiUsecase updateInstitusiUsecase;
+  final DeleteInstitusiUsecase deleteInstitusiUsecase;
   final GetInstitusiCategoriesUsecase getCategoriesUsecase;
 
   List<InstitusiCategoryEntity> categories = [];
@@ -104,6 +107,7 @@ class InstitusiBloc extends Bloc<InstitusiEvent, InstitusiState> {
     required this.getInstitusiListUsecase,
     required this.addInstitusiUsecase,
     required this.updateInstitusiUsecase,
+    required this.deleteInstitusiUsecase,
     required this.getCategoriesUsecase,
   }) : super(InstitusiInitial()) {
     on<GetInstitusiCategoriesEvent>(_onGetCategories);
@@ -113,6 +117,10 @@ class InstitusiBloc extends Bloc<InstitusiEvent, InstitusiState> {
     on<ResetInstitusiFilterEvent>(_onResetFilter);
     on<CreateInstitusiEvent>(_onCreateInstitusi);
     on<UpdateInstitusiEvent>(_onUpdateInstitusi);
+    on<DeleteInstitusiEvent>(
+      _onDeleteInstitusi,
+      transformer: droppableTransformer(),
+    );
 
     add(const GetInstitusiCategoriesEvent());
     add(const RefreshInstitusiEvent());
@@ -404,6 +412,34 @@ class InstitusiBloc extends Bloc<InstitusiEvent, InstitusiState> {
             ),
           );
         }
+      },
+    );
+  }
+
+  Future<void> _onDeleteInstitusi(
+    DeleteInstitusiEvent event,
+    Emitter<InstitusiState> emit,
+  ) async {
+    if (state is InstitusiActionLoading) return;
+    emit(InstitusiActionLoading());
+    final result = await deleteInstitusiUsecase.call(event.id);
+
+    result.fold(
+      (failure) {
+        emit(InstitusiActionFailure(message: failure.message));
+      },
+      (_) {
+        final initialLength = listInstitusi.length;
+        listInstitusi.removeWhere((item) => item.id == event.id);
+        if (listInstitusi.length < initialLength && total > 0) {
+          total -= 1;
+        }
+        emit(
+          const InstitusiActionSuccess(
+            message: 'Data institusi berhasil dihapus',
+          ),
+        );
+        add(const RefreshInstitusiEvent());
       },
     );
   }

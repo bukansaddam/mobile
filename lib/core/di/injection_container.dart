@@ -81,6 +81,7 @@ import 'package:akar/features/linmas/demografi/tokoh/data/datasources/tokoh_remo
 import 'package:akar/features/linmas/demografi/tokoh/data/repositories/tokoh_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/repositories/tokoh_repository.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/add_tokoh_usecase.dart';
+import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/delete_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/get_tokoh_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/update_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/presentation/bloc/tokoh_bloc/tokoh_bloc.dart';
@@ -88,6 +89,7 @@ import 'package:akar/features/linmas/demografi/organisasi/data/datasources/organ
 import 'package:akar/features/linmas/demografi/organisasi/data/repositories/organisasi_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/repositories/organisasi_repository.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/add_organisasi_usecase.dart';
+import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/delete_organisasi_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/get_organisasi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/update_organisasi_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/presentation/bloc/organisasi_bloc/organisasi_bloc.dart';
@@ -95,6 +97,7 @@ import 'package:akar/features/linmas/demografi/institusi/data/datasources/instit
 import 'package:akar/features/linmas/demografi/institusi/data/repositories/institusi_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/repositories/institusi_repository.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/add_institusi_usecase.dart';
+import 'package:akar/features/linmas/demografi/institusi/domain/usecases/delete_institusi_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_categories_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/update_institusi_usecase.dart';
@@ -437,6 +440,7 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<AddTokohUsecase>(() => AddTokohUsecase(sl()));
   sl.registerLazySingleton<UpdateTokohUsecase>(() => UpdateTokohUsecase(sl()));
+  sl.registerLazySingleton<DeleteTokohUsecase>(() => DeleteTokohUsecase(sl()));
   sl.registerLazySingleton<GetOrganisasiListUsecase>(
     () => GetOrganisasiListUsecase(sl()),
   );
@@ -445,6 +449,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<UpdateOrganisasiUsecase>(
     () => UpdateOrganisasiUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteOrganisasiUsecase>(
+    () => DeleteOrganisasiUsecase(sl()),
   );
   sl.registerLazySingleton<GetInstitusiListUsecase>(
     () => GetInstitusiListUsecase(sl()),
@@ -457,6 +464,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<UpdateInstitusiUsecase>(
     () => UpdateInstitusiUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteInstitusiUsecase>(
+    () => DeleteInstitusiUsecase(sl()),
   );
   sl.registerLazySingleton<GetBankSampahReportsUsecase>(
     () => GetBankSampahReportsUsecase(sl()),
@@ -612,6 +622,7 @@ Future<void> init() async {
       getTokohListUsecase: sl<GetTokohListUsecase>(),
       addTokohUsecase: sl<AddTokohUsecase>(),
       updateTokohUsecase: sl<UpdateTokohUsecase>(),
+      deleteTokohUsecase: sl<DeleteTokohUsecase>(),
     ),
   );
   sl.registerFactory<OrganisasiBloc>(
@@ -619,6 +630,7 @@ Future<void> init() async {
       getOrganisasiListUsecase: sl(),
       addOrganisasiUsecase: sl(),
       updateOrganisasiUsecase: sl(),
+      deleteOrganisasiUsecase: sl(),
     ),
   );
   sl.registerFactory<InstitusiBloc>(
@@ -626,6 +638,7 @@ Future<void> init() async {
       getInstitusiListUsecase: sl<GetInstitusiListUsecase>(),
       addInstitusiUsecase: sl<AddInstitusiUsecase>(),
       updateInstitusiUsecase: sl<UpdateInstitusiUsecase>(),
+      deleteInstitusiUsecase: sl<DeleteInstitusiUsecase>(),
       getCategoriesUsecase: sl<GetInstitusiCategoriesUsecase>(),
     ),
   );

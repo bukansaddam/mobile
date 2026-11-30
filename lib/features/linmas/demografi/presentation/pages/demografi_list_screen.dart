@@ -7,7 +7,9 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
+import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/demografi/core/constants/demografi_constants.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
 import 'package:akar/features/linmas/demografi/institusi/presentation/bloc/institusi_bloc/institusi_bloc.dart';
@@ -825,10 +827,71 @@ class _DemografiListScreenState extends State<DemografiListScreen>
     );
   }
 
+  Future<void> _confirmAndDelete({
+    required String title,
+    required String itemName,
+    required VoidCallback onConfirm,
+  }) async {
+    final confirmed = await AppDialogs.showConfirmation(
+      context,
+      title: title,
+      message:
+          'Apakah Anda yakin ingin menghapus "$itemName"? Data yang dihapus tidak dapat dikembalikan.',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    Navigator.of(context).pop();
+    onConfirm();
+  }
+
+  void _handleActionFeedback({
+    required bool isSuccess,
+    required String message,
+  }) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (isSuccess) {
+      AppToast.showSuccess(context, message: message);
+    } else {
+      AppToast.showError(context, message: message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Scaffold(
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TokohBloc, TokohState>(
+          listener: (context, state) {
+            if (state is TokohActionSuccess) {
+              _handleActionFeedback(isSuccess: true, message: state.message);
+            } else if (state is TokohActionFailure) {
+              _handleActionFeedback(isSuccess: false, message: state.message);
+            }
+          },
+        ),
+        BlocListener<InstitusiBloc, InstitusiState>(
+          listener: (context, state) {
+            if (state is InstitusiActionSuccess) {
+              _handleActionFeedback(isSuccess: true, message: state.message);
+            } else if (state is InstitusiActionFailure) {
+              _handleActionFeedback(isSuccess: false, message: state.message);
+            }
+          },
+        ),
+        BlocListener<OrganisasiBloc, OrganisasiState>(
+          listener: (context, state) {
+            if (state is OrganisasiActionSuccess) {
+              _handleActionFeedback(isSuccess: true, message: state.message);
+            } else if (state is OrganisasiActionFailure) {
+              _handleActionFeedback(isSuccess: false, message: state.message);
+            }
+          },
+        ),
+      ],
+      child: Scaffold(
       backgroundColor: colors.background,
       appBar: AppPageBar(
         title: 'Demografi',
@@ -949,6 +1012,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1852,7 +1916,18 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => TokohDetailSheet.show(context, tokoh),
+          onTap: () => TokohDetailSheet.show(
+            context,
+            tokoh,
+            onDelete: tokoh.id != null && tokoh.id!.trim().isNotEmpty
+                ? () => _confirmAndDelete(
+                    title: 'Hapus Data Tokoh',
+                    itemName: tokoh.nama,
+                    onConfirm: () =>
+                        context.read<TokohBloc>().add(DeleteTokohEvent(tokoh.id!)),
+                  )
+                : null,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
@@ -1954,7 +2029,19 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () => InstitusiDetailSheet.show(context, institusi: institusi),
+          onTap: () => InstitusiDetailSheet.show(
+            context,
+            institusi: institusi,
+            onDelete: institusi.id != null && institusi.id!.trim().isNotEmpty
+                ? () => _confirmAndDelete(
+                    title: 'Hapus Data Institusi',
+                    itemName: institusi.nama,
+                    onConfirm: () => context.read<InstitusiBloc>().add(
+                      DeleteInstitusiEvent(institusi.id!),
+                    ),
+                  )
+                : null,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -2129,8 +2216,19 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () =>
-              OrganisasiDetailSheet.show(context, organisasi: organisasi),
+          onTap: () => OrganisasiDetailSheet.show(
+            context,
+            organisasi: organisasi,
+            onDelete: organisasi.id != null && organisasi.id!.trim().isNotEmpty
+                ? () => _confirmAndDelete(
+                    title: 'Hapus Data Organisasi',
+                    itemName: organisasi.nama,
+                    onConfirm: () => context.read<OrganisasiBloc>().add(
+                      DeleteOrganisasiEvent(organisasi.id!),
+                    ),
+                  )
+                : null,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(

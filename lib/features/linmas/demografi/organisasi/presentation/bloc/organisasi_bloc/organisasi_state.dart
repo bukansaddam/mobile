@@ -43,11 +43,11 @@ class OrganisasiFailure extends OrganisasiState {
 class OrganisasiActionLoading extends OrganisasiState {}
 
 class OrganisasiActionSuccess extends OrganisasiState {
-  final OrganisasiEntity organisasi;
+  final OrganisasiEntity? organisasi;
   final String message;
 
   const OrganisasiActionSuccess({
-    required this.organisasi,
+    this.organisasi,
     required this.message,
   });
 

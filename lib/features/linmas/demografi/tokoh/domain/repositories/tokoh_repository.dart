@@ -19,4 +19,6 @@ abstract class TokohRepository {
     String id,
     TokohEntity entity,
   );
+
+  Future<Either<Failure, bool>> deleteTokoh(String id);
 }

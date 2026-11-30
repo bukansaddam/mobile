@@ -191,3 +191,12 @@ class UpdateTokohEvent extends TokohEvent {
   @override
   List<Object?> get props => [id, tokoh];
 }
+
+class DeleteTokohEvent extends TokohEvent {
+  final String id;
+
+  const DeleteTokohEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}

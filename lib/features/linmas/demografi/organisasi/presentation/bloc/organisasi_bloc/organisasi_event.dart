@@ -136,4 +136,13 @@ class UpdateOrganisasiEvent extends OrganisasiEvent {
   ];
 }
 
+class DeleteOrganisasiEvent extends OrganisasiEvent {
+  final String id;
+
+  const DeleteOrganisasiEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
 typedef AddOrganisasiEvent = CreateOrganisasiEvent;

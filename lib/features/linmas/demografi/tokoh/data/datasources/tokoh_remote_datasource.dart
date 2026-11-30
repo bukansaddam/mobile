@@ -18,10 +18,17 @@ abstract class TokohRemoteDatasource {
   });
   Future<TokohModel> addTokoh(TokohModel model);
   Future<TokohModel> updateTokoh(String id, TokohModel model);
+  Future<void> deleteTokoh(String id);
 }
 
 class TokohRemoteDatasourceImpl extends BaseRemoteDataSource
     implements TokohRemoteDatasource {
+  final Dio? _dioOverride;
+
+  TokohRemoteDatasourceImpl({Dio? dio}) : _dioOverride = dio;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
   @override
   Future<TokohResponseModel> getTokohList({
     int? page,
@@ -120,5 +127,20 @@ class TokohRemoteDatasourceImpl extends BaseRemoteDataSource
     } else {
       throw Exception(response.message ?? 'Gagal memperbarui data tokoh');
     }
+  }
+
+  @override
+  Future<void> deleteTokoh(String id) async {
+    final response = await handleRequest<void>(
+      () => dio.delete(ApiConstants.figureDetail(id)),
+    );
+
+    if (response.success) {
+      return;
+    }
+    throwResponseError(
+      response,
+      fallbackMessage: 'Gagal menghapus data tokoh',
+    );
   }
 }

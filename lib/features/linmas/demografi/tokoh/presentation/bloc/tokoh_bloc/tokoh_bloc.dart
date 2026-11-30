@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:akar/features/linmas/demografi/core/utils/demografi_bloc_transformers.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/entities/tokoh_entity.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/add_tokoh_usecase.dart';
+import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/delete_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/get_tokoh_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/update_tokoh_usecase.dart';
 
@@ -15,6 +17,7 @@ class TokohBloc extends Bloc<TokohEvent, TokohState> {
   final GetTokohListUsecase getTokohListUsecase;
   final AddTokohUsecase addTokohUsecase;
   final UpdateTokohUsecase updateTokohUsecase;
+  final DeleteTokohUsecase deleteTokohUsecase;
 
   List<TokohEntity> listTokoh = [];
   int? page = 1;
@@ -82,6 +85,7 @@ class TokohBloc extends Bloc<TokohEvent, TokohState> {
     required this.getTokohListUsecase,
     required this.addTokohUsecase,
     required this.updateTokohUsecase,
+    required this.deleteTokohUsecase,
   }) : super(TokohInitial()) {
     on<GetTokohEvent>(_onGetTokoh);
     on<RefreshTokohEvent>(_onRefreshTokoh);
@@ -89,6 +93,10 @@ class TokohBloc extends Bloc<TokohEvent, TokohState> {
     on<ResetTokohFilterEvent>(_onResetFilter);
     on<CreateTokohEvent>(_onCreateTokoh);
     on<UpdateTokohEvent>(_onUpdateTokoh);
+    on<DeleteTokohEvent>(
+      _onDeleteTokoh,
+      transformer: droppableTransformer(),
+    );
 
     add(const RefreshTokohEvent());
   }
@@ -269,6 +277,30 @@ class TokohBloc extends Bloc<TokohEvent, TokohState> {
             message: 'Data tokoh berhasil diperbarui',
           ),
         );
+        add(const RefreshTokohEvent());
+      },
+    );
+  }
+
+  Future<void> _onDeleteTokoh(
+    DeleteTokohEvent event,
+    Emitter<TokohState> emit,
+  ) async {
+    if (state is TokohActionLoading) return;
+    emit(TokohActionLoading());
+    final result = await deleteTokohUsecase.call(event.id);
+
+    result.fold(
+      (failure) {
+        emit(TokohActionFailure(failure.message));
+      },
+      (_) {
+        final initialLength = listTokoh.length;
+        listTokoh.removeWhere((item) => item.id == event.id);
+        if (listTokoh.length < initialLength && total > 0) {
+          total -= 1;
+        }
+        emit(const TokohActionSuccess(message: 'Data tokoh berhasil dihapus'));
         add(const RefreshTokohEvent());
       },
     );

@@ -6,18 +6,26 @@ import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 
+import 'package:akar/features/linmas/demografi/core/widgets/demografi_detail_action_bar.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/entities/tokoh_entity.dart';
 
 class TokohDetailSheet extends StatelessWidget {
   final TokohEntity tokoh;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const TokohDetailSheet({super.key, required this.tokoh, this.onEdit});
+  const TokohDetailSheet({
+    super.key,
+    required this.tokoh,
+    this.onEdit,
+    this.onDelete,
+  });
 
   static Future<void> show(
     BuildContext context,
     TokohEntity tokoh, {
     VoidCallback? onEdit,
+    VoidCallback? onDelete,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -26,7 +34,11 @@ class TokohDetailSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) => TokohDetailSheet(tokoh: tokoh, onEdit: onEdit),
+      builder: (context) => TokohDetailSheet(
+        tokoh: tokoh,
+        onEdit: onEdit,
+        onDelete: onDelete,
+      ),
     );
   }
 
@@ -379,46 +391,22 @@ class TokohDetailSheet extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                     ],
-
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          if (onEdit != null) {
-                            onEdit!();
-                          } else {
-                            context.push(
-                              AppRouter.tambahTokohPath,
-                              extra: tokoh,
-                            );
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: colors.primary,
-                          foregroundColor: colors.onPrimary,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: Text(
-                          'Ubah Data',
-                          style: AppTextStyles.labelLarge.copyWith(
-                            color: colors.onPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),
+            ),
+            DemografiDetailActionBar(
+              onEdit: () {
+                Navigator.pop(context);
+                if (onEdit != null) {
+                  onEdit!();
+                } else {
+                  context.push(AppRouter.tambahTokohPath, extra: tokoh);
+                }
+              },
+              onDelete: onDelete,
             ),
           ],
         ),

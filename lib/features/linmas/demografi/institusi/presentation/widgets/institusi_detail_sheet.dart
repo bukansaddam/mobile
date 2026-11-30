@@ -6,18 +6,26 @@ import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 
+import 'package:akar/features/linmas/demografi/core/widgets/demografi_detail_action_bar.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
 
 class InstitusiDetailSheet extends StatelessWidget {
   final InstitusiEntity institusi;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
-  const InstitusiDetailSheet({super.key, required this.institusi, this.onEdit});
+  const InstitusiDetailSheet({
+    super.key,
+    required this.institusi,
+    this.onEdit,
+    this.onDelete,
+  });
 
   static Future<void> show(
     BuildContext context, {
     required InstitusiEntity institusi,
     VoidCallback? onEdit,
+    VoidCallback? onDelete,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -26,8 +34,11 @@ class InstitusiDetailSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (context) =>
-          InstitusiDetailSheet(institusi: institusi, onEdit: onEdit),
+      builder: (context) => InstitusiDetailSheet(
+        institusi: institusi,
+        onEdit: onEdit,
+        onDelete: onDelete,
+      ),
     );
   }
 
@@ -41,17 +52,21 @@ class InstitusiDetailSheet extends StatelessWidget {
         ? institusi.nama.trim()[0].toUpperCase()
         : 'I';
 
-    return SafeArea(
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
               Center(
                 child: Container(
                   width: 44,
@@ -258,45 +273,27 @@ class InstitusiDetailSheet extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
-              ] else
-                const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    if (onEdit != null) {
-                      onEdit!();
-                    } else {
-                      context.push(
-                        AppRouter.tambahInstitusiPath,
-                        extra: institusi,
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'Ubah Data',
-                    style: AppTextStyles.labelLarge.copyWith(
-                      color: colors.onPrimary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
+              ],
             ],
+              ),
+            ),
           ),
-        ),
+          DemografiDetailActionBar(
+            onEdit: () {
+              Navigator.pop(context);
+              if (onEdit != null) {
+                onEdit!();
+              } else {
+                context.push(
+                  AppRouter.tambahInstitusiPath,
+                  extra: institusi,
+                );
+              }
+            },
+            onDelete: onDelete,
+          ),
+        ],
       ),
     );
   }

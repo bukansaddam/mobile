@@ -18,4 +18,6 @@ abstract class OrganisasiRepository {
     String id,
     OrganisasiEntity entity,
   );
+
+  Future<Either<Failure, bool>> deleteOrganisasi(String id);
 }

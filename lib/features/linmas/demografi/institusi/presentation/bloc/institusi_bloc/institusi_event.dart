@@ -182,4 +182,13 @@ class UpdateInstitusiEvent extends InstitusiEvent {
   ];
 }
 
+class DeleteInstitusiEvent extends InstitusiEvent {
+  final String id;
+
+  const DeleteInstitusiEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
 typedef AddInstitusiEvent = CreateInstitusiEvent;
