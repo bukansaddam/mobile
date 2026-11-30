@@ -67,6 +67,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _openDetail(BuildContext context, ComplaintItem item) async {
+    final mutated = await ComplaintDetailPage.show(context, item);
+    if (mutated == true && context.mounted) {
+      context.read<MyComplaintListBloc>().add(
+        const FetchMyComplaintsEvent(isRefresh: true),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -157,8 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               isError:
                                   state.status == MyComplaintListStatus.failure,
                               errorMessage: state.errorMessage,
-                              onItemTap: (item) =>
-                                  ComplaintDetailPage.show(context, item),
+                              onItemTap: (item) => _openDetail(context, item),
                               onCreateTap: () => _openCreateComplaint(context),
                               onRefreshTap: () =>
                                   context.read<MyComplaintListBloc>().add(

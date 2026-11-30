@@ -7,6 +7,7 @@ import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -51,17 +52,20 @@ class IncidentCategoryItem {
 class CreateComplaintPage extends StatefulWidget {
   final ComplaintCategory? initialCategory;
   final bool isInsidentil;
+  final ComplaintItem? initialItem;
 
   const CreateComplaintPage({
     super.key,
     this.initialCategory,
     this.isInsidentil = false,
+    this.initialItem,
   });
 
   static Future<bool?> show(
     BuildContext context, {
     ComplaintCategory? initialCategory,
     bool isInsidentil = false,
+    ComplaintItem? initialItem,
   }) {
     return Navigator.push<bool>(
       context,
@@ -69,6 +73,7 @@ class CreateComplaintPage extends StatefulWidget {
         builder: (context) => CreateComplaintPage(
           initialCategory: initialCategory,
           isInsidentil: isInsidentil,
+          initialItem: initialItem,
         ),
       ),
     );
@@ -104,6 +109,9 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   double? _latitude;
   double? _longitude;
   final List<String> _attachments = [];
+  List<String> _existingAttachments = [];
+
+  bool get _isEditMode => widget.initialItem != null;
 
   bool get _hasVideo => _attachments.any(FileSecurityUtils.isVideoPath);
 
@@ -112,15 +120,31 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
     super.initState();
     _bloc = sl<CreateComplaintBloc>();
     _categories = List.from(_fallbackCategories);
-    if (widget.initialCategory != null) {
-      _selectedCategory = _categories.firstWhere(
-        (c) =>
-            c.label.toLowerCase() ==
-            widget.initialCategory!.label.toLowerCase(),
-        orElse: () => _categories.first,
-      );
+    final initial = widget.initialItem;
+    if (initial != null) {
+      _titleController.text = initial.title;
+      _descriptionController.text = initial.description;
+      _locationController.text = initial.location;
+      _latitude = initial.latitude;
+      _longitude = initial.longitude;
+      _existingAttachments = List<String>.from(initial.attachments);
+      if (initial.category.isNotEmpty) {
+        _selectedCategory = _categories.firstWhere(
+          (c) => c.label.toLowerCase() == initial.category.toLowerCase(),
+          orElse: () => IncidentCategoryItem(label: initial.category),
+        );
+      }
+    } else {
+      if (widget.initialCategory != null) {
+        _selectedCategory = _categories.firstWhere(
+          (c) =>
+              c.label.toLowerCase() ==
+              widget.initialCategory!.label.toLowerCase(),
+          orElse: () => _categories.first,
+        );
+      }
+      _fetchCurrentLocation();
     }
-    _fetchCurrentLocation();
     if (widget.isInsidentil) {
       _loadCategories();
     }
@@ -145,13 +169,21 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
     if (!mounted || items.isEmpty) return;
     setState(() {
       _categories = items;
-      if (_selectedCategory == null && widget.initialCategory != null) {
-        _selectedCategory = items.firstWhere(
-          (c) =>
-              c.label.toLowerCase() ==
-              widget.initialCategory!.label.toLowerCase(),
-          orElse: () => items.first,
+      final targetLabel =
+          _selectedCategory?.label ??
+          widget.initialCategory?.label ??
+          widget.initialItem?.category;
+      if (targetLabel != null && targetLabel.isNotEmpty) {
+        final matched = items.cast<IncidentCategoryItem?>().firstWhere(
+          (c) => c!.label.toLowerCase() == targetLabel.toLowerCase(),
+          orElse: () => null,
         );
+        if (matched != null) {
+          _selectedCategory = matched;
+        } else if (_selectedCategory == null &&
+            widget.initialCategory != null) {
+          _selectedCategory = items.first;
+        }
       }
     });
   }
@@ -584,7 +616,7 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
       _showMessage('Pilih kategori laporan terlebih dahulu.');
       return;
     }
-    if (_attachments.isEmpty) {
+    if (!_isEditMode && _attachments.isEmpty) {
       _showMessage('Sertakan minimal 1 foto atau video.');
       return;
     }
@@ -593,6 +625,30 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
     final longitude = _longitude;
     if (latitude == null || longitude == null) {
       _showMessage('Lokasi belum terdeteksi. Pilih lokasi lewat peta.');
+      return;
+    }
+
+    final initial = widget.initialItem;
+    if (initial != null) {
+      final reportId = initial.reportId;
+      if (reportId == null || reportId.isEmpty) {
+        _showMessage('ID laporan tidak ditemukan.');
+        return;
+      }
+      _bloc.add(
+        UpdateComplaintEvent(
+          id: reportId,
+          title: _titleController.text.trim(),
+          description: _descriptionController.text.trim(),
+          address: _locationController.text.trim(),
+          latitude: latitude,
+          longitude: longitude,
+          attachments: _attachments.map(File.new).toList(),
+          category: _selectedCategory?.label ?? widget.initialCategory?.label,
+          categoryId: _selectedCategory?.id,
+          isInsidentil: widget.isInsidentil,
+        ),
+      );
       return;
     }
 
@@ -612,6 +668,20 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   void _handleSuccess(ComplaintReportEntity report) {
+    if (_isEditMode) {
+      AppDialogs.showSuccess(
+        context,
+        title: widget.isInsidentil
+            ? 'Laporan Insidentil Diperbarui!'
+            : 'Pengaduan Diperbarui!',
+        message: widget.isInsidentil
+            ? 'Perubahan laporan insidentil telah tersimpan.'
+            : 'Perubahan pengaduan Anda telah tersimpan.',
+        buttonText: 'Selesai',
+        onPressed: () => Navigator.pop(context, true),
+      );
+      return;
+    }
     final ticket = report.ticketNumber;
     AppDialogs.showSuccess(
       context,
@@ -701,85 +771,128 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
     );
   }
 
-  Widget _buildAttachmentTile(int index) {
+  Map<String, String>? _apiAuthHeaders(String url) {
+    final uri = Uri.tryParse(url);
+    final base = Uri.tryParse(ApiConstants.baseUrl);
+    if (uri == null || base == null || uri.host != base.host) return null;
+    final auth = DioClient.instance.options.headers['Authorization'];
+    return auth is String && auth.isNotEmpty ? {'Authorization': auth} : null;
+  }
+
+  bool _isVideoAttachment(String path) =>
+      (widget.initialItem?.isVideoAttachment(path) ?? false) ||
+      FileSecurityUtils.isVideoPath(path);
+
+  Widget _buildMediaPreviewTile({
+    required String path,
+    required List<String> siblingPaths,
+    VoidCallback? onRemove,
+  }) {
     final colors = context.appColors;
-    final path = _attachments[index];
-    final isVideo = FileSecurityUtils.isVideoPath(path);
+    final isVideo = _isVideoAttachment(path);
+    final isRemote = path.startsWith('http://') || path.startsWith('https://');
+    final headers = isRemote ? _apiAuthHeaders(path) : null;
+
+    final tile = GestureDetector(
+      onTap: () {
+        if (isVideo) {
+          FullscreenVideoViewer.show(
+            context,
+            pathOrUrl: path,
+            title: 'Video Pengaduan',
+            httpHeaders: headers,
+          );
+          return;
+        }
+        final photos = siblingPaths
+            .where((item) => !_isVideoAttachment(item))
+            .toList();
+        FullscreenImageViewer.show(
+          context,
+          imagePathOrUrl: path,
+          images: photos,
+          initialIndex: photos.indexOf(path),
+          title: 'Foto Pengaduan',
+          httpHeaders: headers,
+        );
+      },
+      child: Container(
+        width: 86,
+        height: 86,
+        margin: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.border),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(13),
+          child: isVideo
+              ? Container(
+                  color: const Color(0xFF0F172A), // media-overlay
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: Colors.white, // media-overlay
+                        size: 28,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Video',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.white, // media-overlay
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : isRemote
+              ? AppNetworkImage(
+                  imageUrl: path,
+                  width: 86,
+                  height: 86,
+                  fit: BoxFit.cover,
+                  httpHeaders: headers,
+                  errorIcon: Icons.broken_image_rounded,
+                )
+              : File(path).existsSync()
+              ? Image.file(
+                  File(path),
+                  fit: BoxFit.cover,
+                  cacheWidth: 300,
+                  cacheHeight: 300,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.broken_image_rounded,
+                    color: colors.textMuted,
+                  ),
+                )
+              : Image.asset(
+                  path,
+                  fit: BoxFit.cover,
+                  cacheWidth: 300,
+                  cacheHeight: 300,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.broken_image_rounded,
+                    color: colors.textMuted,
+                  ),
+                ),
+        ),
+      ),
+    );
+
+    if (onRemove == null) return tile;
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        GestureDetector(
-          onTap: () {
-            if (isVideo) {
-              FullscreenVideoViewer.show(
-                context,
-                pathOrUrl: path,
-                title: 'Video Pengaduan',
-              );
-              return;
-            }
-            final photos = _attachments
-                .where((item) => !FileSecurityUtils.isVideoPath(item))
-                .toList();
-            FullscreenImageViewer.show(
-              context,
-              imagePathOrUrl: path,
-              images: photos,
-              initialIndex: photos.indexOf(path),
-              title: 'Foto Pengaduan',
-            );
-          },
-          child: Container(
-            width: 86,
-            height: 86,
-            margin: const EdgeInsets.only(right: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colors.border),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(13),
-              child: isVideo
-                  ? Container(
-                      color: const Color(0xFF0F172A), // media-overlay
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.play_circle_fill_rounded,
-                            color: Colors.white, // media-overlay
-                            size: 28,
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Video',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.white, // media-overlay
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : Image.file(
-                      File(path),
-                      fit: BoxFit.cover,
-                      cacheWidth: 300,
-                      cacheHeight: 300,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.broken_image_rounded,
-                        color: colors.textMuted,
-                      ),
-                    ),
-            ),
-          ),
-        ),
+        tile,
         Positioned(
           top: -6,
           right: 6,
           child: GestureDetector(
-            onTap: () => _removeAttachment(index),
+            onTap: onRemove,
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -797,6 +910,17 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
       ],
     );
   }
+
+  Widget _buildExistingAttachmentTile(int index) => _buildMediaPreviewTile(
+    path: _existingAttachments[index],
+    siblingPaths: _existingAttachments,
+  );
+
+  Widget _buildAttachmentTile(int index) => _buildMediaPreviewTile(
+    path: _attachments[index],
+    siblingPaths: _attachments,
+    onRemove: () => _removeAttachment(index),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -819,10 +943,15 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
       child: Scaffold(
         backgroundColor: colors.background,
         appBar: AppPageBar(
-          title: widget.isInsidentil ? 'Laporan Insidentil' : 'Buat Pengaduan',
+          title: _isEditMode
+              ? (widget.isInsidentil
+                    ? 'Ubah Laporan Insidentil'
+                    : 'Ubah Pengaduan')
+              : (widget.isInsidentil ? 'Laporan Insidentil' : 'Buat Pengaduan'),
         ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.all(20.0),
           child: Form(
             key: _formKey,
@@ -1126,7 +1255,9 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                       ),
                     ),
                     Text(
-                      '${_attachments.length}/$_maxAttachments lampiran',
+                      _isEditMode && _attachments.isEmpty
+                          ? '${_existingAttachments.length} tersimpan'
+                          : '${_attachments.length}/$_maxAttachments lampiran',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -1141,7 +1272,9 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                 const SizedBox(height: 4),
 
                 Text(
-                  'Maksimal 1 video, sisanya foto. Diambil langsung dari kamera.',
+                  _isEditMode
+                      ? 'Lampiran tersimpan ditampilkan di bawah. Tambah foto/video baru jika ingin memperbarui.'
+                      : 'Maksimal 1 video, sisanya foto. Diambil langsung dari kamera.',
                   style: TextStyle(fontSize: 11.5, color: colors.textMuted),
                 ),
 
@@ -1167,6 +1300,8 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                         ],
                         for (int i = 0; i < _attachments.length; i++)
                           _buildAttachmentTile(i),
+                        for (int i = 0; i < _existingAttachments.length; i++)
+                          _buildExistingAttachmentTile(i),
                       ];
                       return ListView.builder(
                         scrollDirection: Axis.horizontal,
@@ -1228,7 +1363,7 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                             ),
                           )
                         : Text(
-                            'KIRIM',
+                            _isEditMode ? 'SIMPAN PERUBAHAN' : 'KIRIM',
                             style: TextStyle(
                               color: colors.onPrimary,
                               fontSize: 15,

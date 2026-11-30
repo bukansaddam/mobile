@@ -468,9 +468,15 @@ class AppRouter {
         path: tambahLaporanInsidentilPath,
         name: tambahLaporanInsidentil,
         pageBuilder: (context, state) {
+          final initialItem = state.extra is ComplaintItem
+              ? state.extra as ComplaintItem
+              : null;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: const CreateComplaintPage(isInsidentil: true),
+            child: CreateComplaintPage(
+              isInsidentil: true,
+              initialItem: initialItem,
+            ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SlideTransition(
@@ -624,9 +630,14 @@ class AppRouter {
         pageBuilder: (context, state) {
           final item = state.extra as ComplaintItem;
           final showPoints = state.uri.queryParameters['showPoints'] == '1';
+          final isInsidentil = state.uri.queryParameters['isInsidentil'] == '1';
           return CustomTransitionPage(
             key: state.pageKey,
-            child: ComplaintDetailPage(item: item, showPoints: showPoints),
+            child: ComplaintDetailPage(
+              item: item,
+              showPoints: showPoints,
+              isInsidentil: isInsidentil,
+            ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SlideTransition(
@@ -647,9 +658,14 @@ class AppRouter {
         pageBuilder: (context, state) {
           final item = state.extra as ComplaintItem;
           final showPoints = state.uri.queryParameters['showPoints'] == '1';
+          final isInsidentil = state.uri.queryParameters['isInsidentil'] == '1';
           return CustomTransitionPage(
             key: state.pageKey,
-            child: ComplaintDetailPage(item: item, showPoints: showPoints),
+            child: ComplaintDetailPage(
+              item: item,
+              showPoints: showPoints,
+              isInsidentil: isInsidentil,
+            ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SlideTransition(
@@ -669,9 +685,12 @@ class AppRouter {
         path: createComplaintPath,
         name: createComplaint,
         pageBuilder: (context, state) {
+          final initialItem = state.extra is ComplaintItem
+              ? state.extra as ComplaintItem
+              : null;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: const CreateComplaintPage(),
+            child: CreateComplaintPage(initialItem: initialItem),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SlideTransition(
@@ -690,9 +709,12 @@ class AppRouter {
       GoRoute(
         path: '/create-complaint',
         pageBuilder: (context, state) {
+          final initialItem = state.extra is ComplaintItem
+              ? state.extra as ComplaintItem
+              : null;
           return CustomTransitionPage(
             key: state.pageKey,
-            child: const CreateComplaintPage(),
+            child: CreateComplaintPage(initialItem: initialItem),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
                   return SlideTransition(
@@ -741,24 +763,38 @@ class AppRouter {
     context.pushNamed(myComplaints);
   }
 
-  static Future<void> toComplaintDetail(
+  static Future<bool?> toComplaintDetail(
     BuildContext context,
     ComplaintItem item, {
     bool showPoints = false,
+    bool isInsidentil = false,
   }) {
-    return context.pushNamed(
+    final queryParameters = <String, String>{
+      if (showPoints) 'showPoints': '1',
+      if (isInsidentil) 'isInsidentil': '1',
+    };
+    return context.pushNamed<bool>(
       complaintDetail,
       extra: item,
-      queryParameters: showPoints ? const {'showPoints': '1'} : const {},
+      queryParameters: queryParameters,
     );
   }
 
-  static Future<bool?> toCreateComplaint(BuildContext context) {
-    return context.pushNamed<bool>(createComplaint);
+  static Future<bool?> toCreateComplaint(
+    BuildContext context, {
+    ComplaintItem? initialItem,
+  }) {
+    return context.pushNamed<bool>(createComplaint, extra: initialItem);
   }
 
-  static Future<bool?> toTambahLaporanInsidentil(BuildContext context) {
-    return context.pushNamed<bool>(tambahLaporanInsidentil);
+  static Future<bool?> toTambahLaporanInsidentil(
+    BuildContext context, {
+    ComplaintItem? initialItem,
+  }) {
+    return context.pushNamed<bool>(
+      tambahLaporanInsidentil,
+      extra: initialItem,
+    );
   }
 
   static Future<bool?> toTambahJagaTanah(BuildContext context) {

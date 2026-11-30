@@ -15,3 +15,13 @@ class FetchComplaintDetailEvent extends ComplaintDetailEvent {
   @override
   List<Object?> get props => [id];
 }
+
+class DeleteComplaintEvent extends ComplaintDetailEvent {
+  final String id;
+  final bool isInsidentil;
+
+  const DeleteComplaintEvent({required this.id, this.isInsidentil = false});
+
+  @override
+  List<Object?> get props => [id, isInsidentil];
+}

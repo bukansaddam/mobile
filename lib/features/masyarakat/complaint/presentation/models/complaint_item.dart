@@ -157,6 +157,8 @@ class ComplaintItem {
   final DateTime dateTime;
   final String description;
   final String location;
+  final double? latitude;
+  final double? longitude;
   final List<String> attachments;
   final Set<String> videoUrls;
   final ComplaintStatus status;
@@ -175,6 +177,8 @@ class ComplaintItem {
     required this.dateTime,
     required this.description,
     required this.location,
+    this.latitude,
+    this.longitude,
     required this.attachments,
     this.videoUrls = const {},
     required this.status,
@@ -202,6 +206,8 @@ class ComplaintItem {
       dateTime: dateTime,
       description: report.description,
       location: report.address,
+      latitude: report.latitude,
+      longitude: report.longitude,
       attachments: attachments,
       videoUrls: report.attachments
           .where((attachment) => attachment.isVideo)

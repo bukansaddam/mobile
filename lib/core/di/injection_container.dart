@@ -164,6 +164,7 @@ import 'package:akar/features/masyarakat/complaint/data/repositories/location_re
 import 'package:akar/features/masyarakat/complaint/domain/repositories/complaint_repository.dart';
 import 'package:akar/features/masyarakat/complaint/domain/repositories/location_repository.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/create_complaint_usecase.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/delete_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_address_from_latlng_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_complaint_detail_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_current_location_usecase.dart';
@@ -172,6 +173,7 @@ import 'package:akar/features/masyarakat/complaint/domain/usecases/get_location_
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_my_complaints_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_public_complaints_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/search_coordinates_usecase.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/update_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_detail_bloc/complaint_detail_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_list_bloc/complaint_list_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/create_complaint_bloc/create_complaint_bloc.dart';
@@ -507,6 +509,12 @@ Future<void> init() async {
   sl.registerLazySingleton<CreateComplaintUsecase>(
     () => CreateComplaintUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateComplaintUsecase>(
+    () => UpdateComplaintUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteComplaintUsecase>(
+    () => DeleteComplaintUsecase(sl()),
+  );
   sl.registerLazySingleton<GetMyComplaintsUsecase>(
     () => GetMyComplaintsUsecase(sl()),
   );
@@ -672,6 +680,7 @@ Future<void> init() async {
   sl.registerFactory<CreateComplaintBloc>(
     () => CreateComplaintBloc(
       createComplaint: sl(),
+      updateComplaint: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
     ),
@@ -681,7 +690,10 @@ Future<void> init() async {
         MyComplaintListBloc(getMyComplaints: sl(), getIncidentCategories: sl()),
   );
   sl.registerFactory<ComplaintDetailBloc>(
-    () => ComplaintDetailBloc(getComplaintDetail: sl()),
+    () => ComplaintDetailBloc(
+      getComplaintDetail: sl(),
+      deleteComplaint: sl(),
+    ),
   );
   sl.registerFactory<ComplaintListBloc>(
     () => ComplaintListBloc(getComplaints: sl()),

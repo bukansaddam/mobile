@@ -46,9 +46,19 @@ class LaporanInsidentilListScreen extends HookWidget {
     }
   }
 
-  void _openDetail(BuildContext context, ComplaintItem item) {
+  Future<void> _openDetail(BuildContext context, ComplaintItem item) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    ComplaintDetailPage.show(context, item, showPoints: true);
+    final mutated = await ComplaintDetailPage.show(
+      context,
+      item,
+      showPoints: true,
+      isInsidentil: true,
+    );
+    if (mutated == true && context.mounted) {
+      context.read<MyComplaintListBloc>().add(
+        const FetchMyComplaintsEvent(isRefresh: true, isInsidentil: true),
+      );
+    }
   }
 
   void _openFilterSheet(BuildContext context) {

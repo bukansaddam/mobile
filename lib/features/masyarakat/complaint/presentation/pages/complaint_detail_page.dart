@@ -6,7 +6,9 @@ import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
@@ -15,33 +17,44 @@ import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/core/widgets/report_point_banner_strip.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_detail_bloc/complaint_detail_bloc.dart';
+import 'package:akar/features/masyarakat/complaint/presentation/pages/create_complaint_page.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ComplaintDetailPage extends StatefulWidget {
   final ComplaintItem item;
   final bool showPoints;
+  final bool isInsidentil;
 
   const ComplaintDetailPage({
     super.key,
     required this.item,
     this.showPoints = false,
+    this.isInsidentil = false,
   });
 
-  static Future<void> show(
+  static Future<bool?> show(
     BuildContext context,
     ComplaintItem item, {
     bool showPoints = false,
+    bool isInsidentil = false,
   }) {
-    return AppRouter.toComplaintDetail(context, item, showPoints: showPoints);
+    return AppRouter.toComplaintDetail(
+      context,
+      item,
+      showPoints: showPoints,
+      isInsidentil: isInsidentil,
+    );
   }
 
-  static Future<void> showAsBottomSheet(
+  static Future<bool?> showAsBottomSheet(
     BuildContext context,
     ComplaintItem item, {
     bool showPoints = false,
+    bool isInsidentil = false,
   }) {
-    return showModalBottomSheet(
+    return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -67,7 +80,11 @@ class ComplaintDetailPage extends StatefulWidget {
                 ),
               ),
               Expanded(
-                child: ComplaintDetailPage(item: item, showPoints: showPoints),
+                child: ComplaintDetailPage(
+                  item: item,
+                  showPoints: showPoints,
+                  isInsidentil: isInsidentil,
+                ),
               ),
             ],
           ),
@@ -114,18 +131,86 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
 
     return BlocConsumer<ComplaintDetailBloc, ComplaintDetailState>(
       bloc: bloc,
-      listenWhen: (previous, current) => current is ComplaintDetailFailure,
+      listenWhen: (previous, current) =>
+          current is ComplaintDetailFailure ||
+          current is ComplaintDetailDeleted ||
+          current is ComplaintDetailDeleteFailure,
       listener: (context, state) {
         if (state is ComplaintDetailFailure) {
           AppToast.showWarning(context, message: state.message);
+        } else if (state is ComplaintDetailDeleteFailure) {
+          AppToast.showError(context, message: state.message);
+        } else if (state is ComplaintDetailDeleted) {
+          AppToast.showSuccess(
+            context,
+            message: widget.isInsidentil
+                ? 'Laporan insidentil berhasil dihapus'
+                : 'Pengaduan berhasil dihapus',
+          );
+          Navigator.pop(context, true);
         }
       },
       builder: (context, state) {
-        final item = state is ComplaintDetailLoaded
-            ? ComplaintItem.fromReport(state.report)
-            : widget.item;
-        return _buildBody(context, item);
+        final item = switch (state) {
+          ComplaintDetailLoaded(:final report) =>
+            ComplaintItem.fromReport(report),
+          ComplaintDetailDeleting(:final report) when report != null =>
+            ComplaintItem.fromReport(report),
+          ComplaintDetailDeleteFailure(:final report) when report != null =>
+            ComplaintItem.fromReport(report),
+          _ => widget.item,
+        };
+        return _buildBody(
+          context,
+          item,
+          isDeleting: state is ComplaintDetailDeleting,
+        );
       },
+    );
+  }
+
+  Future<void> _openEdit(ComplaintItem item) async {
+    final router = GoRouter.maybeOf(context);
+    final bool? edited;
+    if (router != null) {
+      edited = widget.isInsidentil
+          ? await AppRouter.toTambahLaporanInsidentil(
+              context,
+              initialItem: item,
+            )
+          : await AppRouter.toCreateComplaint(context, initialItem: item);
+    } else {
+      edited = await CreateComplaintPage.show(
+        context,
+        isInsidentil: widget.isInsidentil,
+        initialItem: item,
+      );
+    }
+    if (edited == true && mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
+  Future<void> _confirmAndDelete(ComplaintItem item) async {
+    final reportId = item.reportId;
+    final bloc = _bloc;
+    if (reportId == null || reportId.trim().isEmpty || bloc == null) return;
+
+    final confirmed = await AppDialogs.showConfirmation(
+      context,
+      title: widget.isInsidentil
+          ? 'Hapus Laporan Insidentil?'
+          : 'Hapus Pengaduan?',
+      message:
+          'Laporan "${item.title}" akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    bloc.add(
+      DeleteComplaintEvent(id: reportId, isInsidentil: widget.isInsidentil),
     );
   }
 
@@ -141,11 +226,104 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
     );
   }
 
-  Widget _buildBody(BuildContext context, ComplaintItem item) {
+  Widget _buildBody(
+    BuildContext context,
+    ComplaintItem item, {
+    bool isDeleting = false,
+  }) {
     final colors = context.appColors;
+    final effectiveStatusCode = item.statusCode.trim().isNotEmpty
+        ? item.statusCode
+        : complaintStatusCode(item.status);
+    final canModify =
+        ReportMutationPolicy.canModifyStatus(effectiveStatusCode) &&
+        item.reportId != null &&
+        item.reportId!.trim().isNotEmpty;
+
     return Scaffold(
       backgroundColor: colors.background,
       appBar: const AppPageBar(title: 'Detail Pengaduan'),
+      bottomNavigationBar: canModify
+          ? Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(top: BorderSide(color: colors.divider)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: isDeleting
+                            ? null
+                            : () => _confirmAndDelete(item),
+                        icon: isDeleting
+                            ? SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: colors.error,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                              ),
+                        label: const Text(
+                          'Hapus',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: colors.errorLight,
+                          foregroundColor: colors.error,
+                          side: BorderSide(color: colors.errorBorder),
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: isDeleting ? null : () => _openEdit(item),
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text(
+                          'Edit',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: RefreshIndicator(
         color: colors.primary,
         onRefresh: _refresh,
