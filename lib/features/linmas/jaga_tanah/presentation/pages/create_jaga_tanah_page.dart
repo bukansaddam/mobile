@@ -1358,7 +1358,7 @@ class CreateJagaTanahPage extends HookWidget {
               polygonPoints.value,
             ),
           )
-        : initialDetail?.estimatedArea;
+        : null;
 
     if (_isEditMode) {
       final reportId = initialDetail!.id.trim();

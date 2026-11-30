@@ -648,8 +648,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                           Expanded(
                             child: ElevatedButton.icon(
                               onPressed:
-                                  state.isDeleting ||
-                                      (state.detail == null && state.isLoading)
+                                  state.isDeleting || state.detail == null
                                   ? null
                                   : () => _openEdit(context, detail),
                               icon: const Icon(Icons.edit_outlined, size: 18),

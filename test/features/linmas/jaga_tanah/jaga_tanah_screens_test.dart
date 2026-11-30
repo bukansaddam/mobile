@@ -3074,5 +3074,119 @@ void main() {
         expect(repository.fetchCalls, callsBeforeDetail + 2);
       },
     );
+
+    testWidgets(
+      'CreateJagaTanahPage mengirim estimatedArea null saat polygon dikosongkan pada mode edit',
+      (tester) async {
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+
+        final repository = _FakeJagaTanahRepository();
+        final createBloc = CreateJagaTanahBloc(
+          createReport: CreateJagaTanahReportUsecase(repository),
+          updateReport: UpdateJagaTanahReportUsecase(repository),
+          getCategories: GetJagaTanahCategoriesUsecase(repository),
+        )..add(const LoadJagaTanahCategoriesEvent());
+        addTearDown(createBloc.close);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BlocProvider.value(
+              value: createBloc,
+              child: CreateJagaTanahPage(
+                initialDetail: samplePendingDetail(),
+                autoFetchLocation: false,
+                regionsUsecase: GetJagaTanahRegionsUsecase(repository),
+                mapPreviewBuilder: (_, center) =>
+                    Text('Map ${center.latitude.toStringAsFixed(3)}'),
+                onOpenPolygonOverride: (
+                  _, {
+                  initialCenter,
+                  initialPoints = const [],
+                }) async => const [],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Step 1 -> Step 2
+        await tester.tap(find.text('Lanjut'));
+        await tester.pumpAndSettle();
+
+        // Kosongkan polygon melalui picker override
+        await tester.ensureVisible(find.text('Ubah Arsiran'));
+        await tester.tap(find.text('Ubah Arsiran'));
+        await tester.pumpAndSettle();
+
+        // Lanjut Step 3 -> Step 4 -> Step 5 -> Simpan
+        for (var i = 0; i < 3; i++) {
+          await tester.ensureVisible(find.text('Lanjut'));
+          await tester.tap(find.text('Lanjut'));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('Simpan'));
+        await tester.pumpAndSettle();
+
+        expect(repository.updateCalls, 1);
+        expect(repository.lastSubmittedType, 'point');
+        expect(repository.lastSubmittedBoundaryGeojson, isNull);
+        expect(repository.lastSubmittedEstimatedArea, isNull);
+      },
+    );
+
+    testWidgets(
+      'JagaTanahDetailPage menonaktifkan tombol Edit saat state.detail null karena fetch detail gagal meski initialItem tersedia',
+      (tester) async {
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+
+        final repository = _FakeJagaTanahRepository()
+          ..detailResponse = const Left(ServerFailure('Gagal memuat detail'));
+        final detailBloc = JagaTanahDetailBloc(
+          getReportDetail: GetJagaTanahDetailUsecase(repository),
+          deleteReport: DeleteJagaTanahReportUsecase(repository),
+        );
+        addTearDown(detailBloc.close);
+
+        final initialItem = ComplaintItem(
+          id: 'JGT-2611200001',
+          reportId: '89',
+          title: 'Lahan Kas Desa',
+          category: 'Tanah Pemda',
+          dateTime: DateTime(2026, 11, 20),
+          description: 'Deskripsi singkat',
+          location: 'Jl. Desa No. 1',
+          attachments: const [],
+          status: ComplaintStatus.pending,
+          statusCode: 'pending',
+          statusLabel: 'Menunggu Verifikasi',
+          statusHistory: const [],
+          icon: Icons.landscape_rounded,
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BlocProvider.value(
+              value: detailBloc,
+              child: JagaTanahDetailPage(
+                reportId: '89',
+                initialItem: initialItem,
+              ),
+            ),
+          ),
+        );
+        detailBloc.add(const FetchJagaTanahDetailEvent('89'));
+        await tester.pumpAndSettle();
+
+        expect(detailBloc.state.detail, isNull);
+        expect(detailBloc.state.isLoading, isFalse);
+
+        final editButton = tester.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Edit'),
+        );
+        expect(editButton.onPressed, isNull);
+      },
+    );
   });
 }
