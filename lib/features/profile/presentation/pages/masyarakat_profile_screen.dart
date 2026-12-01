@@ -13,6 +13,8 @@ import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/entities/linmas_application_entity.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/linmas_application_bloc/linmas_application_bloc.dart';
 import 'package:akar/features/permissions/presentation/widgets/profile_permissions_sheet.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_settings_group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -217,11 +219,39 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
     }
   }
 
+  LinmasApplicationState _watchLinmasApplicationState(BuildContext context) {
+    try {
+      return context.watch<LinmasApplicationBloc>().state;
+    } catch (_) {
+      return const LinmasApplicationState();
+    }
+  }
+
+  Future<void> _openLinmasApplication(
+    BuildContext context, {
+    int? userId,
+  }) async {
+    await AppRouter.toLinmasApplication(context);
+    if (!context.mounted) return;
+    try {
+      context.read<LinmasApplicationBloc>().add(
+        FetchLinmasApplicationEvent(userId: userId),
+      );
+    } catch (_) {}
+  }
+
   Future<void> _onRefresh(BuildContext context) async {
     context.read<ProfileBloc>().add(GetProfileEvent());
     try {
       context.read<MyComplaintListBloc>().add(
         const FetchMyComplaintsEvent(isRefresh: true),
+      );
+    } catch (_) {}
+    try {
+      final authState = context.read<AuthBloc>().state;
+      final userId = authState is AuthAuthenticated ? authState.user.id : null;
+      context.read<LinmasApplicationBloc>().add(
+        FetchLinmasApplicationEvent(userId: userId),
       );
     } catch (_) {}
   }
@@ -400,6 +430,15 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                           ),
                         ),
 
+                        const SizedBox(height: 16),
+
+                        _buildLinmasEntryCard(
+                          context,
+                          colors: colors,
+                          appState: _watchLinmasApplicationState(context),
+                          userId: currentUser?.id,
+                        ),
+
                         const SizedBox(height: 20),
 
                         const ProfileSettingsSectionLabel(
@@ -561,6 +600,130 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLinmasEntryCard(
+    BuildContext context, {
+    required AppColorScheme colors,
+    required LinmasApplicationState appState,
+    required int? userId,
+  }) {
+    final status = appState.application.status;
+    final String pillLabel;
+    final Color pillBg;
+    final Color pillFg;
+    switch (status) {
+      case LinmasApplicationStatus.pending:
+        pillLabel = 'Pending';
+        pillBg = colors.warningLight;
+        pillFg = colors.warningDark;
+        break;
+      case LinmasApplicationStatus.rejected:
+        pillLabel = 'Ditolak';
+        pillBg = colors.errorLight;
+        pillFg = colors.errorDark;
+        break;
+      case LinmasApplicationStatus.approved:
+        pillLabel = 'Disetujui';
+        pillBg = colors.successLight;
+        pillFg = colors.success;
+        break;
+      case LinmasApplicationStatus.none:
+        pillLabel = 'Ajukan';
+        pillBg = colors.primaryLight;
+        pillFg = colors.primaryDark;
+        break;
+    }
+
+    return Material(
+      color: colors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: () => _openLinmasApplication(context, userId: userId),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: colors.primaryBorder, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.primaryLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.verified_user_rounded,
+                  color: colors.primaryDark,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Daftar Menjadi Aslinmas',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Ajukan diri untuk ikut menjaga desa',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Text(
+                  pillLabel,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: pillFg,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded, color: colors.textMuted),
+            ],
+          ),
         ),
       ),
     );

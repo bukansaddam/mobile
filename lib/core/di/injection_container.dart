@@ -173,6 +173,14 @@ import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_l
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/create_complaint_bloc/create_complaint_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/location_picker_bloc/location_picker_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
+import 'package:akar/features/masyarakat/linmas_application/data/datasources/linmas_application_remote_datasource.dart';
+import 'package:akar/features/masyarakat/linmas_application/data/datasources/linmas_offer_local_datasource.dart';
+import 'package:akar/features/masyarakat/linmas_application/data/repositories/linmas_application_repository_impl.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/repositories/linmas_application_repository.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/usecases/activate_linmas_role_usecase.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/usecases/get_my_linmas_application_usecase.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/usecases/submit_linmas_application_usecase.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/linmas_application_bloc/linmas_application_bloc.dart';
 import 'package:akar/features/masyarakat/main/presentation/bloc/main_bloc/main_bloc.dart';
 
 // Survey
@@ -798,6 +806,39 @@ Future<void> init() async {
       getSessionDetail: sl<GetAiChatSessionDetailUsecase>(),
       renameSession: sl<RenameAiChatSessionUsecase>(),
       deleteSession: sl<DeleteAiChatSessionUsecase>(),
+    ),
+  );
+
+  // Pengajuan Masyarakat Menjadi Linmas
+  sl.registerLazySingleton<LinmasOfferLocalDatasource>(
+    () => LinmasOfferLocalDatasourceImpl(sl<SharedPreferences>()),
+  );
+  sl.registerLazySingleton<LinmasApplicationRemoteDatasource>(
+    () => LinmasApplicationRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<LinmasApplicationRepository>(
+    () => LinmasApplicationRepositoryImpl(
+      remoteDatasource: sl<LinmasApplicationRemoteDatasource>(),
+      authLocalDatasource: sl<AuthLocalDatasource>(),
+      surveyLocalDatasource: sl<SurveyLocalDatasource>(),
+    ),
+  );
+  sl.registerLazySingleton<GetMyLinmasApplicationUsecase>(
+    () => GetMyLinmasApplicationUsecase(sl<LinmasApplicationRepository>()),
+  );
+  sl.registerLazySingleton<SubmitLinmasApplicationUsecase>(
+    () => SubmitLinmasApplicationUsecase(sl<LinmasApplicationRepository>()),
+  );
+  sl.registerLazySingleton<ActivateLinmasRoleUsecase>(
+    () => ActivateLinmasRoleUsecase(sl<LinmasApplicationRepository>()),
+  );
+  sl.registerFactory<LinmasApplicationBloc>(
+    () => LinmasApplicationBloc(
+      getMyApplicationUsecase: sl<GetMyLinmasApplicationUsecase>(),
+      submitApplicationUsecase: sl<SubmitLinmasApplicationUsecase>(),
+      activateLinmasRoleUsecase: sl<ActivateLinmasRoleUsecase>(),
+      regionsUsecase: sl<GetJagaTanahRegionsUsecase>(),
+      offerLocalDatasource: sl<LinmasOfferLocalDatasource>(),
     ),
   );
 }

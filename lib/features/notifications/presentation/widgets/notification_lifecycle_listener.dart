@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/di/injection_container.dart' as di;
 import 'package:akar/core/services/firebase_notification_service.dart';
+import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/notifications/presentation/bloc/notification_bloc/notification_bloc.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -93,7 +94,11 @@ class _NotificationLifecycleListenerState
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) =>
           (previous is! AuthAuthenticated && current is AuthAuthenticated) ||
-          (previous is! AuthUnauthenticated && current is AuthUnauthenticated),
+          (previous is! AuthUnauthenticated &&
+              current is AuthUnauthenticated) ||
+          (previous is AuthAuthenticated &&
+              current is AuthAuthenticated &&
+              previous.user.isMember != current.user.isMember),
       listener: (context, state) {
         final bloc = context.read<NotificationBloc>();
         if (state is AuthAuthenticated) {

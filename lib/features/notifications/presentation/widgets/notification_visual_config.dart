@@ -75,6 +75,26 @@ class NotificationVisualConfig {
       );
     }
 
+    if (item.isLinmasOffer) {
+      return NotificationVisualConfig(
+        icon: Icons.verified_user_rounded,
+        iconColor: colors.primaryDark,
+        chipBgColor: colors.primaryLight,
+        chipTextColor: colors.primaryDark,
+        categoryLabel: 'Ajakan Aslinmas',
+      );
+    }
+
+    if (item.isLinmasApplicationStatus) {
+      return NotificationVisualConfig(
+        icon: Icons.verified_user_rounded,
+        iconColor: colors.primaryDark,
+        chipBgColor: colors.primaryLight,
+        chipTextColor: colors.primaryDark,
+        categoryLabel: 'Pengajuan Aslinmas',
+      );
+    }
+
     if (item.isRegularReport) {
       return NotificationVisualConfig(
         icon: Icons.assignment_turned_in_rounded,

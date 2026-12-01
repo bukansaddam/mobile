@@ -40,6 +40,11 @@ class NotificationNavigationHelper {
     final isMember = _isMemberUser(context);
 
     if (router != null) {
+      if (isMember && (item.isLinmasOffer || item.isLinmasApplicationStatus)) {
+        await router.pushNamed(AppRouter.linmasApplication);
+        return;
+      }
+
       final reportId = item.resolvedReportId;
       if (item.isJagaTanah && !isMember && reportId != null) {
         await router.pushNamed(AppRouter.jagaTanahDetail, extra: reportId);

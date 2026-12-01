@@ -105,3 +105,12 @@ class UpdateAuthUserEvent extends AuthEvent {
   @override
   List<Object?> get props => [user];
 }
+
+class UpgradeSessionRoleEvent extends AuthEvent {
+  final AuthEntity authEntity;
+
+  const UpgradeSessionRoleEvent(this.authEntity);
+
+  @override
+  List<Object?> get props => [authEntity];
+}

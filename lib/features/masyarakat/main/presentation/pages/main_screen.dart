@@ -4,11 +4,13 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/app_update_dialog.dart';
 import 'package:akar/core/widgets/custom_app_bar.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_floating_overlay.dart';
+import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/complaint_list_page.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/create_complaint_page.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/my_complaint_history_page.dart';
 import 'package:akar/features/masyarakat/home/presentation/pages/home_screen.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/linmas_application_bloc/linmas_application_bloc.dart';
 import 'package:akar/features/masyarakat/main/presentation/bloc/main_bloc/main_bloc.dart';
 import 'package:akar/features/masyarakat/main/presentation/widgets/custom_bottom_navbar.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_navigation_helper.dart';
@@ -52,9 +54,22 @@ class _MasyarakatMainScreenState extends State<MasyarakatMainScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return BlocProvider(
-      create: (_) =>
-          sl<MyComplaintListBloc>()..add(const FetchMyComplaintsEvent()),
+    final authState = context.read<AuthBloc>().state;
+    final currentUserId = authState is AuthAuthenticated
+        ? authState.user.id
+        : null;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              sl<MyComplaintListBloc>()..add(const FetchMyComplaintsEvent()),
+        ),
+        BlocProvider(
+          create: (_) =>
+              sl<LinmasApplicationBloc>()
+                ..add(FetchLinmasApplicationEvent(userId: currentUserId)),
+        ),
+      ],
       child: BlocBuilder<MainBloc, MainState>(
         builder: (context, state) {
           return Scaffold(

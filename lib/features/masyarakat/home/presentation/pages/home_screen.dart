@@ -5,9 +5,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/offline/widgets/offline_status_banner.dart';
+import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/features/auth/domain/entities/auth_entity.dart';
+import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_bloc.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_event.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
@@ -17,6 +20,9 @@ import 'package:akar/features/masyarakat/complaint/presentation/pages/create_com
 import 'package:akar/features/masyarakat/complaint/presentation/widgets/complaint_list_widget.dart';
 import 'package:akar/features/masyarakat/home/presentation/widgets/complaint_banner_card.dart';
 import 'package:akar/features/masyarakat/home/presentation/widgets/home_announcement_section.dart';
+import 'package:akar/features/masyarakat/linmas_application/domain/entities/linmas_application_entity.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/linmas_application_bloc/linmas_application_bloc.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/widgets/linmas_offer_banner_card.dart';
 import 'package:akar/features/masyarakat/main/presentation/bloc/main_bloc/main_bloc.dart';
 import 'package:akar/features/masyarakat/notification/presentation/pages/disaster_emergency_call_page.dart';
 
@@ -55,6 +61,43 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<MyComplaintListBloc>().add(
       const FetchMyComplaintsEvent(isRefresh: true),
     );
+    try {
+      final authState = context.read<AuthBloc>().state;
+      final userId = authState is AuthAuthenticated ? authState.user.id : null;
+      context.read<LinmasApplicationBloc>().add(
+        FetchLinmasApplicationEvent(userId: userId),
+      );
+    } catch (_) {}
+  }
+
+  LinmasApplicationState _watchLinmasApplicationState(BuildContext context) {
+    try {
+      return context.watch<LinmasApplicationBloc>().state;
+    } catch (_) {
+      return const LinmasApplicationState();
+    }
+  }
+
+  UserEntity? _watchCurrentUser(BuildContext context) {
+    try {
+      final authState = context.watch<AuthBloc>().state;
+      return authState is AuthAuthenticated ? authState.user : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _openLinmasApplication(
+    BuildContext context, {
+    int? userId,
+  }) async {
+    await AppRouter.toLinmasApplication(context);
+    if (!context.mounted) return;
+    try {
+      context.read<LinmasApplicationBloc>().add(
+        FetchLinmasApplicationEvent(userId: userId),
+      );
+    } catch (_) {}
   }
 
   Future<void> _openCreateComplaint(BuildContext context) async {
@@ -95,6 +138,48 @@ class _HomeScreenState extends State<HomeScreen> {
                         ComplaintBannerCard(
                           onCreateComplaint: () =>
                               _openCreateComplaint(context),
+                        ),
+
+                        Builder(
+                          builder: (context) {
+                            final currentUser = _watchCurrentUser(context);
+                            final appState = _watchLinmasApplicationState(
+                              context,
+                            );
+                            final showOffer =
+                                currentUser != null &&
+                                currentUser.isMember &&
+                                appState.application.offerEligible &&
+                                appState.application.status ==
+                                    LinmasApplicationStatus.none &&
+                                !appState.isOfferDismissed;
+                            if (!showOffer) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: LinmasOfferBannerCard(
+                                onApplyTap: () => _openLinmasApplication(
+                                  context,
+                                  userId: currentUser.id,
+                                ),
+                                onSnoozeTap: () {
+                                  try {
+                                    context.read<LinmasApplicationBloc>().add(
+                                      SnoozeLinmasOfferEvent(currentUser.id),
+                                    );
+                                  } catch (_) {}
+                                },
+                                onDismissTap: () {
+                                  try {
+                                    context.read<LinmasApplicationBloc>().add(
+                                      DismissLinmasOfferEvent(currentUser.id),
+                                    );
+                                  } catch (_) {}
+                                },
+                              ),
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 16),

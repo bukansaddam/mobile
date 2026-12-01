@@ -45,6 +45,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<RegisterEvent>(_onRegister);
     on<LogoutEvent>(_onLogout);
     on<UpdateAuthUserEvent>(_onUpdateAuthUser);
+    on<UpgradeSessionRoleEvent>(_onUpgradeSessionRole);
   }
 
   Future<void> _onCheckAuthStatus(
@@ -244,6 +245,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           : event.user;
       emit(currentState.copyWith(user: nextUser));
     }
+  }
+
+  Future<void> _onUpgradeSessionRole(
+    UpgradeSessionRoleEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    final authEntity = event.authEntity;
+    if (authEntity.accessToken.isNotEmpty) {
+      DioClient.instance.options.headers['Authorization'] =
+          'Bearer ${authEntity.accessToken}';
+    }
+    await _permissionService?.refreshStatuses(
+      isOfficer: authEntity.user.isOfficer,
+    );
+    _notificationService?.resetSyncedDeviceState();
+    emit(
+      AuthAuthenticated(
+        user: authEntity.user,
+        token: authEntity.accessToken,
+        message: authEntity.message,
+      ),
+    );
   }
 
   Future<String?> _resolveDeviceId(String? deviceId) async {

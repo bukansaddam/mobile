@@ -777,6 +777,11 @@ class FirebaseNotificationService {
           AppRouter.router.pushNamed(AppRouter.bankSampah);
           break;
 
+        case 'linmas_offer':
+        case 'linmas_application_status':
+          AppRouter.router.pushNamed(AppRouter.linmasApplication);
+          break;
+
         default:
           AppLogger.i('Unhandled notification payload type: $kind');
           break;

@@ -34,10 +34,13 @@ import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complain
 import 'package:akar/features/masyarakat/complaint/presentation/pages/complaint_detail_page.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/create_complaint_page.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/my_complaint_history_page.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/linmas_application_bloc/linmas_application_bloc.dart';
+import 'package:akar/features/masyarakat/linmas_application/presentation/pages/linmas_application_page.dart';
 import 'package:akar/features/masyarakat/main/presentation/pages/main_screen.dart';
 import 'package:akar/features/survey/presentation/pages/survey_screen.dart';
 import 'package:akar/features/survey/presentation/pages/initial_survey_screen.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
+import 'package:akar/core/services/firebase_notification_service.dart';
 import 'package:akar/features/masyarakat/notification/presentation/pages/disaster_emergency_call_page.dart';
 import 'package:akar/features/notifications/presentation/pages/notification_page.dart';
 import 'package:akar/features/vouchers/presentation/pages/voucher_page.dart';
@@ -108,6 +111,7 @@ class AppRouter {
   static const String complaintDetail = 'complaintDetail';
   static const String createComplaint = 'createComplaint';
   static const String myComplaints = 'myComplaints';
+  static const String linmasApplication = 'linmasApplication';
 
   // Paths
   static const String splashPath = '/';
@@ -137,6 +141,7 @@ class AppRouter {
   static const String complaintDetailPath = '/masyarakat/complaint-detail';
   static const String createComplaintPath = '/masyarakat/create-complaint';
   static const String myComplaintsPath = '/masyarakat/my-complaints';
+  static const String linmasApplicationPath = '/masyarakat/linmas-application';
   static const String surveyPath = '/survey';
   static const String initialSurveyPath = '/initial-survey';
   static const String permissionSetupPath = '/permission-setup';
@@ -234,7 +239,9 @@ class AppRouter {
       }
 
       // Guard: Jika Linmas mencoba mengakses rute utama Masyarakat
-      if (!isMember && location == masyarakatMainPath) {
+      if (!isMember &&
+          (location == masyarakatMainPath ||
+              location == linmasApplicationPath)) {
         return mainPath;
       }
     }
@@ -711,6 +718,27 @@ class AppRouter {
           child: const AiChatPage(),
         ),
       ),
+      GoRoute(
+        path: linmasApplicationPath,
+        name: linmasApplication,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final authState = sl<AuthBloc>().state;
+          final userId = authState is AuthAuthenticated
+              ? authState.user.id
+              : null;
+          return BlocProvider<LinmasApplicationBloc>(
+            create: (_) =>
+                sl<LinmasApplicationBloc>()
+                  ..add(FetchLinmasApplicationEvent(userId: userId)),
+            child: LinmasApplicationPage(
+              notificationService: sl.isRegistered<FirebaseNotificationService>()
+                  ? sl<FirebaseNotificationService>()
+                  : null,
+            ),
+          );
+        },
+      ),
     ],
   );
 
@@ -771,5 +799,12 @@ class AppRouter {
       return Future<void>.value();
     }
     return context.pushNamed(editProfile);
+  }
+
+  static Future<void> toLinmasApplication(BuildContext context) {
+    if (GoRouter.of(context).state.matchedLocation == linmasApplicationPath) {
+      return Future<void>.value();
+    }
+    return context.pushNamed(linmasApplication);
   }
 }

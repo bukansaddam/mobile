@@ -43,8 +43,8 @@ Object? _readRole(Map json, String key) {
     if (first is Map && first['name'] != null) return first['name'].toString();
     return first.toString();
   }
-  if (json['public_member'] != null) return 'member';
   if (json['village_members_id'] != null) return 'officer';
+  if (json['public_member'] != null) return 'member';
   return null;
 }
 
