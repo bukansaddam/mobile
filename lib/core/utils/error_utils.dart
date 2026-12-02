@@ -78,7 +78,11 @@ class ErrorUtils {
         return UnauthorizedException(resolvedMsg, statusCode: statusCode);
       }
       if (statusCode == 400 || statusCode == 422) {
-        return ValidationException(resolvedMsg, statusCode: statusCode);
+        return ValidationException(
+          resolvedMsg,
+          errors: _extractFieldErrors(error.response?.data),
+          statusCode: statusCode,
+        );
       }
       if (statusCode == 404) {
         return NotFoundException(resolvedMsg);
@@ -101,7 +105,11 @@ class ErrorUtils {
       return NetworkFailure(error.message, statusCode: error.statusCode);
     }
     if (error is ValidationException) {
-      return ValidationFailure(error.message, statusCode: error.statusCode);
+      return ValidationFailure(
+        error.message,
+        statusCode: error.statusCode,
+        fieldErrors: error.errors ?? const {},
+      );
     }
     if (error is CacheException) {
       return CacheFailure(error.message, statusCode: error.statusCode);
@@ -242,6 +250,69 @@ class ErrorUtils {
     }
 
     return cleaned;
+  }
+
+  static Map<String, List<String>>? _extractFieldErrors(dynamic rawData) {
+    if (rawData is String) {
+      if (_isHtml(rawData)) return null;
+      try {
+        final decoded = jsonDecode(rawData);
+        if (decoded is Map) {
+          rawData = decoded;
+        }
+      } catch (_) {
+        return null;
+      }
+    }
+    if (rawData is! Map) return null;
+
+    final mapData = Map<String, dynamic>.from(rawData);
+    final dynamic errors =
+        mapData['errors'] ??
+        (mapData['data'] is Map ? (mapData['data'] as Map)['errors'] : null) ??
+        (mapData['meta'] is Map ? (mapData['meta'] as Map)['errors'] : null);
+
+    if (errors == null) return null;
+
+    final result = <String, List<String>>{};
+    if (errors is Map) {
+      errors.forEach((key, val) {
+        final fieldKey = key.toString().trim();
+        if (fieldKey.isEmpty) return;
+        final messages = <String>[];
+        if (val is List) {
+          for (final item in val) {
+            final text = item?.toString().trim() ?? '';
+            if (text.isNotEmpty) messages.add(text);
+          }
+        } else if (val is String) {
+          final text = val.trim();
+          if (text.isNotEmpty) messages.add(text);
+        } else if (val != null) {
+          final text = val.toString().trim();
+          if (text.isNotEmpty) messages.add(text);
+        }
+        if (messages.isNotEmpty) {
+          result[fieldKey] = messages;
+        }
+      });
+    } else if (errors is List) {
+      for (final item in errors) {
+        if (item is Map) {
+          final fieldKey = item['field']?.toString().trim() ?? '';
+          final text =
+              (item['error'] ?? item['message'] ?? item['detail'])
+                  ?.toString()
+                  .trim() ??
+              '';
+          if (fieldKey.isNotEmpty && text.isNotEmpty) {
+            result.putIfAbsent(fieldKey, () => <String>[]).add(text);
+          }
+        }
+      }
+    }
+
+    return result.isEmpty ? null : result;
   }
 
   static String? _extractValidationErrors(Map<String, dynamic> data) {

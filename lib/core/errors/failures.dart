@@ -59,5 +59,10 @@ class CacheFailure extends Failure {
 
 /// Kegagalan yang tidak akan berubah bila diulang (mis. berkas tidak valid).
 class ValidationFailure extends Failure {
-  const ValidationFailure(super.message, {super.statusCode});
+  final Map<String, List<String>> fieldErrors;
+  const ValidationFailure(
+    super.message, {
+    super.statusCode,
+    this.fieldErrors = const {},
+  });
 }

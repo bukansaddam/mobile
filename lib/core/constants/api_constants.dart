@@ -1168,4 +1168,32 @@ class ApiConstants {
       31,
     ],
   );
+
+  // Pengkinian Data Aslinmas
+  static final String officerDataUpdate = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    46,
+    107,
+    131,
+    166,
+    75,
+    167,
+    230,
+    112,
+    125,
+    154,
+    245,
+    43,
+    51,
+    57,
+    31,
+    189,
+    16,
+    105,
+    112,
+  ]);
 }
