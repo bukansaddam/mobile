@@ -328,20 +328,6 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       return;
     }
 
-    if (state.fieldErrors.isNotEmpty) {
-      _pendingOcrPhotoPath = null;
-      final targetStep = state.firstErrorStep;
-      if (targetStep != null && targetStep != _step) {
-        setState(() => _step = targetStep);
-      }
-      AppToast.showError(
-        context,
-        message:
-            state.errorMessage ?? 'Mohon periksa kembali isian yang ditandai.',
-      );
-      return;
-    }
-
     if (_pendingOcrPhotoPath != null) {
       final retryFile = _ktpPhoto;
       _pendingOcrPhotoPath = null;
@@ -359,6 +345,19 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           },
           secondaryButtonText: 'Tutup',
         ),
+      );
+      return;
+    }
+
+    if (state.fieldErrors.isNotEmpty) {
+      final targetStep = state.firstErrorStep;
+      if (targetStep != null && targetStep != _step) {
+        setState(() => _step = targetStep);
+      }
+      AppToast.showError(
+        context,
+        message:
+            state.errorMessage ?? 'Mohon periksa kembali isian yang ditandai.',
       );
       return;
     }
@@ -943,7 +942,10 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     if (!mounted || seq != _gpsRequestSeq) return;
 
     setState(() {
-      if (overwriteExisting || _selectedProvince == null) {
+      final canApplyRegions =
+          (!apiFailed || _selectedProvince == null) &&
+          (overwriteExisting || _selectedProvince == null);
+      if (canApplyRegions) {
         _selectedProvince = matchedProvince;
         _selectedRegency = matchedRegency;
         _selectedDistrict = matchedDistrict;
@@ -1324,6 +1326,11 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<DataUpdateBloc, DataUpdateState>(
+      listenWhen: (previous, current) =>
+          previous.status != current.status ||
+          previous.profile != current.profile ||
+          previous.ocrResult != current.ocrResult ||
+          previous.submissionSeq != current.submissionSeq,
       listener: _onBlocStateChanged,
       builder: (context, state) {
         if ((state.status == DataUpdateStatus.initial ||

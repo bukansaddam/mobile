@@ -429,38 +429,40 @@ class _DeclarationCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              Semantics(
-                checked: accepted,
-                label: 'Setujui pernyataan dan konfirmasi data',
-                child: InkWell(
-                  onTap: () => onChanged(!accepted),
-                  borderRadius: BorderRadius.circular(10),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Checkbox(
-                          value: accepted,
-                          activeColor: colors.primary,
-                          checkColor: colors.onPrimary,
-                          onChanged: (val) => onChanged(val ?? false),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Text(
-                              'Saya menyetujui pernyataan di atas dan memastikan '
-                              'seluruh data sudah benar.',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                                height: 1.35,
+              MergeSemantics(
+                child: Semantics(
+                  checked: accepted,
+                  label: 'Setujui pernyataan dan konfirmasi data',
+                  child: InkWell(
+                    onTap: () => onChanged(!accepted),
+                    borderRadius: BorderRadius.circular(10),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Checkbox(
+                            value: accepted,
+                            activeColor: colors.primary,
+                            checkColor: colors.onPrimary,
+                            onChanged: (val) => onChanged(val ?? false),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Text(
+                                'Saya menyetujui pernyataan di atas dan memastikan '
+                                'seluruh data sudah benar.',
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: colors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.35,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

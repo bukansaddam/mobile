@@ -70,7 +70,7 @@ class DataUpdateDocumentsStep extends StatelessWidget {
                 ),
               ),
               if (hasOcrResult && !isScanningKtp)
-                _OcrVerifiedChip(colors: colors),
+                Flexible(child: _OcrVerifiedChip(colors: colors)),
             ],
           ),
           const SizedBox(height: 8),
@@ -154,12 +154,16 @@ class _OcrVerifiedChip extends StatelessWidget {
             color: colors.primaryDark,
           ),
           const SizedBox(width: 4),
-          Text(
-            'Terpindai OCR',
-            style: AppTextStyles.caption.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: colors.primaryDark,
+          Flexible(
+            child: Text(
+              'Terpindai OCR',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colors.primaryDark,
+              ),
             ),
           ),
         ],

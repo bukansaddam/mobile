@@ -124,13 +124,19 @@ class _RecordingTrackingBloc extends Fake implements TrackingBloc {
 }
 
 class _FakeJagaTanahRepository extends Fake implements JagaTanahRepository {
+  _FakeJagaTanahRepository({this.failProvinces = false});
+
+  final bool failProvinces;
+
   @override
   Future<Either<Failure, List<JagaTanahRegionEntity>>> getProvinces({
     bool forceRefresh = false,
-  }) async => const Right([
-    JagaTanahRegionEntity(id: '32', name: 'JAWA BARAT'),
-    JagaTanahRegionEntity(id: '33', name: 'JAWA TENGAH'),
-  ]);
+  }) async => failProvinces
+      ? const Left(NetworkFailure('Server wilayah sibuk'))
+      : const Right([
+          JagaTanahRegionEntity(id: '32', name: 'JAWA BARAT'),
+          JagaTanahRegionEntity(id: '33', name: 'JAWA TENGAH'),
+        ]);
 
   @override
   Future<Either<Failure, List<JagaTanahRegionEntity>>> getRegencies(
@@ -607,6 +613,22 @@ void main() {
       expect(find.text('Step 2 of 6'), findsOneWidget);
       expect(find.text('Identitas Pribadi'), findsOneWidget);
       expect(find.text('NIK sudah digunakan oleh petugas lain'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '3204051234560001'),
+        '3204051234560002',
+      );
+      await _advanceFrames(tester);
+
+      expect(
+        dataUpdateBloc.events.whereType<ClearFieldErrorEvent>().map(
+          (e) => e.fieldKey,
+        ),
+        contains('nik'),
+      );
+      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(find.text('Identitas Pribadi'), findsOneWidget);
+      expect(find.text('NIK sudah digunakan oleh petugas lain'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -862,6 +884,106 @@ void main() {
           await _advanceFrames(tester);
         }
       }
+    },
+  );
+
+  testWidgets(
+    '13. OCR scan failure shows Gagal Memindai e-KTP dialog even when stale fieldErrors exist',
+    (tester) async {
+      dataUpdateBloc = _ControllableDataUpdateBloc(
+        const DataUpdateState(
+          status: DataUpdateStatus.ready,
+          profile: _fullPrefilledProfile,
+          fieldErrors: {
+            'domicile_postal_code': ['Kode pos tidak valid'],
+          },
+        ),
+        handleEvent: (event, bloc) {
+          if (event is ScanKtpForDataUpdateEvent) {
+            bloc.emitState(
+              bloc.state.copyWith(status: DataUpdateStatus.scanningKtp),
+            );
+            bloc.emitState(
+              bloc.state.copyWith(
+                status: DataUpdateStatus.failure,
+                errorMessage: 'Koneksi OCR timeout.',
+                isInvalidKtpPhoto: false,
+              ),
+            );
+          }
+        },
+      );
+
+      await _pumpScreen(
+        tester,
+        dataUpdateBloc: dataUpdateBloc,
+        authBloc: authBloc,
+        trackingBloc: trackingBloc,
+        ktpPhotoPickerOverride: (_) async => File('ktp_retry.jpg'),
+      );
+
+      await tester.tap(find.text('Ganti Foto e-KTP'));
+      await _advanceFrames(tester);
+      await tester.tap(find.text('Pilih dari Galeri'));
+      await _advanceFrames(tester);
+
+      expect(find.text('Gagal Memindai e-KTP'), findsOneWidget);
+      expect(find.text('Step 1 of 6'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '14. Step 4 Perbarui dari GPS preserves existing regions when getProvinces fails',
+    (tester) async {
+      dataUpdateBloc = _ControllableDataUpdateBloc(
+        const DataUpdateState(
+          status: DataUpdateStatus.ready,
+          profile: _fullPrefilledProfile,
+        ),
+      );
+      final regionsUsecase = GetJagaTanahRegionsUsecase(
+        _FakeJagaTanahRepository(failProvinces: true),
+      );
+
+      await _pumpScreen(
+        tester,
+        dataUpdateBloc: dataUpdateBloc,
+        authBloc: authBloc,
+        trackingBloc: trackingBloc,
+        gpsPositionOverride: () async => const LatLng(-6.985412, 107.834219),
+        reverseGeocoderOverride: (_) async => (
+          province: 'Jawa Barat',
+          regency: 'Kabupaten Bandung',
+          district: 'Cicalengka',
+          village: 'Cicalengka Kulon',
+          landmarkAddress: 'Jl. Baru No. 2',
+          postalCode: '40395',
+        ),
+        regionsUsecaseOverride: regionsUsecase,
+      );
+
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(find.text('Lanjut'));
+        await _advanceFrames(tester);
+      }
+
+      expect(find.text('Step 4 of 6'), findsOneWidget);
+      expect(find.text('JAWA BARAT'), findsOneWidget);
+      expect(find.text('KABUPATEN BANDUNG'), findsOneWidget);
+
+      await tester.tap(find.text('Perbarui dari GPS'));
+      await _advanceFrames(tester);
+
+      expect(find.text('JAWA BARAT'), findsOneWidget);
+      expect(find.text('KABUPATEN BANDUNG'), findsOneWidget);
+      expect(find.text('CICALENGKA'), findsOneWidget);
+      expect(find.text('CICALENGKA KULON'), findsOneWidget);
+      expect(
+        find.text('Daftar wilayah tidak dapat dimuat. Silakan pilih secara manual.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     },
   );
 }
