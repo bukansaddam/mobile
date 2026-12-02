@@ -141,6 +141,7 @@ import 'package:akar/features/linmas/data_update/data/repositories/data_update_r
 import 'package:akar/features/linmas/data_update/domain/repositories/data_update_repository.dart';
 import 'package:akar/features/linmas/data_update/domain/usecases/get_data_update_profile_usecase.dart';
 import 'package:akar/features/linmas/data_update/domain/usecases/submit_data_update_usecase.dart';
+import 'package:akar/features/linmas/data_update/presentation/bloc/data_update_bloc/data_update_bloc.dart';
 
 // Activation / Penugasan
 import 'package:akar/features/linmas/activation/data/datasources/activation_pending_report_local_datasource.dart';
@@ -864,5 +865,12 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<SubmitDataUpdateUsecase>(
     () => SubmitDataUpdateUsecase(sl<DataUpdateRepository>()),
+  );
+  sl.registerFactory<DataUpdateBloc>(
+    () => DataUpdateBloc(
+      getDataUpdateProfileUsecase: sl<GetDataUpdateProfileUsecase>(),
+      submitDataUpdateUsecase: sl<SubmitDataUpdateUsecase>(),
+      scanKtpUsecase: sl<ScanKtpUsecase>(),
+    ),
   );
 }
