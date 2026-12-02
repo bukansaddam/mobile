@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/activation_detail_screen.dart';
+import 'package:akar/features/linmas/data_update/presentation/bloc/data_update_bloc/data_update_bloc.dart';
+import 'package:akar/features/linmas/data_update/presentation/pages/data_update_screen.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/presentation/pages/login_screen.dart';
 import 'package:akar/features/auth/presentation/pages/welcome_screen.dart';
@@ -409,7 +411,11 @@ class AppRouter {
       GoRoute(
         path: dataUpdatePath,
         name: dataUpdate,
-        builder: (context, state) => const Scaffold(body: SizedBox.shrink()),
+        builder: (context, state) => BlocProvider<DataUpdateBloc>(
+          create: (_) =>
+              sl<DataUpdateBloc>()..add(const LoadDataUpdateProfileEvent()),
+          child: const DataUpdateScreen(),
+        ),
       ),
       GoRoute(
         path: mainPath,
