@@ -239,10 +239,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   void _onUpdateAuthUser(UpdateAuthUserEvent event, Emitter<AuthState> emit) {
     final currentState = state;
     if (currentState is AuthAuthenticated) {
-      final activeRole = currentState.user.role;
-      final nextUser = activeRole != null
-          ? event.user.copyWith(role: activeRole)
-          : event.user;
+      final nextUser = event.user.mergePreservedSessionFields(
+        currentState.user,
+      );
       emit(currentState.copyWith(user: nextUser));
     }
   }

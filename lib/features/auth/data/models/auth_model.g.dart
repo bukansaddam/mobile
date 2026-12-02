@@ -11,8 +11,15 @@ _AuthModel _$AuthModelFromJson(Map<String, dynamic> json) => _AuthModel(
   accessToken: json['access_token'] as String,
   refreshToken: json['refresh_token'] as String?,
   tokenType: json['token_type'] as String?,
-  isInitialQuizCompleted: json['is_initial_quiz_completed'] as bool?,
-  isInitialQuizFilled: json['is_initial_quiz_filled'] as bool?,
+  isInitialQuizCompleted:
+      _readNullableBool(json, 'is_initial_quiz_completed') as bool?,
+  isInitialQuizFilled:
+      _readNullableBool(json, 'is_initial_quiz_filled') as bool?,
+  needsDataUpdate: _readNullableBool(json, 'needs_data_update') as bool?,
+  isDataUpdated: _readNullableBool(json, 'is_data_updated') as bool?,
+  dataUpdatedAt: _readNullableString(json, 'data_updated_at') as String?,
+  completionPercentage:
+      (_readNullableInt(json, 'completion_percentage') as num?)?.toInt(),
   user: UserModel.fromJson(json['user'] as Map<String, dynamic>),
 );
 
@@ -24,6 +31,10 @@ Map<String, dynamic> _$AuthModelToJson(_AuthModel instance) =>
       'token_type': instance.tokenType,
       'is_initial_quiz_completed': instance.isInitialQuizCompleted,
       'is_initial_quiz_filled': instance.isInitialQuizFilled,
+      'needs_data_update': instance.needsDataUpdate,
+      'is_data_updated': instance.isDataUpdated,
+      'data_updated_at': instance.dataUpdatedAt,
+      'completion_percentage': instance.completionPercentage,
       'user': instance.user,
     };
 
@@ -45,11 +56,20 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
       ? null
       : DateTime.parse(json['updated_at'] as String),
   villageMembersId: (json['village_members_id'] as num?)?.toInt(),
-  isInitialQuizCompleted: json['is_initial_quiz_completed'] as bool?,
-  isInitialQuizFilled: json['is_initial_quiz_filled'] as bool?,
+  isInitialQuizCompleted:
+      _readNullableBool(json, 'is_initial_quiz_completed') as bool?,
+  isInitialQuizFilled:
+      _readNullableBool(json, 'is_initial_quiz_filled') as bool?,
+  needsDataUpdate: _readNullableBool(json, 'needs_data_update') as bool?,
+  isDataUpdated: _readNullableBool(json, 'is_data_updated') as bool?,
+  dataUpdatedAt: _readNullableString(json, 'data_updated_at') as String?,
+  completionPercentage:
+      (_readNullableInt(json, 'completion_percentage') as num?)?.toInt(),
+  birthPlace: _readBirthPlace(json, 'birth_place') as String?,
   birthDate: _readBirthDate(json, 'birth_date') as String?,
   address: _readAddress(json, 'address') as String?,
   profilePic: _readProfilePic(json, 'profile_pic') as String?,
+  ktpPhoto: _readKtpPhoto(json, 'ktp_photo') as String?,
   points: (_readPoints(json, 'points') as num?)?.toInt() ?? 0,
 );
 
@@ -70,8 +90,14 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'village_members_id': instance.villageMembersId,
       'is_initial_quiz_completed': instance.isInitialQuizCompleted,
       'is_initial_quiz_filled': instance.isInitialQuizFilled,
+      'needs_data_update': instance.needsDataUpdate,
+      'is_data_updated': instance.isDataUpdated,
+      'data_updated_at': instance.dataUpdatedAt,
+      'completion_percentage': instance.completionPercentage,
+      'birth_place': instance.birthPlace,
       'birth_date': instance.birthDate,
       'address': instance.address,
       'profile_pic': instance.profilePic,
+      'ktp_photo': instance.ktpPhoto,
       'points': instance.points,
     };

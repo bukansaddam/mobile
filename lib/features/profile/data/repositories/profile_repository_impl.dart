@@ -19,17 +19,17 @@ class ProfileRepositoryImpl implements ProfileRepository {
     this.surveyLocalDatasource,
   });
 
-  Future<UserModel> _preserveSessionRole(UserModel userModel) async {
-    final cachedRole = (await localDatasource.getUser())?.role;
-    return cachedRole != null
-        ? userModel.copyWith(role: cachedRole)
+  Future<UserModel> _mergePreservedSession(UserModel userModel) async {
+    final cachedUser = await localDatasource.getUser();
+    return cachedUser != null
+        ? userModel.mergePreservedSessionFields(cachedUser)
         : userModel;
   }
 
   @override
   Future<Either<Failure, UserEntity>> getProfile() async {
     try {
-      final userModel = await _preserveSessionRole(
+      final userModel = await _mergePreservedSession(
         await remoteDatasource.getProfile(),
       );
       await localDatasource.saveUser(userModel);
@@ -55,7 +55,7 @@ class ProfileRepositoryImpl implements ProfileRepository {
     UpdateProfileParams params,
   ) async {
     try {
-      final userModel = await _preserveSessionRole(
+      final userModel = await _mergePreservedSession(
         await remoteDatasource.updateProfile(params),
       );
       await localDatasource.saveUser(userModel);

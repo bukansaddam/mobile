@@ -44,7 +44,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
       // Akun multi-role: kunci role sesi aktif mengikuti endpoint login yang dipilih.
       final scopedAuth = authModel.copyWith(
-        user: authModel.user.copyWith(role: isOfficer ? 'officer' : 'member'),
+        user: authModel.resolveUserWithRootFlags().copyWith(
+          role: isOfficer ? 'officer' : 'member',
+        ),
       );
 
       await _saveSession(scopedAuth);
@@ -189,17 +191,31 @@ class AuthRepositoryImpl implements AuthRepository {
         if (user == null || token == null) {
           return const Left(CacheFailure('Sesi tersimpan tidak lengkap'));
         }
-        return Right(AuthEntity(user: user.toDomain(), accessToken: token));
+        final domainUser = user.toDomain();
+        return Right(
+          AuthEntity(
+            user: domainUser,
+            accessToken: token,
+            isInitialQuizCompleted: domainUser.isInitialQuizCompleted,
+            isInitialQuizFilled: domainUser.isInitialQuizFilled,
+            needsDataUpdate: domainUser.needsDataUpdate,
+            isDataUpdated: domainUser.isDataUpdated,
+            dataUpdatedAt: domainUser.dataUpdatedAt,
+            completionPercentage: domainUser.completionPercentage,
+          ),
+        );
       }
 
-      final cachedRole = (await localDatasource.getUser())?.role;
+      final cachedUser = await localDatasource.getUser();
       final authModel = await remoteDatasource
           .refreshToken(refreshToken)
           // Batasi agar splash tidak menunggu melewati batas waktunya.
           .timeout(const Duration(seconds: 8));
-      final scopedAuth = cachedRole != null
-          ? authModel.copyWith(user: authModel.user.copyWith(role: cachedRole))
-          : authModel;
+      final incomingUser = authModel.resolveUserWithRootFlags();
+      final mergedUser = cachedUser != null
+          ? incomingUser.mergePreservedSessionFields(cachedUser)
+          : incomingUser;
+      final scopedAuth = authModel.copyWith(user: mergedUser);
       await _saveSession(scopedAuth);
       return Right(scopedAuth.toDomain());
     } catch (e) {

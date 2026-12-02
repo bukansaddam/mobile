@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/base_remote_data_source.dart';
 import 'package:akar/features/auth/data/models/auth_model.dart';
@@ -16,6 +17,14 @@ abstract class LinmasApplicationRemoteDatasource {
 
 class LinmasApplicationRemoteDatasourceImpl extends BaseRemoteDataSource
     implements LinmasApplicationRemoteDatasource {
+  final Dio? _dioOverride;
+
+  LinmasApplicationRemoteDatasourceImpl({Dio? dioClient})
+    : _dioOverride = dioClient;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
+
   @override
   Future<LinmasApplicationModel> getMyApplication() async {
     final response = await handleRequest<LinmasApplicationModel>(
@@ -91,6 +100,6 @@ class LinmasApplicationRemoteDatasourceImpl extends BaseRemoteDataSource
     final map = json is Map
         ? Map<String, dynamic>.from(json)
         : <String, dynamic>{};
-    return AuthModel.fromJson(map);
+    return AuthModel.fromPayload(map);
   }
 }

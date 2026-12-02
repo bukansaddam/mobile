@@ -55,11 +55,12 @@ class TokenRefreshInterceptor extends QueuedInterceptor {
       if (nextRefreshToken != null && nextRefreshToken.isNotEmpty) {
         await local.saveRefreshToken(nextRefreshToken);
       }
-      final cachedRole = (await local.getUser())?.role;
+      final cachedUser = await local.getUser();
+      final incomingUser = authModel.resolveUserWithRootFlags();
       await local.saveUser(
-        cachedRole != null
-            ? authModel.user.copyWith(role: cachedRole)
-            : authModel.user,
+        cachedUser != null
+            ? incomingUser.mergePreservedSessionFields(cachedUser)
+            : incomingUser,
       );
 
       dio.options.headers['Authorization'] = 'Bearer ${authModel.accessToken}';
@@ -98,7 +99,7 @@ class TokenRefreshInterceptor extends QueuedInterceptor {
     }
     final map = Map<String, dynamic>.from(data);
     final nested = map['data'];
-    return AuthModel.fromJson(
+    return AuthModel.fromPayload(
       nested is Map ? Map<String, dynamic>.from(nested) : map,
     );
   }

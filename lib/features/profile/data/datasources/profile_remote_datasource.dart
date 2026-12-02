@@ -15,6 +15,13 @@ abstract class ProfileRemoteDatasource {
 
 class ProfileRemoteDatasourceImpl extends BaseRemoteDataSource
     implements ProfileRemoteDatasource {
+  final Dio? _dioOverride;
+
+  ProfileRemoteDatasourceImpl({Dio? dioClient}) : _dioOverride = dioClient;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
+
   @override
   Future<UserModel> getProfile() async {
     try {
@@ -118,10 +125,36 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDataSource
 
   UserModel _parseUserModel(dynamic json) {
     if (json is Map) {
-      Map<String, dynamic> map = Map<String, dynamic>.from(json);
-      if (map['user'] is Map) {
-        map = Map<String, dynamic>.from(map['user'] as Map);
+      final outer = Map<String, dynamic>.from(json);
+      final hasNestedUser = outer['user'] is Map;
+      final map = hasNestedUser
+          ? Map<String, dynamic>.from(outer['user'] as Map)
+          : Map<String, dynamic>.from(outer);
+
+      if (hasNestedUser) {
+        AuthModel.copyRootFlagsToUserMap(outer, map);
+        if (map['public_member'] == null && outer['public_member'] is Map) {
+          map['public_member'] = outer['public_member'];
+        }
+        if (map['village_member'] == null && outer['village_member'] is Map) {
+          map['village_member'] = outer['village_member'];
+        }
+        for (final key in const [
+          'birth_place',
+          'birth_date',
+          'address',
+          'profile_pic',
+          'photo_url',
+          'ktp_photo_url',
+          'ktp_url',
+          'ktp_photo',
+        ]) {
+          if (map[key] == null && outer[key] != null) {
+            map[key] = outer[key];
+          }
+        }
       }
+
       if (map['nik'] == null) {
         if (map['public_member'] is Map &&
             map['public_member']['nik'] != null) {
@@ -129,6 +162,8 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDataSource
         } else if (map['village_member'] is Map &&
             map['village_member']['nik'] != null) {
           map['nik'] = map['village_member']['nik'];
+        } else if (outer['nik'] != null) {
+          map['nik'] = outer['nik'];
         }
       }
       if (map['name'] == null) {
@@ -138,6 +173,8 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDataSource
         } else if (map['village_member'] is Map &&
             map['village_member']['name'] != null) {
           map['name'] = map['village_member']['name'];
+        } else if (outer['name'] != null) {
+          map['name'] = outer['name'];
         }
       }
       if (map['address'] == null) {
@@ -159,11 +196,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDataSource
         }
       }
       if (map['points'] == null) {
-        if (json['points'] != null ||
-            json['total_points'] != null ||
-            json['point'] != null) {
+        if (outer['points'] != null ||
+            outer['total_points'] != null ||
+            outer['point'] != null) {
           map['points'] =
-              json['points'] ?? json['total_points'] ?? json['point'];
+              outer['points'] ?? outer['total_points'] ?? outer['point'];
         } else if (map['public_member'] is Map &&
             (map['public_member']['points'] != null ||
                 map['public_member']['total_points'] != null ||
