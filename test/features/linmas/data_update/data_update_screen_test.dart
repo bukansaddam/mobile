@@ -224,7 +224,7 @@ const _fullPrefilledProfile = DataUpdateProfileEntity(
   domicileAddress: 'Kp. Sukamaju RT 03 RW 05 No. 18',
   domicileLatitude: -6.985412,
   domicileLongitude: 107.834219,
-  memberCategoryId: 'linmas_reguler',
+  memberCategoryId: 'satlinmas',
 );
 
 Future<void> _pumpScreen(
@@ -510,7 +510,7 @@ void main() {
       // Step 5 category selection
       expect(find.text('Step 5 of 6'), findsOneWidget);
       expect(find.byType(ListView), findsOneWidget);
-      await tester.tap(find.text('Komandan Regu (Danru)'));
+      await tester.tap(find.text('SATGASLINMAS'));
       await tester.pump(const Duration(milliseconds: 50));
 
       await tester.tap(find.text('Lanjut'));
@@ -519,7 +519,7 @@ void main() {
       // Step 6 review
       expect(find.text('Step 6 of 6'), findsOneWidget);
       expect(find.text('Review & Konfirmasi'), findsOneWidget);
-      expect(find.text('Komandan Regu (Danru)'), findsOneWidget);
+      expect(find.text('SATGASLINMAS'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -569,7 +569,7 @@ void main() {
           dataUpdateBloc.events.whereType<SubmitDataUpdateEvent>().toList();
       expect(submitEvents, hasLength(1));
       expect(submitEvents.first.params.declarationAccepted, isTrue);
-      expect(submitEvents.first.params.memberCategoryId, 'linmas_reguler');
+      expect(submitEvents.first.params.memberCategoryId, 'satlinmas');
       expect(tester.takeException(), isNull);
     },
   );

@@ -190,10 +190,11 @@ void main() {
 
       final names = model.toDomain().memberCategories.map((c) => c.name).toList();
       expect(names, [
-        'Anggota Linmas',
-        'Komandan Regu (Danru)',
-        'Komandan Peleton (Danton)',
-        'Pengurus / Koordinator',
+        'SATLINMAS',
+        'SATGASLINMAS',
+        'PEJABAT',
+        'AKTIVIS',
+        'SIMPATISAN',
       ]);
     });
   });
@@ -374,7 +375,7 @@ void main() {
           entity.existingProfilePicUrl,
           'https://akaraslinmas.id/api/files/profile/5714542.webp',
         );
-        expect(entity.memberCategories, hasLength(4));
+        expect(entity.memberCategories, hasLength(5));
       },
     );
 
@@ -553,7 +554,7 @@ void main() {
         expect(result.isRight, isTrue);
         expect(result.right.domicileProvinceId, '32');
         expect(result.right.domicileProvinceName, 'JAWA BARAT');
-        expect(result.right.memberCategories, hasLength(4));
+        expect(result.right.memberCategories, hasLength(5));
       },
     );
 

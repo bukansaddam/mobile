@@ -15,29 +15,36 @@ class MemberCategoryEntity extends Equatable {
 
   static const List<MemberCategoryEntity> fallbackDefaults = [
     MemberCategoryEntity(
-      id: 'linmas_reguler',
-      code: 'linmas_reguler',
-      name: 'Anggota Linmas',
+      id: 'satlinmas',
+      code: 'SATLINMAS',
+      name: 'SATLINMAS',
       description:
-          'Anggota aktif satuan perlindungan masyarakat tingkat desa/kelurahan.',
+          'Anggota Satuan Perlindungan Masyarakat (Satlinmas) tingkat desa/kelurahan.',
     ),
     MemberCategoryEntity(
-      id: 'danru',
-      code: 'danru',
-      name: 'Komandan Regu (Danru)',
-      description: 'Koordinator regu pengamanan dan kegiatan lapangan.',
+      id: 'satgaslinmas',
+      code: 'SATGASLINMAS',
+      name: 'SATGASLINMAS',
+      description:
+          'Anggota Satuan Tugas Perlindungan Masyarakat (Satgaslinmas).',
     ),
     MemberCategoryEntity(
-      id: 'danton',
-      code: 'danton',
-      name: 'Komandan Peleton (Danton)',
-      description: 'Pimpinan peleton pada unit operasional desa/kelurahan.',
+      id: 'pejabat',
+      code: 'PEJABAT',
+      name: 'PEJABAT',
+      description: 'Pejabat atau aparatur pemerintah terkait pembinaan Linmas.',
     ),
     MemberCategoryEntity(
-      id: 'koordinator',
-      code: 'koordinator',
-      name: 'Pengurus / Koordinator',
-      description: 'Pengurus administrasi atau koordinator posko Linmas.',
+      id: 'aktivis',
+      code: 'AKTIVIS',
+      name: 'AKTIVIS',
+      description: 'Aktivis atau penggerak kegiatan perlindungan masyarakat.',
+    ),
+    MemberCategoryEntity(
+      id: 'simpatisan',
+      code: 'SIMPATISAN',
+      name: 'SIMPATISAN',
+      description: 'Simpatisan atau relawan pendukung kegiatan Aslinmas.',
     ),
   ];
 
