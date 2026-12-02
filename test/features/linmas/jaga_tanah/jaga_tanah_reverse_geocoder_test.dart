@@ -15,6 +15,7 @@ void main() {
           'suburb': 'Tebet',
           'city_district': 'Jakarta Selatan',
           'city': 'Daerah Khusus Ibukota Jakarta',
+          'postcode': '12820',
           'ISO3166-2-lvl4': 'ID-JK',
         },
       });
@@ -27,6 +28,7 @@ void main() {
         parsed.landmarkAddress,
         equals('Jalan Tebet Barat Raya, Tebet Barat'),
       );
+      expect(parsed.postalCode, equals('12820'));
     });
 
     test('parses Nominatim payload for Kabupaten and Desa', () {
@@ -72,6 +74,7 @@ void main() {
           locality: 'South Jakarta',
           subLocality: 'Tebet',
           street: 'Jalan Keselamatan II No. 8',
+          postalCode: '12820',
         ),
       );
 
@@ -83,6 +86,7 @@ void main() {
         parsed.landmarkAddress,
         equals('Jalan Keselamatan II No. 8, Tebet'),
       );
+      expect(parsed.postalCode, equals('12820'));
     });
 
     test('falls back to Placemark when Nominatim request fails', () async {

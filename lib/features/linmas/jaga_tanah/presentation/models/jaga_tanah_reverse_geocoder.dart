@@ -9,6 +9,7 @@ typedef JagaTanahAdminAddress = ({
   String? district,
   String? village,
   String? landmarkAddress,
+  String? postalCode,
 });
 
 /// Reverse geocoder wilayah administratif Indonesia (Nominatim OSM + fallback Placemark).
@@ -45,6 +46,7 @@ class JagaTanahReverseGeocoder {
         district: nominatim.district ?? fallback.district,
         village: nominatim.village ?? fallback.village,
         landmarkAddress: nominatim.landmarkAddress ?? fallback.landmarkAddress,
+        postalCode: nominatim.postalCode ?? fallback.postalCode,
       );
     }
 
@@ -135,6 +137,7 @@ class JagaTanahReverseGeocoder {
     final road = _clean(address['road']);
     final houseNumber = _clean(address['house_number']);
     final placeName = _clean(payload['name']);
+    final postalCode = _clean(address['postcode']);
     final streetPart = (road != null && houseNumber != null)
         ? '$road No. $houseNumber'
         : (road ?? placeName);
@@ -150,6 +153,7 @@ class JagaTanahReverseGeocoder {
       district: district,
       village: village,
       landmarkAddress: landmarkParts.isEmpty ? null : landmarkParts.join(', '),
+      postalCode: postalCode,
     );
   }
 
@@ -181,6 +185,7 @@ class JagaTanahReverseGeocoder {
     final locality = _clean(place.locality);
     final subLocality = _clean(place.subLocality);
     final street = _clean(place.street) ?? _clean(place.thoroughfare);
+    final postalCode = _clean(place.postalCode);
 
     // Pada iOS (mis. DKI Jakarta), subAdministrativeArea sering kosong dan
     // nama kota masuk ke locality sementara kecamatan/kelurahan ke subLocality.
@@ -208,6 +213,7 @@ class JagaTanahReverseGeocoder {
       district: district,
       village: village,
       landmarkAddress: landmarkParts.isEmpty ? null : landmarkParts.join(', '),
+      postalCode: postalCode,
     );
   }
 
@@ -217,6 +223,7 @@ class JagaTanahReverseGeocoder {
     district: null,
     village: null,
     landmarkAddress: null,
+    postalCode: null,
   );
 
   static String? _clean(dynamic raw) {

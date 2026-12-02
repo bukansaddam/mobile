@@ -665,6 +665,7 @@ void main() {
                             district: 'Ngoro',
                             village: 'Sukomulyo',
                             landmarkAddress: 'Jl. Raya Sukomulyo, Sukomulyo',
+                            postalCode: null,
                           ),
                           onPickPhotoOverride: (_) async =>
                               '/tmp/non_existent_geotag.webp',
@@ -1484,6 +1485,7 @@ void main() {
                   district: 'Ngoro',
                   village: 'Sukomulyo',
                   landmarkAddress: 'Jl. Raya Sukomulyo',
+                  postalCode: null,
                 ),
                 onOpenPolygonOverride:
                     (_, {initialCenter, initialPoints = const []}) async {
@@ -1616,6 +1618,7 @@ void main() {
                       district: 'Gubeng',
                       village: 'Airlangga',
                       landmarkAddress: 'Jl. Dharmawangsa No. 10',
+                      postalCode: null,
                     );
                   }
                   return (
@@ -1624,6 +1627,7 @@ void main() {
                     district: 'Ngoro',
                     village: 'Sukomulyo',
                     landmarkAddress: 'Jl. Raya Sukomulyo',
+                    postalCode: null,
                   );
                 },
               ),
@@ -2270,6 +2274,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Sukomulyo',
             landmarkAddress: 'Jl. Merdeka',
+            postalCode: null,
           ),
           onPickPhotoOverride: (_) async => '/tmp/non_existent_region.webp',
         );
@@ -2359,6 +2364,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Fiktif',
             landmarkAddress: 'Jl. Merdeka',
+            postalCode: null,
           ),
         );
 
@@ -2390,6 +2396,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Sukomulyo',
             landmarkAddress: 'Jl. Merdeka',
+            postalCode: null,
           ),
           onPickPhotoOverride: (_) async => '/tmp/non_existent_offline.webp',
         );
@@ -2430,6 +2437,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Sukomulyo',
             landmarkAddress: 'Jl. Merdeka',
+            postalCode: null,
           ),
           onPickPhotoOverride: (_) async =>
               '/tmp/non_existent_cached_offline.webp',
@@ -2474,6 +2482,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Sukomulyo',
             landmarkAddress: 'Jl. Merdeka',
+            postalCode: null,
           ),
         );
 
@@ -2571,6 +2580,7 @@ void main() {
             district: 'Kec. Ngoro',
             village: 'Desa Sukomulyo',
             landmarkAddress: 'Jl. Pahlawan No. 10, Sukomulyo',
+            postalCode: null,
           ),
         );
 
