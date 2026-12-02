@@ -28,6 +28,8 @@ extension KtpOcrModelMapper on KtpOcrModel {
     name: name,
     birthPlace: birthPlace,
     birthDate: _parseBirthDate(birthDate),
+    gender: gender,
+    religion: religion,
     address: address,
   );
 }

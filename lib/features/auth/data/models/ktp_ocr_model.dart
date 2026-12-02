@@ -9,6 +9,8 @@ abstract class KtpOcrModel with _$KtpOcrModel {
     @Default('') String name,
     @Default('') String birthPlace,
     @Default('') String birthDate,
+    @Default('') String gender,
+    @Default('') String religion,
     @Default('') String address,
   }) = _KtpOcrModel;
 
@@ -27,13 +29,15 @@ abstract class KtpOcrModel with _$KtpOcrModel {
     // Helper function to read field from fields map
     String readFromFields(String key) => (fields[key] ?? '').toString().trim();
 
+    final rawTexts = payload['raw_texts'] is List
+        ? payload['raw_texts'] as List
+        : (fields['raw_texts'] is List ? fields['raw_texts'] as List : null);
+
     // Helper to extract value from raw_texts based on pattern matching
     String extractField(String pattern, String fallback) {
-      final rawTexts = fields['raw_texts'];
-      if (rawTexts is List) {
+      if (rawTexts != null) {
         for (final text in rawTexts) {
           if (text is String && text.contains(pattern)) {
-            // Extract value after the pattern
             final parts = text.split(':');
             if (parts.length > 1) {
               return parts[1].trim();
@@ -42,6 +46,17 @@ abstract class KtpOcrModel with _$KtpOcrModel {
         }
       }
       return fallback;
+    }
+
+    String extractRawTextContaining(String keyword) {
+      if (rawTexts == null) return '';
+      final lowerKeyword = keyword.toLowerCase();
+      for (final text in rawTexts) {
+        if (text is String && text.toLowerCase().contains(lowerKeyword)) {
+          return text;
+        }
+      }
+      return '';
     }
 
     // Extract fields from fields map first, fallback to raw_texts
@@ -57,6 +72,17 @@ abstract class KtpOcrModel with _$KtpOcrModel {
     final extractedTanggalLahir = readFromFields('tanggal_lahir') != ''
         ? readFromFields('tanggal_lahir')
         : extractField('Tgl Lahir', '');
+
+    final rawGender = readFromFields('jenis_kelamin').isNotEmpty
+        ? readFromFields('jenis_kelamin')
+        : (readFromFields('gender').isNotEmpty
+              ? readFromFields('gender')
+              : extractRawTextContaining('kelam'));
+    final rawReligion = readFromFields('agama').isNotEmpty
+        ? readFromFields('agama')
+        : (readFromFields('religion').isNotEmpty
+              ? readFromFields('religion')
+              : extractRawTextContaining('agama'));
 
     // Extract rt/rw
     final rt = readFromFields('rt') != ''
@@ -85,6 +111,8 @@ abstract class KtpOcrModel with _$KtpOcrModel {
       name: extractedName,
       birthPlace: birthPlace,
       birthDate: birthDate,
+      gender: _normalizeGender(rawGender),
+      religion: _normalizeReligion(rawReligion),
       address: [
         readFromFields('alamat') != ''
             ? readFromFields('alamat')
@@ -104,6 +132,51 @@ abstract class KtpOcrModel with _$KtpOcrModel {
             : extractField('Provinsi', ''),
       ].where((part) => part.isNotEmpty).join(', '),
     );
+  }
+
+  static String _normalizeGender(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    if (normalized.isEmpty) return '';
+    if (normalized == 'm' ||
+        normalized == 'l' ||
+        normalized.contains('laki') ||
+        normalized == 'male' ||
+        normalized == 'pria') {
+      return 'm';
+    }
+    if (normalized == 'f' ||
+        normalized == 'p' ||
+        normalized.contains('perempuan') ||
+        normalized.contains('wanita') ||
+        normalized == 'female') {
+      return 'f';
+    }
+    return '';
+  }
+
+  static String _normalizeReligion(String raw) {
+    final normalized = raw.trim().toLowerCase();
+    if (normalized.isEmpty) return '';
+    if (normalized.contains('islam')) return 'islam';
+    if (normalized.contains('katolik') || normalized.contains('katholik')) {
+      return 'katolik';
+    }
+    if (normalized.contains('kristen') || normalized.contains('protestan')) {
+      return 'kristen';
+    }
+    if (normalized.contains('hindu')) return 'hindu';
+    if (normalized.contains('buddha') || normalized.contains('budha')) {
+      return 'buddha';
+    }
+    if (normalized.contains('konghucu') ||
+        normalized.contains('khonghucu') ||
+        normalized.contains('kong hu cu')) {
+      return 'konghucu';
+    }
+    if (normalized.contains('lainnya') || normalized.contains('kepercayaan')) {
+      return 'lainnya';
+    }
+    return '';
   }
 }
 

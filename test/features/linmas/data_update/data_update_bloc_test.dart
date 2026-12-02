@@ -8,7 +8,6 @@ import 'package:akar/features/auth/domain/entities/ktp_ocr_entity.dart';
 import 'package:akar/features/auth/domain/repositories/auth_repository.dart';
 import 'package:akar/features/auth/domain/usecases/scan_ktp_usecase.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/data_update_profile_entity.dart';
-import 'package:akar/features/linmas/data_update/domain/entities/member_category_entity.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/submit_data_update_params.dart';
 import 'package:akar/features/linmas/data_update/domain/repositories/data_update_repository.dart';
 import 'package:akar/features/linmas/data_update/domain/usecases/get_data_update_profile_usecase.dart';
@@ -73,9 +72,10 @@ class _FakeAuthRepository implements AuthRepository {
     return Future.value(
       const Right(
         KtpOcrEntity(
-          nik: '3204051234560001',
+          nik: '3204051708900001',
           name: 'AGUS SUNANDAR',
-          birthPlace: 'BANDUNG',
+          gender: 'm',
+          religion: 'islam',
           address: 'JL. RAYA CICALENGKA NO. 12',
         ),
       ),
@@ -88,27 +88,21 @@ class _FakeAuthRepository implements AuthRepository {
 
 SubmitDataUpdateParams _sampleParams() {
   return const SubmitDataUpdateParams(
-    nik: '3204051234560001',
+    nik: '3204051708900001',
     name: 'Agus Sunandar',
-    birthPlace: 'Bandung',
     birthDate: '1990-08-17',
+    gender: 'm',
+    religion: 'islam',
     address: 'Jl. Raya Cicalengka No. 12',
     phoneNumber: '081234567890',
     email: 'agus@example.test',
-    domicileProvinceId: '32',
-    domicileProvinceName: 'JAWA BARAT',
-    domicileRegencyId: '3204',
-    domicileRegencyName: 'KABUPATEN BANDUNG',
-    domicileDistrictId: '320405',
-    domicileDistrictName: 'CICALENGKA',
-    domicileVillageId: '3204052001',
-    domicileVillageName: 'CICALENGKA KULON',
-    domicilePostalCode: '40395',
-    domicileAddress: 'Kp. Sukamaju RT 03 RW 05 No. 18',
-    domicileLatitude: -6.985412,
-    domicileLongitude: 107.834219,
-    memberCategoryId: 'linmas_reguler',
-    memberCategory: 'Anggota Linmas',
+    provinceId: '12',
+    regencyId: '182',
+    districtId: '2401',
+    villageId: '31042',
+    latitude: -6.985412,
+    longitude: 107.834219,
+    position: 'SATLINMAS',
     declarationAccepted: true,
   );
 }
@@ -141,11 +135,11 @@ void main() {
         requiresDataUpdate: true,
         needsDataUpdate: true,
         isDataUpdated: false,
-        nik: '3204051234560001',
+        nik: '3204051708900001',
         name: 'Agus Sunandar',
-        memberCategories: [
-          MemberCategoryEntity(id: 'linmas_reguler', name: 'Anggota Linmas'),
-        ],
+        gender: 'm',
+        religion: 'islam',
+        position: 'SATLINMAS',
       );
       dataUpdateRepository.onGetProfile = () async => const Right(profile);
 
@@ -217,10 +211,11 @@ void main() {
     () async {
       final photo = File('/tmp/ktp_sample.jpg');
       final ocrEntity = KtpOcrEntity(
-        nik: '3204051234560001',
+        nik: '3204051708900001',
         name: 'AGUS SUNANDAR',
-        birthPlace: 'BANDUNG',
         birthDate: DateTime(1990, 8, 17),
+        gender: 'm',
+        religion: 'islam',
         address: 'JL. RAYA CICALENGKA NO. 12',
       );
       authRepository.onScanKtp = (_) async => Right(ocrEntity);
@@ -324,8 +319,8 @@ void main() {
           'Data belum valid',
           statusCode: 422,
           fieldErrors: {
-            'nik': ['NIK sudah terdaftar'],
-            'domicile_postal_code': ['Kode pos wajib 5 digit'],
+            'religion': ['Agama wajib dipilih'],
+            'latitude': ['Koordinat wajib diperbarui'],
           },
         ),
       );
@@ -343,8 +338,8 @@ void main() {
       ]);
       final failureState = emitted.last;
       expect(failureState.fieldErrors, {
-        'nik': ['NIK sudah terdaftar'],
-        'domicile_postal_code': ['Kode pos wajib 5 digit'],
+        'religion': ['Agama wajib dipilih'],
+        'latitude': ['Koordinat wajib diperbarui'],
       });
       expect(failureState.firstErrorStep, 1);
       expect(failureState.errorMessage, 'Data belum valid');
@@ -386,7 +381,7 @@ void main() {
     'ClearScannedKtpEvent and ClearFieldErrorEvent clear targeted state cleanly',
     () async {
       authRepository.onScanKtp = (_) async => const Right(
-        KtpOcrEntity(nik: '3204051234560001', name: 'AGUS'),
+        KtpOcrEntity(nik: '3204051708900001', name: 'AGUS'),
       );
       bloc.add(ScanKtpForDataUpdateEvent(File('/tmp/ktp.jpg')));
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -402,7 +397,7 @@ void main() {
           'Validasi gagal',
           statusCode: 422,
           fieldErrors: {
-            'nik': ['NIK invalid'],
+            'gender': ['Jenis kelamin tidak valid'],
             'email': ['Email invalid'],
           },
         ),
@@ -411,7 +406,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(bloc.state.firstErrorStep, 1);
 
-      bloc.add(const ClearFieldErrorEvent('nik'));
+      bloc.add(const ClearFieldErrorEvent('gender'));
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(bloc.state.fieldErrors, {
         'email': ['Email invalid'],
@@ -425,12 +420,12 @@ void main() {
     expect(dataUpdateRepository.cancelCalls, 2);
   });
 
-  test('firstErrorStep maps all step field groups accurately', () {
+  test('firstErrorStep maps all canonical BE step field groups accurately', () {
     expect(const DataUpdateState().firstErrorStep, isNull);
     expect(
       const DataUpdateState(
         fieldErrors: {
-          'ktp_photo': ['Wajib'],
+          'photo': ['Wajib'],
           'declaration_accepted': ['Wajib'],
         },
       ).firstErrorStep,
@@ -439,7 +434,25 @@ void main() {
     expect(
       const DataUpdateState(
         fieldErrors: {
-          'member_category_id': ['Wajib'],
+          'religion': ['Wajib'],
+          'position': ['Wajib'],
+        },
+      ).firstErrorStep,
+      1,
+    );
+    expect(
+      const DataUpdateState(
+        fieldErrors: {
+          'latitude': ['Wajib'],
+          'longitude': ['Wajib'],
+        },
+      ).firstErrorStep,
+      3,
+    );
+    expect(
+      const DataUpdateState(
+        fieldErrors: {
+          'position': ['Jabatan Simpatisan terkunci'],
           'declaration_accepted': ['Wajib'],
         },
       ).firstErrorStep,
@@ -478,7 +491,7 @@ void main() {
       final photoA = File('/tmp/ktp_a.jpg');
       final photoB = File('/tmp/ktp_b.jpg');
       const ocrEntity = KtpOcrEntity(
-        nik: '3204051234560001',
+        nik: '3204051708900001',
         name: 'AGUS SUNANDAR',
       );
       authRepository.onScanKtp = (file) async {

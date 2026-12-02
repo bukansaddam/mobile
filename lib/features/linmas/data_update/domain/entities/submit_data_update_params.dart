@@ -7,25 +7,19 @@ class SubmitDataUpdateParams extends Equatable {
   final File? profilePic;
   final String nik;
   final String name;
-  final String birthPlace;
   final String birthDate;
+  final String? gender;
+  final String religion;
   final String address;
   final String phoneNumber;
   final String email;
-  final String domicileProvinceId;
-  final String domicileProvinceName;
-  final String domicileRegencyId;
-  final String domicileRegencyName;
-  final String domicileDistrictId;
-  final String domicileDistrictName;
-  final String domicileVillageId;
-  final String domicileVillageName;
-  final String domicilePostalCode;
-  final String domicileAddress;
-  final double? domicileLatitude;
-  final double? domicileLongitude;
-  final String memberCategoryId;
-  final String? memberCategory;
+  final String provinceId;
+  final String regencyId;
+  final String districtId;
+  final String villageId;
+  final double? latitude;
+  final double? longitude;
+  final String? position;
   final bool declarationAccepted;
 
   const SubmitDataUpdateParams({
@@ -33,25 +27,19 @@ class SubmitDataUpdateParams extends Equatable {
     this.profilePic,
     required this.nik,
     required this.name,
-    required this.birthPlace,
     required this.birthDate,
+    this.gender,
+    required this.religion,
     required this.address,
     required this.phoneNumber,
     required this.email,
-    required this.domicileProvinceId,
-    required this.domicileProvinceName,
-    required this.domicileRegencyId,
-    required this.domicileRegencyName,
-    required this.domicileDistrictId,
-    required this.domicileDistrictName,
-    required this.domicileVillageId,
-    required this.domicileVillageName,
-    required this.domicilePostalCode,
-    required this.domicileAddress,
-    this.domicileLatitude,
-    this.domicileLongitude,
-    required this.memberCategoryId,
-    this.memberCategory,
+    required this.provinceId,
+    required this.regencyId,
+    required this.districtId,
+    required this.villageId,
+    this.latitude,
+    this.longitude,
+    this.position,
     required this.declarationAccepted,
   });
 
@@ -61,25 +49,19 @@ class SubmitDataUpdateParams extends Equatable {
     profilePic?.path,
     nik,
     name,
-    birthPlace,
     birthDate,
+    gender,
+    religion,
     address,
     phoneNumber,
     email,
-    domicileProvinceId,
-    domicileProvinceName,
-    domicileRegencyId,
-    domicileRegencyName,
-    domicileDistrictId,
-    domicileDistrictName,
-    domicileVillageId,
-    domicileVillageName,
-    domicilePostalCode,
-    domicileAddress,
-    domicileLatitude,
-    domicileLongitude,
-    memberCategoryId,
-    memberCategory,
+    provinceId,
+    regencyId,
+    districtId,
+    villageId,
+    latitude,
+    longitude,
+    position,
     declarationAccepted,
   ];
 }

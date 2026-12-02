@@ -59,6 +59,41 @@ void main() {
     expect(validation.fieldErrors.containsKey('empty_field'), isFalse);
   });
 
+  test('ErrorUtils.toFailure parses backend 422 array [{field, error}] format', () {
+    final dioError = DioException(
+      requestOptions: RequestOptions(path: '/api/officer/data-update'),
+      type: DioExceptionType.badResponse,
+      response: Response(
+        requestOptions: RequestOptions(path: '/api/officer/data-update'),
+        statusCode: 422,
+        data: {
+          'success': false,
+          'message': 'Validasi gagal.',
+          'errors': [
+            {'field': 'nik', 'error': 'NIK sudah digunakan oleh petugas lain.'},
+            {
+              'field': 'email',
+              'error': 'Email tidak boleh menggunakan domain @aslinmas.id.',
+            },
+            {'field': 'nik', 'error': 'Format NIK tidak valid.'},
+          ],
+        },
+      ),
+    );
+
+    final failure = ErrorUtils.toFailure(dioError);
+    expect(failure, isA<ValidationFailure>());
+    final validation = failure as ValidationFailure;
+    expect(validation.statusCode, 422);
+    expect(validation.fieldErrors['nik'], [
+      'NIK sudah digunakan oleh petugas lain.',
+      'Format NIK tidak valid.',
+    ]);
+    expect(validation.fieldErrors['email'], [
+      'Email tidak boleh menggunakan domain @aslinmas.id.',
+    ]);
+  });
+
   test('ApiConstants.officerDataUpdate decodes to /api/officer/data-update', () {
     expect(ApiConstants.officerDataUpdate, '/api/officer/data-update');
   });

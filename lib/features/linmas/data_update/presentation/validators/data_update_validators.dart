@@ -4,7 +4,6 @@ class DataUpdateValidators {
   static final RegExp _nikRegex = RegExp(r'^\d{16}$');
   static final RegExp _phoneRegex = RegExp(r'^\+?\d{10,15}$');
   static final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static final RegExp _postalCodeRegex = RegExp(r'^\d{5}$');
 
   static String? nik(String? value) {
     final text = value?.trim() ?? '';
@@ -32,15 +31,19 @@ class DataUpdateValidators {
     final text = value?.trim() ?? '';
     if (text.isEmpty) return 'Email wajib diisi';
     if (!_emailRegex.hasMatch(text)) return 'Format email tidak valid';
+    if (text.toLowerCase().endsWith('@aslinmas.id')) {
+      return 'Gunakan email aktif pribadi (bukan domain @aslinmas.id)';
+    }
     return null;
   }
 
-  static String? postalCode(String? value) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return 'Kode pos wajib diisi';
-    if (!_postalCodeRegex.hasMatch(text)) {
-      return 'Kode pos harus 5 digit angka';
-    }
+  static String? deriveGenderFromNik(String? nik) {
+    final text = nik?.trim() ?? '';
+    if (!_nikRegex.hasMatch(text)) return null;
+    final day = int.tryParse(text.substring(6, 8));
+    if (day == null) return null;
+    if (day >= 41 && day <= 71) return 'f';
+    if (day >= 1 && day <= 31) return 'm';
     return null;
   }
 }

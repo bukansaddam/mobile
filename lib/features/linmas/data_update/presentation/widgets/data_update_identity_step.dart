@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/features/linmas/data_update/domain/entities/data_update_option_entity.dart';
 import 'package:akar/features/linmas/data_update/presentation/validators/data_update_validators.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:flutter/services.dart';
@@ -48,17 +49,22 @@ InputDecoration dataUpdateInputDecoration(
   );
 }
 
-/// Langkah 2 wizard: 5 kolom identitas kependudukan sesuai e-KTP.
+/// Langkah 2 wizard: identitas kependudukan sesuai e-KTP & 12 field kelengkapan BE.
 class DataUpdateIdentityStep extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final TextEditingController nikController;
   final TextEditingController nameController;
-  final TextEditingController birthPlaceController;
   final TextEditingController birthDateController;
   final TextEditingController addressController;
   final DateTime? birthDate;
+  final List<DataUpdateOptionEntity> genderOptions;
+  final String? selectedGender;
+  final List<DataUpdateOptionEntity> religionOptions;
+  final String? selectedReligion;
   final Map<String, List<String>> fieldErrors;
   final VoidCallback onPickBirthDate;
+  final ValueChanged<String?> onGenderChanged;
+  final ValueChanged<String?> onReligionChanged;
   final ValueChanged<String> onFieldChanged;
 
   const DataUpdateIdentityStep({
@@ -66,19 +72,54 @@ class DataUpdateIdentityStep extends StatelessWidget {
     required this.formKey,
     required this.nikController,
     required this.nameController,
-    required this.birthPlaceController,
     required this.birthDateController,
     required this.addressController,
     required this.birthDate,
+    required this.genderOptions,
+    required this.selectedGender,
+    required this.religionOptions,
+    required this.selectedReligion,
     required this.fieldErrors,
     required this.onPickBirthDate,
+    required this.onGenderChanged,
+    required this.onReligionChanged,
     required this.onFieldChanged,
   });
+
+  String? _matchOptionValue(
+    String? raw,
+    List<DataUpdateOptionEntity> options,
+  ) {
+    final trimmed = raw?.trim().toLowerCase();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    for (final option in options) {
+      if (option.value.toLowerCase() == trimmed) {
+        return option.value;
+      }
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final effectiveGenderOptions = genderOptions.isNotEmpty
+        ? genderOptions
+        : DataUpdateOptionEntity.defaultGenderOptions;
+    final effectiveReligionOptions = religionOptions.isNotEmpty
+        ? religionOptions
+        : DataUpdateOptionEntity.defaultReligionOptions;
+    final resolvedGender = _matchOptionValue(
+      selectedGender,
+      effectiveGenderOptions,
+    );
+    final resolvedReligion = _matchOptionValue(
+      selectedReligion,
+      effectiveReligionOptions,
+    );
+    final addressError =
+        fieldErrors['address']?.firstOrNull ??
+        fieldErrors['domicile_address']?.firstOrNull;
 
     return SingleChildScrollView(
       key: const ValueKey('data_update_step_identity'),
@@ -132,46 +173,89 @@ class DataUpdateIdentityStep extends StatelessWidget {
               onChanged: (_) => onFieldChanged('name'),
             ),
             const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final sideBySide =
-                    constraints.maxWidth >= 340 && textScale <= 1.3;
-                final birthPlaceField = _BirthPlaceField(
-                  controller: birthPlaceController,
-                  errorText: fieldErrors['birth_place']?.firstOrNull,
-                  onChanged: () => onFieldChanged('birth_place'),
-                );
-                final birthDateField = _BirthDateField(
-                  controller: birthDateController,
-                  hasBirthDate:
-                      birthDate != null ||
-                      birthDateController.text.trim().isNotEmpty,
-                  errorText: fieldErrors['birth_date']?.firstOrNull,
-                  onTap: onPickBirthDate,
-                );
-
-                if (sideBySide) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: birthPlaceField),
-                      const SizedBox(width: 12),
-                      Expanded(child: birthDateField),
-                    ],
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    birthPlaceField,
-                    const SizedBox(height: 16),
-                    birthDateField,
-                  ],
-                );
+            _BirthDateField(
+              controller: birthDateController,
+              hasBirthDate:
+                  birthDate != null ||
+                  birthDateController.text.trim().isNotEmpty,
+              errorText: fieldErrors['birth_date']?.firstOrNull,
+              onTap: onPickBirthDate,
+            ),
+            const SizedBox(height: 16),
+            const JagaTanahFieldLabel(
+              label: 'Jenis Kelamin',
+              isRequired: false,
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: ValueKey('data_update_gender_${resolvedGender ?? ''}'),
+              initialValue: resolvedGender,
+              isExpanded: true,
+              dropdownColor: colors.surface,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: colors.textPrimary,
+              ),
+              decoration: dataUpdateInputDecoration(
+                colors,
+                hint: 'Pilih jenis kelamin (opsional, otomatis dari NIK)',
+                errorText: fieldErrors['gender']?.firstOrNull,
+              ),
+              items: effectiveGenderOptions
+                  .map(
+                    (option) => DropdownMenuItem<String>(
+                      value: option.value,
+                      child: Text(
+                        option.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                onGenderChanged(value);
+                onFieldChanged('gender');
               },
             ),
             const SizedBox(height: 16),
-            const JagaTanahFieldLabel(label: 'Alamat Lengkap Sesuai KTP'),
+            const JagaTanahFieldLabel(label: 'Agama'),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: ValueKey('data_update_religion_${resolvedReligion ?? ''}'),
+              initialValue: resolvedReligion,
+              isExpanded: true,
+              dropdownColor: colors.surface,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: colors.textPrimary,
+              ),
+              decoration: dataUpdateInputDecoration(
+                colors,
+                hint: 'Pilih agama',
+                errorText: fieldErrors['religion']?.firstOrNull,
+              ),
+              items: effectiveReligionOptions
+                  .map(
+                    (option) => DropdownMenuItem<String>(
+                      value: option.value,
+                      child: Text(
+                        option.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              validator: (val) =>
+                  (val == null || val.trim().isEmpty)
+                  ? 'Agama wajib dipilih'
+                  : null,
+              onChanged: (value) {
+                onReligionChanged(value);
+                onFieldChanged('religion');
+              },
+            ),
+            const SizedBox(height: 16),
+            const JagaTanahFieldLabel(label: 'Alamat Lengkap'),
             const SizedBox(height: 8),
             TextFormField(
               controller: addressController,
@@ -186,60 +270,24 @@ class DataUpdateIdentityStep extends StatelessWidget {
               ),
               decoration: dataUpdateInputDecoration(
                 colors,
-                hint: 'Alamat lengkap sesuai e-KTP',
-                errorText: fieldErrors['address']?.firstOrNull,
+                hint: 'Alamat lengkap sesuai e-KTP / domisili',
+                errorText: addressError,
               ),
               validator: (val) =>
-                  DataUpdateValidators.requiredText(val, label: 'Alamat KTP'),
-              onChanged: (_) => onFieldChanged('address'),
+                  DataUpdateValidators.requiredText(val, label: 'Alamat lengkap'),
+              onChanged: (_) {
+                onFieldChanged('address');
+                onFieldChanged('domicile_address');
+              },
             ),
             const SizedBox(height: 12),
             Text(
-              'Anda dapat mengedit kolom di atas jika ada karakter hasil OCR yang belum sesuai.',
+              'Anda dapat mengedit kolom di atas jika ada hasil pemindaian OCR yang belum sesuai.',
               style: AppTextStyles.caption.copyWith(color: colors.textMuted),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _BirthPlaceField extends StatelessWidget {
-  final TextEditingController controller;
-  final String? errorText;
-  final VoidCallback onChanged;
-
-  const _BirthPlaceField({
-    required this.controller,
-    required this.errorText,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const JagaTanahFieldLabel(label: 'Tempat Lahir'),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.next,
-          style: AppTextStyles.bodyMedium.copyWith(color: colors.textPrimary),
-          decoration: dataUpdateInputDecoration(
-            colors,
-            hint: 'Kota/kabupaten',
-            errorText: errorText,
-          ),
-          validator: (val) =>
-              DataUpdateValidators.requiredText(val, label: 'Tempat lahir'),
-          onChanged: (_) => onChanged(),
-        ),
-      ],
     );
   }
 }
@@ -280,8 +328,7 @@ class _BirthDateField extends StatelessWidget {
               color: colors.textSecondary,
             ),
           ),
-          validator: (_) =>
-              hasBirthDate ? null : 'Tanggal lahir wajib diisi',
+          validator: (_) => hasBirthDate ? null : 'Tanggal lahir wajib diisi',
         ),
       ],
     );

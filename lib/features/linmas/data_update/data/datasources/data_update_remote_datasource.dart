@@ -44,27 +44,21 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
         ApiConstants.officerDataUpdate,
         cancelToken: cancelToken,
       );
-      if (response.statusCode == 404 || response.statusCode == 501) {
-        return await _fetchFromMeFallback(cancelToken);
-      }
       final map = _extractPayloadMap(
         response,
         fallbackMessage: 'Gagal memuat data pengkinian petugas',
       );
       return DataUpdateProfileModel.fromJson(map);
     } on DioException catch (e) {
-      final statusCode = e.response?.statusCode;
-      if (statusCode == 404 || statusCode == 501) {
-        AppLogger.w(
-          '[DATA_UPDATE_DS] GET officerDataUpdate returned $statusCode, falling back to me endpoint',
+      if (e.type == DioExceptionType.cancel) {
+        AppLogger.d('[DATA_UPDATE_DS] getDataUpdateProfile dibatalkan');
+      } else {
+        AppLogger.e(
+          '[DATA_UPDATE_DS] getDataUpdateProfile DioException (status: ${e.response?.statusCode}, type: ${e.type})',
+          null,
+          e.stackTrace,
         );
-        return await _fetchFromMeFallback(cancelToken);
       }
-      AppLogger.e(
-        '[DATA_UPDATE_DS] getDataUpdateProfile DioException (status: $statusCode, type: ${e.type})',
-        null,
-        e.stackTrace,
-      );
       throw ErrorUtils.toAppException(
         e,
         fallbackMessage: 'Gagal memuat data pengkinian petugas',
@@ -88,34 +82,6 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
     }
   }
 
-  Future<DataUpdateProfileModel> _fetchFromMeFallback(
-    CancelToken cancelToken,
-  ) async {
-    try {
-      final response = await dio.get(
-        ApiConstants.me,
-        cancelToken: cancelToken,
-      );
-      final map = _extractPayloadMap(
-        response,
-        fallbackMessage: 'Gagal memuat profil petugas',
-      );
-      return DataUpdateProfileModel.fromMePayload(map);
-    } on AppException {
-      rethrow;
-    } on DioException catch (e) {
-      AppLogger.e(
-        '[DATA_UPDATE_DS] Fallback GET me DioException (status: ${e.response?.statusCode}, type: ${e.type})',
-        null,
-        e.stackTrace,
-      );
-      throw ErrorUtils.toAppException(
-        e,
-        fallbackMessage: 'Gagal memuat profil petugas',
-      );
-    }
-  }
-
   @override
   Future<UserModel> submitDataUpdate(SubmitDataUpdateParams params) async {
     _cancelToken(_activeSubmitCancelToken);
@@ -123,32 +89,25 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
     _activeSubmitCancelToken = cancelToken;
 
     try {
+      final gender = params.gender?.trim();
+      final position = params.position?.trim();
+
       final formMap = <String, dynamic>{
         'nik': params.nik.trim(),
         'name': params.name.trim(),
-        'birth_place': params.birthPlace.trim(),
         'birth_date': params.birthDate.trim(),
+        if (gender != null && gender.isNotEmpty) 'gender': gender,
+        'religion': params.religion.trim(),
         'address': params.address.trim(),
         'phone': params.phoneNumber.trim(),
         'email': params.email.trim(),
-        'domicile_province_id': params.domicileProvinceId.trim(),
-        'domicile_province_name': params.domicileProvinceName.trim(),
-        'domicile_regency_id': params.domicileRegencyId.trim(),
-        'domicile_regency_name': params.domicileRegencyName.trim(),
-        'domicile_district_id': params.domicileDistrictId.trim(),
-        'domicile_district_name': params.domicileDistrictName.trim(),
-        'domicile_village_id': params.domicileVillageId.trim(),
-        'domicile_village_name': params.domicileVillageName.trim(),
-        'domicile_postal_code': params.domicilePostalCode.trim(),
-        'domicile_address': params.domicileAddress.trim(),
-        if (params.domicileLatitude != null)
-          'domicile_latitude': params.domicileLatitude,
-        if (params.domicileLongitude != null)
-          'domicile_longitude': params.domicileLongitude,
-        'member_category_id': params.memberCategoryId.trim(),
-        if (params.memberCategory != null &&
-            params.memberCategory!.trim().isNotEmpty)
-          'member_category': params.memberCategory!.trim(),
+        'province_id': params.provinceId.trim(),
+        'regency_id': params.regencyId.trim(),
+        'district_id': params.districtId.trim(),
+        'village_id': params.villageId.trim(),
+        if (params.latitude != null) 'latitude': params.latitude,
+        if (params.longitude != null) 'longitude': params.longitude,
+        if (position != null && position.isNotEmpty) 'position': position,
         'declaration_accepted': params.declarationAccepted ? '1' : '0',
       };
 
@@ -180,12 +139,15 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
     } on AppException {
       rethrow;
     } on DioException catch (e) {
-      AppLogger.e(
-        '[DATA_UPDATE_DS] submitDataUpdate DioException (status: ${e.response?.statusCode}, type: ${e.type})',
-        null,
-        e.stackTrace,
-      );
-      // Forward DioException directly through ErrorUtils so 422 field errors stay intact.
+      if (e.type == DioExceptionType.cancel) {
+        AppLogger.d('[DATA_UPDATE_DS] submitDataUpdate dibatalkan');
+      } else {
+        AppLogger.e(
+          '[DATA_UPDATE_DS] submitDataUpdate DioException (status: ${e.response?.statusCode}, type: ${e.type})',
+          null,
+          e.stackTrace,
+        );
+      }
       throw ErrorUtils.toAppException(
         e,
         fallbackMessage: 'Gagal menyimpan pengkinian data',
@@ -270,7 +232,8 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
   }
 
   UserModel _parseUpdatedUser(Map<String, dynamic> rawMap) {
-    final outer = rawMap['data'] is Map &&
+    final outer =
+        rawMap['data'] is Map &&
             rawMap['user'] == null &&
             rawMap['id'] == null
         ? Map<String, dynamic>.from(rawMap['data'] as Map)
@@ -290,7 +253,6 @@ class DataUpdateRemoteDatasourceImpl extends BaseRemoteDataSource
         userMap['public_member'] = outer['public_member'];
       }
       for (final key in const [
-        'birth_place',
         'birth_date',
         'address',
         'profile_pic',

@@ -130,11 +130,38 @@ void main() {
     expect(entity.name, 'MUCHAMMAD ABDUROHIM');
     expect(entity.birthPlace, 'BOGOR');
     expect(entity.birthDate, DateTime(2002, 10, 30));
+    expect(entity.gender, 'm');
+    expect(entity.religion, 'islam');
     expect(
       entity.address,
       'KEDUNG BADAK NO 16, RT 008/RW 002, KEDUNG BADAK, TANAH SAREAL, '
       'KOTA BOGOR, JAWA BARAT',
     );
+  });
+
+  test('ekstrak gender perempuan dan agama dari raw_texts maupun all_fields', () {
+    final fromRaw = KtpOcrModel.fromJson({
+      'data': {
+        'raw_texts': const [
+          'NIK : 3271067010020008',
+          'Jenis Kelamin PEREMPUAN',
+          'Agama KATOLIK',
+        ],
+      },
+    }).toDomain();
+    expect(fromRaw.gender, 'f');
+    expect(fromRaw.religion, 'katolik');
+
+    final fromFields = KtpOcrModel.fromJson(const {
+      'data': {
+        'all_fields': {
+          'jenis_kelamin': 'PEREMPUAN',
+          'agama': 'KHONGHUCU',
+        },
+      },
+    }).toDomain();
+    expect(fromFields.gender, 'f');
+    expect(fromFields.religion, 'konghucu');
   });
 
   test('respons flat memakai nik root dan ttl gabungan', () {

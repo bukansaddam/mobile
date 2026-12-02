@@ -1,24 +1,21 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
-import 'package:akar/features/linmas/data_update/presentation/validators/data_update_validators.dart';
-import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_identity_step.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_dropdown_field.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Langkah 4 wizard: domisili saat ini dengan deteksi GPS otomatis dan koreksi manual.
+/// Langkah 4 wizard: wilayah administratif (Provinsi-Desa) & koordinat GPS valid.
 class DataUpdateDomicileStep extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final JagaTanahRegionEntity? selectedProvince;
   final JagaTanahRegionEntity? selectedRegency;
   final JagaTanahRegionEntity? selectedDistrict;
   final JagaTanahRegionEntity? selectedVillage;
-  final TextEditingController postalCodeController;
-  final TextEditingController domicileAddressController;
-  final double? domicileLatitude;
-  final double? domicileLongitude;
+  final double? latitude;
+  final double? longitude;
+  final bool needsFreshCoordinates;
+  final bool hasFreshCoordinates;
+  final String? coordinatesErrorText;
   final bool isDetectingGps;
   final bool isSyncingRegions;
   final String? regionSyncNote;
@@ -29,7 +26,6 @@ class DataUpdateDomicileStep extends StatelessWidget {
   final VoidCallback onPickRegency;
   final VoidCallback onPickDistrict;
   final VoidCallback onPickVillage;
-  final ValueChanged<String> onFieldChanged;
 
   const DataUpdateDomicileStep({
     super.key,
@@ -38,10 +34,11 @@ class DataUpdateDomicileStep extends StatelessWidget {
     required this.selectedRegency,
     required this.selectedDistrict,
     required this.selectedVillage,
-    required this.postalCodeController,
-    required this.domicileAddressController,
-    required this.domicileLatitude,
-    required this.domicileLongitude,
+    required this.latitude,
+    required this.longitude,
+    required this.needsFreshCoordinates,
+    required this.hasFreshCoordinates,
+    required this.coordinatesErrorText,
     required this.isDetectingGps,
     required this.isSyncingRegions,
     required this.regionSyncNote,
@@ -52,7 +49,6 @@ class DataUpdateDomicileStep extends StatelessWidget {
     required this.onPickRegency,
     required this.onPickDistrict,
     required this.onPickVillage,
-    required this.onFieldChanged,
   });
 
   String? _regionError(
@@ -69,9 +65,16 @@ class DataUpdateDomicileStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final postalError =
-        fieldErrors['domicile_postal_code']?.firstOrNull ??
-        fieldErrors['postal_code']?.firstOrNull;
+    final resolvedCoordsError =
+        fieldErrors['latitude']?.firstOrNull ??
+        fieldErrors['longitude']?.firstOrNull ??
+        fieldErrors['domicile_latitude']?.firstOrNull ??
+        fieldErrors['domicile_longitude']?.firstOrNull ??
+        coordinatesErrorText;
+    final hasValidCoords =
+        latitude != null &&
+        longitude != null &&
+        (!needsFreshCoordinates || hasFreshCoordinates);
 
     return SingleChildScrollView(
       key: const ValueKey('data_update_step_domicile'),
@@ -85,8 +88,11 @@ class DataUpdateDomicileStep extends StatelessWidget {
             _GpsDetectionCard(
               colors: colors,
               isBusy: isDetectingGps || isSyncingRegions,
-              hasCoordinates:
-                  domicileLatitude != null && domicileLongitude != null,
+              hasValidCoordinates: hasValidCoords,
+              requiresFreshGps: needsFreshCoordinates && !hasFreshCoordinates,
+              latitude: hasValidCoords ? latitude : null,
+              longitude: hasValidCoords ? longitude : null,
+              errorText: resolvedCoordsError,
               onRefreshFromGps: onRefreshFromGps,
             ),
             if (regionSyncNote != null && regionSyncNote!.trim().isNotEmpty) ...[
@@ -102,7 +108,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
               isLoading: isSyncingRegions && selectedProvince == null,
               errorText: _regionError(
                 JagaTanahRegionLevel.province,
-                const ['domicile_province_id', 'province_id'],
+                const ['province_id', 'domicile_province_id'],
               ),
               onTap: onPickProvince,
             ),
@@ -119,7 +125,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
                   selectedRegency == null,
               errorText: _regionError(
                 JagaTanahRegionLevel.regency,
-                const ['domicile_regency_id', 'regency_id'],
+                const ['regency_id', 'domicile_regency_id'],
               ),
               onTap: onPickRegency,
             ),
@@ -136,7 +142,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
                   selectedDistrict == null,
               errorText: _regionError(
                 JagaTanahRegionLevel.district,
-                const ['domicile_district_id', 'district_id'],
+                const ['district_id', 'domicile_district_id'],
               ),
               onTap: onPickDistrict,
             ),
@@ -153,64 +159,9 @@ class DataUpdateDomicileStep extends StatelessWidget {
                   selectedVillage == null,
               errorText: _regionError(
                 JagaTanahRegionLevel.village,
-                const ['domicile_village_id', 'village_id'],
+                const ['village_id', 'domicile_village_id'],
               ),
               onTap: onPickVillage,
-            ),
-            const SizedBox(height: 16),
-            const JagaTanahFieldLabel(label: 'Kode Pos'),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: postalCodeController,
-              onTapOutside: (_) =>
-                  FocusManager.instance.primaryFocus?.unfocus(),
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.next,
-              maxLength: 5,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colors.textPrimary,
-              ),
-              decoration: dataUpdateInputDecoration(
-                colors,
-                hint: '5 digit kode pos',
-                errorText: postalError,
-                prefixIcon: Icon(
-                  Icons.markunread_mailbox_outlined,
-                  size: 20,
-                  color: colors.textSecondary,
-                ),
-              ).copyWith(counterText: ''),
-              validator: DataUpdateValidators.postalCode,
-              onChanged: (_) {
-                onFieldChanged('domicile_postal_code');
-                onFieldChanged('postal_code');
-              },
-            ),
-            const SizedBox(height: 16),
-            const JagaTanahFieldLabel(label: 'Alamat Domisili'),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: domicileAddressController,
-              onTapOutside: (_) =>
-                  FocusManager.instance.primaryFocus?.unfocus(),
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              minLines: 2,
-              maxLines: 3,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colors.textPrimary,
-              ),
-              decoration: dataUpdateInputDecoration(
-                colors,
-                hint: 'Nama jalan, RT/RW, nomor rumah saat ini',
-                errorText: fieldErrors['domicile_address']?.firstOrNull,
-              ),
-              validator: (val) => DataUpdateValidators.requiredText(
-                val,
-                label: 'Alamat domisili',
-              ),
-              onChanged: (_) => onFieldChanged('domicile_address'),
             ),
           ],
         ),
@@ -222,53 +173,98 @@ class DataUpdateDomicileStep extends StatelessWidget {
 class _GpsDetectionCard extends StatelessWidget {
   final AppColorScheme colors;
   final bool isBusy;
-  final bool hasCoordinates;
+  final bool hasValidCoordinates;
+  final bool requiresFreshGps;
+  final double? latitude;
+  final double? longitude;
+  final String? errorText;
   final VoidCallback onRefreshFromGps;
 
   const _GpsDetectionCard({
     required this.colors,
     required this.isBusy,
-    required this.hasCoordinates,
+    required this.hasValidCoordinates,
+    required this.requiresFreshGps,
+    required this.latitude,
+    required this.longitude,
+    required this.errorText,
     required this.onRefreshFromGps,
   });
 
   @override
   Widget build(BuildContext context) {
+    final hasError = errorText != null && errorText!.trim().isNotEmpty;
+    final borderColor = hasError
+        ? colors.error
+        : (requiresFreshGps ? colors.warningBorder : colors.border);
+    final bgColor = hasError
+        ? colors.errorLight
+        : (requiresFreshGps ? colors.warningLight : colors.surfaceVariant);
+    final iconColor = hasError
+        ? colors.error
+        : (requiresFreshGps
+              ? colors.warningDark
+              : (hasValidCoordinates
+                    ? colors.primaryDark
+                    : colors.textSecondary));
+
+    final statusMessage = hasValidCoordinates
+        ? 'Lokasi GPS valid terdeteksi (${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}). Anda tetap dapat mengoreksi wilayah di bawah.'
+        : (requiresFreshGps
+              ? 'Koordinat lokasi wajib diperbarui dari GPS sebelum melanjutkan.'
+              : 'Gunakan GPS untuk mengisi wilayah administratif secara otomatis.');
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: colors.surfaceVariant,
+        color: bgColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.border),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                hasCoordinates
-                    ? Icons.gps_fixed_rounded
-                    : Icons.location_searching_rounded,
-                size: 18,
-                color: hasCoordinates ? colors.primaryDark : colors.textSecondary,
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  hasValidCoordinates
+                      ? Icons.gps_fixed_rounded
+                      : Icons.location_searching_rounded,
+                  size: 18,
+                  color: iconColor,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  hasCoordinates
-                      ? 'Lokasi GPS domisili terdeteksi. Anda tetap dapat mengoreksi wilayah di bawah.'
-                      : 'Gunakan GPS untuk mengisi wilayah dan kode pos secara otomatis.',
-                  maxLines: 2,
+                  statusMessage,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.textSecondary,
+                    color: hasError
+                        ? colors.errorDark
+                        : (requiresFreshGps
+                              ? colors.warningDark
+                              : colors.textSecondary),
                     height: 1.35,
                   ),
                 ),
               ),
             ],
           ),
+          if (hasError) ...[
+            const SizedBox(height: 6),
+            Text(
+              errorText!,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
@@ -276,6 +272,7 @@ class _GpsDetectionCard extends StatelessWidget {
               onPressed: isBusy ? null : onRefreshFromGps,
               style: OutlinedButton.styleFrom(
                 foregroundColor: colors.primaryDark,
+                backgroundColor: colors.surface,
                 side: BorderSide(color: colors.borderStrong),
                 minimumSize: const Size(double.infinity, 48),
                 shape: RoundedRectangleBorder(

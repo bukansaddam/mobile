@@ -57,32 +57,31 @@ ResponseBody _jsonResponse(Object body, [int statusCode = 200]) {
 SubmitDataUpdateParams _sampleSubmitParams({
   File? ktpPhoto,
   File? profilePic,
+  String? gender = 'm',
+  String religion = 'islam',
+  double? latitude = -6.985412,
+  double? longitude = 107.834219,
+  String? position = 'SATLINMAS',
   bool declarationAccepted = true,
 }) {
   return SubmitDataUpdateParams(
     ktpPhoto: ktpPhoto,
     profilePic: profilePic,
-    nik: '3204051234560001',
+    nik: '3204051708900001',
     name: 'Agus Sunandar',
-    birthPlace: 'Bandung',
     birthDate: '1990-08-17',
-    address: 'Jl. Raya Cicalengka No. 12',
+    gender: gender,
+    religion: religion,
+    address: 'Jl. Raya Cicalengka No. 12, RT 02/RW 04',
     phoneNumber: '081234567890',
     email: 'agus@example.test',
-    domicileProvinceId: '32',
-    domicileProvinceName: 'JAWA BARAT',
-    domicileRegencyId: '3204',
-    domicileRegencyName: 'KABUPATEN BANDUNG',
-    domicileDistrictId: '320405',
-    domicileDistrictName: 'CICALENGKA',
-    domicileVillageId: '3204052001',
-    domicileVillageName: 'CICALENGKA KULON',
-    domicilePostalCode: '40395',
-    domicileAddress: 'Kp. Sukamaju RT 03 RW 05 No. 18',
-    domicileLatitude: -6.985412,
-    domicileLongitude: 107.834219,
-    memberCategoryId: 'linmas_reguler',
-    memberCategory: 'Anggota Linmas',
+    provinceId: '12',
+    regencyId: '182',
+    districtId: '2401',
+    villageId: '31042',
+    latitude: latitude,
+    longitude: longitude,
+    position: position,
     declarationAccepted: declarationAccepted,
   );
 }
@@ -109,7 +108,7 @@ void main() {
   });
 
   group('DataUpdateProfileModel', () {
-    test('parses full payload and resolves relative storage URLs', () {
+    test('parses full synced BE payload and resolves relative storage URLs', () {
       final model = DataUpdateProfileModel.fromJson({
         'success': true,
         'data': {
@@ -119,39 +118,48 @@ void main() {
           'completion_percentage': 42,
           'ktp_photo_required': true,
           'profile_pic_required': false,
+          'coordinates_required': true,
+          'can_update_position': false,
           'notice_message': 'Mohon perbarui data Anda.',
           'declaration_text': 'Saya menyatakan data benar.',
-          'member_categories': [
-            {
-              'id': 'danru',
-              'code': 'danru',
-              'name': 'Komandan Regu (Danru)',
-              'description': 'Koordinator regu',
-            },
+          'gender_options': [
+            {'value': 'm', 'label': 'Laki-laki'},
+            {'value': 'f', 'label': 'Perempuan'},
+          ],
+          'religion_options': [
+            {'value': 'islam', 'label': 'Islam'},
+            {'value': 'kristen', 'label': 'Kristen'},
           ],
           'profile': {
-            'nik': '3204051234560001',
+            'nik': '3204051708900001',
             'name': 'Agus Sunandar',
-            'birth_place': 'Bandung',
             'birth_date': '1990-08-17',
+            'gender': 'm',
+            'gender_label': 'Laki-laki',
+            'religion': 'islam',
+            'religion_label': 'Islam',
             'address': 'Jl. Raya Cicalengka No. 12',
             'phone': '081234567890',
             'email': 'agus@example.test',
             'ktp_photo_url': 'ktp/5714542.webp',
-            'profile_pic_url': 'https://akaraslinmas.id/api/files/profile/5714542.webp',
-            'domicile_province_id': '32',
-            'domicile_province_name': 'JAWA BARAT',
-            'domicile_regency_id': '3204',
-            'domicile_regency_name': 'KABUPATEN BANDUNG',
-            'domicile_district_id': '320405',
-            'domicile_district_name': 'CICALENGKA',
-            'domicile_village_id': '3204052001',
-            'domicile_village_name': 'CICALENGKA KULON',
-            'domicile_postal_code': '40395',
-            'domicile_address': 'Kp. Sukamaju RT 03 RW 05',
-            'domicile_latitude': -6.985412,
-            'domicile_longitude': 107.834219,
-            'member_category_id': 'danru',
+            'profile_pic_url':
+                'https://akaraslinmas.id/api/files/profile/5714542.webp',
+            'province_id': 12,
+            'province_name': 'JAWA BARAT',
+            'province_code': '32',
+            'regency_id': 182,
+            'regency_name': 'KABUPATEN BANDUNG',
+            'regency_code': '3204',
+            'district_id': 2401,
+            'district_name': 'CICALENGKA',
+            'district_code': '320405',
+            'village_id': 31042,
+            'village_name': 'CICALENGKA KULON',
+            'village_code': '3204052001',
+            'latitude': '-6.98541200',
+            'longitude': '107.83421900',
+            'is_coordinate_dummy': true,
+            'position': 'SIMPATISAN',
           },
         },
       });
@@ -160,47 +168,62 @@ void main() {
       expect(entity.requiresDataUpdate, isTrue);
       expect(entity.ktpPhotoRequired, isTrue);
       expect(entity.profilePicRequired, isFalse);
+      expect(entity.coordinatesRequired, isTrue);
+      expect(entity.isCoordinateDummy, isTrue);
+      expect(entity.needsFreshCoordinates, isTrue);
+      expect(entity.canUpdatePosition, isFalse);
       expect(entity.noticeMessage, 'Mohon perbarui data Anda.');
       expect(entity.declarationText, 'Saya menyatakan data benar.');
-      expect(entity.memberCategories, hasLength(1));
-      expect(entity.memberCategories.first.id, 'danru');
-      expect(entity.nik, '3204051234560001');
+      expect(entity.genderOptions, hasLength(2));
+      expect(entity.religionOptions, hasLength(2));
+      expect(entity.nik, '3204051708900001');
+      expect(entity.gender, 'm');
+      expect(entity.genderLabel, 'Laki-laki');
+      expect(entity.religion, 'islam');
+      expect(entity.religionLabel, 'Islam');
       expect(entity.phoneNumber, '081234567890');
-      expect(
-        entity.existingKtpPhotoUrl,
-        startsWith(ApiConstants.baseUrl),
-      );
+      expect(entity.existingKtpPhotoUrl, startsWith(ApiConstants.baseUrl));
       expect(
         entity.existingProfilePicUrl,
         'https://akaraslinmas.id/api/files/profile/5714542.webp',
       );
-      expect(entity.domicileProvinceId, '32');
-      expect(entity.domicilePostalCode, '40395');
-      expect(entity.domicileLatitude, -6.985412);
-      expect(entity.memberCategoryId, 'danru');
+      expect(entity.provinceId, '12');
+      expect(entity.provinceCode, '32');
+      expect(entity.regencyId, '182');
+      expect(entity.districtId, '2401');
+      expect(entity.villageId, '31042');
+      expect(entity.villageCode, '3204052001');
+      expect(entity.latitude, closeTo(-6.985412, 0.000001));
+      expect(entity.longitude, closeTo(107.834219, 0.000001));
+      expect(entity.position, 'SIMPATISAN');
     });
 
-    test('provides default member categories when absent or empty', () {
+    test('provides default gender and religion options when absent or empty', () {
       final model = DataUpdateProfileModel.fromJson({
         'needs_data_update': true,
         'is_data_updated': false,
-        'member_categories': <dynamic>[],
+        'gender_options': <dynamic>[],
+        'religion_options': <dynamic>[],
         'profile': <String, dynamic>{},
       });
 
-      final names = model.toDomain().memberCategories.map((c) => c.name).toList();
-      expect(names, [
-        'SATLINMAS',
-        'SATGASLINMAS',
-        'PEJABAT',
-        'AKTIVIS',
-        'SIMPATISAN',
+      final entity = model.toDomain();
+      expect(entity.genderOptions.map((o) => o.value), ['m', 'f']);
+      expect(entity.religionOptions.map((o) => o.value), [
+        'islam',
+        'kristen',
+        'katolik',
+        'hindu',
+        'buddha',
+        'konghucu',
+        'lainnya',
       ]);
+      expect(entity.canUpdatePosition, isTrue);
     });
   });
 
   group('DataUpdateRepositoryImpl & DataUpdateRemoteDatasourceImpl', () {
-    test('getDataUpdateProfile maps full payload + member_categories', () async {
+    test('getDataUpdateProfile maps full BE payload with options and flags', () async {
       final adapter = _StubAdapter((options, _) async {
         expect(options.method, 'GET');
         expect(options.path, ApiConstants.officerDataUpdate);
@@ -212,28 +235,31 @@ void main() {
             'completion_percentage': 42,
             'ktp_photo_required': true,
             'profile_pic_required': true,
+            'coordinates_required': false,
+            'can_update_position': true,
             'notice_message': 'Mohon lengkapi data.',
-            'member_categories': [
-              {
-                'id': 'linmas_reguler',
-                'code': 'linmas_reguler',
-                'name': 'Anggota Linmas',
-              },
-              {
-                'id': 'danru',
-                'code': 'danru',
-                'name': 'Komandan Regu (Danru)',
-              },
+            'gender_options': [
+              {'value': 'm', 'label': 'Laki-laki'},
+              {'value': 'f', 'label': 'Perempuan'},
+            ],
+            'religion_options': [
+              {'value': 'islam', 'label': 'Islam'},
             ],
             'profile': {
-              'nik': '3204051234560001',
+              'nik': '3204051708900001',
               'name': 'Agus Sunandar',
-              'birth_place': 'Bandung',
               'birth_date': '1990-08-17',
+              'gender': 'm',
+              'religion': 'islam',
               'address': 'Jl. Raya Cicalengka No. 12',
               'phone': '081234567890',
               'email': 'agus@example.test',
-              'domicile_postal_code': '40395',
+              'province_id': 12,
+              'province_name': 'JAWA BARAT',
+              'latitude': -6.985412,
+              'longitude': 107.834219,
+              'is_coordinate_dummy': false,
+              'position': 'SATLINMAS',
             },
           },
         });
@@ -249,13 +275,16 @@ void main() {
       expect(result.isRight, isTrue);
       final entity = result.right;
       expect(entity.requiresDataUpdate, isTrue);
-      expect(entity.memberCategories, hasLength(2));
-      expect(entity.nik, '3204051234560001');
-      expect(entity.domicilePostalCode, '40395');
+      expect(entity.genderOptions, hasLength(2));
+      expect(entity.religionOptions, hasLength(1));
+      expect(entity.nik, '3204051708900001');
+      expect(entity.provinceId, '12');
+      expect(entity.position, 'SATLINMAS');
+      expect(entity.needsFreshCoordinates, isFalse);
     });
 
     test(
-      'getDataUpdateProfile when needs_data_update: false clears flag in AuthLocalDatasource (Review Focus #5)',
+      'getDataUpdateProfile when needs_data_update: false clears flag in AuthLocalDatasource',
       () async {
         await authLocalDatasource.saveUser(
           const UserModel(
@@ -275,11 +304,12 @@ void main() {
             'data': {
               'needs_data_update': false,
               'is_data_updated': true,
-              'data_updated_at': '2026-12-02T08:45:00Z',
+              'data_updated_at': '2026-12-02T15:45:00+07:00',
               'completion_percentage': 100,
               'ktp_photo_required': false,
               'profile_pic_required': false,
-              'member_categories': <dynamic>[],
+              'coordinates_required': false,
+              'can_update_position': true,
               'profile': <String, dynamic>{},
             },
           });
@@ -299,7 +329,7 @@ void main() {
         expect(cached, isNotNull);
         expect(cached!.needsDataUpdate, isFalse);
         expect(cached.isDataUpdated, isTrue);
-        expect(cached.dataUpdatedAt, '2026-12-02T08:45:00Z');
+        expect(cached.dataUpdatedAt, '2026-12-02T15:45:00+07:00');
         expect(cached.completionPercentage, 100);
         expect(cached.role, 'officer');
         expect(cached.isInitialQuizCompleted, isTrue);
@@ -307,44 +337,13 @@ void main() {
     );
 
     test(
-      'getDataUpdateProfile on 404 falls back to GET /api/me and populates regional_access pre-fill + fallback categories',
+      'getDataUpdateProfile on 404 (officer missing village_members_id) returns Failure without calling /api/auth/me',
       () async {
         final adapter = _StubAdapter((options, _) async {
-          if (options.path == ApiConstants.officerDataUpdate) {
-            return _jsonResponse({'message': 'Not Found'}, 404);
-          }
-          if (options.path == ApiConstants.me) {
-            return _jsonResponse({
-              'success': true,
-              'data': {
-                'id': 250420,
-                'name': 'Agus Sunandar',
-                'email': 'agus@example.test',
-                'phone': '081234567890',
-                'nik': '3204051234560001',
-                'birth_place': 'Bandung',
-                'birth_date': '1990-08-17',
-                'address': 'Jl. Raya Cicalengka No. 12',
-                'regional_access': {
-                  'province_id': '32',
-                  'province_name': 'JAWA BARAT',
-                  'regency_id': '3204',
-                  'regency_name': 'KABUPATEN BANDUNG',
-                  'district_id': '320405',
-                  'district_name': 'CICALENGKA',
-                  'village_id': '3204052001',
-                  'village_name': 'CICALENGKA KULON',
-                },
-                'village_member': {
-                  'id': 5714542,
-                  'ktp_url': 'https://akaraslinmas.id/api/files/ktp/5714542.webp',
-                  'photo_url':
-                      'https://akaraslinmas.id/api/files/profile/5714542.webp',
-                },
-              },
-            });
-          }
-          return _jsonResponse({'message': 'Unexpected path'}, 500);
+          return _jsonResponse({
+            'success': false,
+            'message': 'Data anggota Linmas untuk akun ini belum terhubung.',
+          }, 404);
         });
         final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
           ..httpClientAdapter = adapter;
@@ -354,33 +353,15 @@ void main() {
         );
 
         final result = await repo.getDataUpdateProfile();
-        expect(result.isRight, isTrue);
-        final entity = result.right;
+        expect(result.isLeft, isTrue);
         expect(adapter.requests.map((r) => r.path), [
           ApiConstants.officerDataUpdate,
-          ApiConstants.me,
         ]);
-        expect(entity.requiresDataUpdate, isTrue);
-        expect(entity.domicileProvinceId, '32');
-        expect(entity.domicileProvinceName, 'JAWA BARAT');
-        expect(entity.domicileRegencyId, '3204');
-        expect(entity.domicileDistrictId, '320405');
-        expect(entity.domicileVillageId, '3204052001');
-        expect(entity.domicileVillageName, 'CICALENGKA KULON');
-        expect(
-          entity.existingKtpPhotoUrl,
-          'https://akaraslinmas.id/api/files/ktp/5714542.webp',
-        );
-        expect(
-          entity.existingProfilePicUrl,
-          'https://akaraslinmas.id/api/files/profile/5714542.webp',
-        );
-        expect(entity.memberCategories, hasLength(5));
       },
     );
 
     test(
-      'getDataUpdateProfile does NOT fall back to /api/me on HTTP 500 or network error',
+      'getDataUpdateProfile does NOT fall back to /api/auth/me on HTTP 500 or 501',
       () async {
         final adapter = _StubAdapter((options, _) async {
           return _jsonResponse({'message': 'Internal Server Error'}, 500);
@@ -402,7 +383,7 @@ void main() {
     );
 
     test(
-      'submitDataUpdate on 200 persists needsDataUpdate: false, isDataUpdated: true while preserving role & isInitialQuizCompleted',
+      'submitDataUpdate sends canonical BE keys and persists unlocked flags on 200',
       () async {
         await authLocalDatasource.saveUser(
           const UserModel(
@@ -428,11 +409,32 @@ void main() {
           expect(options.data, isA<FormData>());
           final formData = options.data as FormData;
           final fieldMap = {for (final f in formData.fields) f.key: f.value};
-          expect(fieldMap['nik'], '3204051234560001');
+
+          expect(fieldMap['nik'], '3204051708900001');
+          expect(fieldMap['name'], 'Agus Sunandar');
+          expect(fieldMap['birth_date'], '1990-08-17');
+          expect(fieldMap['gender'], 'm');
+          expect(fieldMap['religion'], 'islam');
+          expect(fieldMap['address'], 'Jl. Raya Cicalengka No. 12, RT 02/RW 04');
           expect(fieldMap['phone'], '081234567890');
-          expect(fieldMap['domicile_postal_code'], '40395');
-          expect(fieldMap['member_category_id'], 'linmas_reguler');
+          expect(fieldMap['email'], 'agus@example.test');
+          expect(fieldMap['province_id'], '12');
+          expect(fieldMap['regency_id'], '182');
+          expect(fieldMap['district_id'], '2401');
+          expect(fieldMap['village_id'], '31042');
+          expect(fieldMap['latitude'], '-6.985412');
+          expect(fieldMap['longitude'], '107.834219');
+          expect(fieldMap['position'], 'SATLINMAS');
           expect(fieldMap['declaration_accepted'], '1');
+
+          // Removed draft fields must NOT be sent
+          expect(fieldMap.containsKey('birth_place'), isFalse);
+          expect(fieldMap.containsKey('domicile_postal_code'), isFalse);
+          expect(fieldMap.containsKey('domicile_address'), isFalse);
+          expect(fieldMap.containsKey('domicile_province_name'), isFalse);
+          expect(fieldMap.containsKey('member_category_id'), isFalse);
+          expect(fieldMap.containsKey('member_category'), isFalse);
+
           expect(
             formData.files.map((e) => e.key),
             containsAll(['ktp_photo', 'profile_pic']),
@@ -444,18 +446,17 @@ void main() {
             'data': {
               'needs_data_update': false,
               'is_data_updated': true,
-              'data_updated_at': '2026-12-02T08:45:00Z',
+              'data_updated_at': '2026-12-02T15:45:00+07:00',
               'completion_percentage': 100,
-              // Omit role & quiz flags to verify anti-wipe preservation.
+              'changed': true,
               'user': {
                 'id': 250420,
                 'name': 'Agus Sunandar',
                 'email': 'agus@example.test',
                 'phone': '081234567890',
-                'nik': '3204051234560001',
-                'birth_place': 'Bandung',
+                'nik': '3204051708900001',
                 'birth_date': '1990-08-17',
-                'address': 'Jl. Raya Cicalengka No. 12',
+                'address': 'Jl. Raya Cicalengka No. 12, RT 02/RW 04',
               },
             },
           });
@@ -489,16 +490,22 @@ void main() {
     );
 
     test(
-      'submitDataUpdate on 422 returns Left(ValidationFailure) with intact fieldErrors',
+      'submitDataUpdate on 422 array format [{field, error}] returns Left(ValidationFailure) with intact fieldErrors',
       () async {
         final adapter = _StubAdapter((options, _) async {
           return _jsonResponse({
             'success': false,
-            'message': 'Data tidak valid',
-            'errors': {
-              'nik': ['NIK sudah digunakan oleh petugas lain.'],
-              'domicile_postal_code': ['Kode pos harus terdiri dari 5 digit angka.'],
-            },
+            'message': 'Validasi gagal.',
+            'errors': [
+              {
+                'field': 'nik',
+                'error': 'NIK sudah digunakan oleh petugas lain.',
+              },
+              {
+                'field': 'position',
+                'error': 'Jabatan Simpatisan tidak dapat diubah.',
+              },
+            ],
           }, 422);
         });
         final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
@@ -516,45 +523,9 @@ void main() {
         expect(failure.fieldErrors['nik'], [
           'NIK sudah digunakan oleh petugas lain.',
         ]);
-        expect(failure.fieldErrors['domicile_postal_code'], [
-          'Kode pos harus terdiri dari 5 digit angka.',
+        expect(failure.fieldErrors['position'], [
+          'Jabatan Simpatisan tidak dapat diubah.',
         ]);
-      },
-    );
-
-    test(
-      'getDataUpdateProfile on 501 also falls back to GET /api/me',
-      () async {
-        final adapter = _StubAdapter((options, _) async {
-          if (options.path == ApiConstants.officerDataUpdate) {
-            return _jsonResponse({'message': 'Not Implemented'}, 501);
-          }
-          return _jsonResponse({
-            'success': true,
-            'data': {
-              'id': 250420,
-              'name': 'Agus Sunandar',
-              'regional_access': [
-                {
-                  'province_id': '32',
-                  'province_name': 'JAWA BARAT',
-                },
-              ],
-            },
-          });
-        });
-        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
-          ..httpClientAdapter = adapter;
-        final repo = DataUpdateRepositoryImpl(
-          remoteDatasource: DataUpdateRemoteDatasourceImpl(dioClient: dio),
-          authLocalDatasource: authLocalDatasource,
-        );
-
-        final result = await repo.getDataUpdateProfile();
-        expect(result.isRight, isTrue);
-        expect(result.right.domicileProvinceId, '32');
-        expect(result.right.domicileProvinceName, 'JAWA BARAT');
-        expect(result.right.memberCategories, hasLength(5));
       },
     );
 

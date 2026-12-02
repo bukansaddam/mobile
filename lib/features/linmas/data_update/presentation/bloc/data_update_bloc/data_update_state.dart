@@ -49,14 +49,16 @@ class DataUpdateState extends Equatable {
 
   static int? _stepIndexForFieldKey(String rawKey) {
     final key = rawKey.trim().toLowerCase();
-    if (key == 'ktp_photo' || key == 'profile_pic') {
+    if (key == 'ktp_photo' || key == 'profile_pic' || key == 'photo') {
       return 0;
     }
     if (key == 'nik' ||
         key == 'name' ||
-        key == 'birth_place' ||
         key == 'birth_date' ||
-        key == 'address') {
+        key == 'gender' ||
+        key == 'religion' ||
+        key == 'address' ||
+        key == 'domicile_address') {
       return 1;
     }
     if (key == 'phone' || key == 'phone_number' || key == 'email') {
@@ -67,10 +69,13 @@ class DataUpdateState extends Equatable {
         key == 'regency_id' ||
         key == 'district_id' ||
         key == 'village_id' ||
-        key == 'postal_code') {
+        key == 'latitude' ||
+        key == 'longitude') {
       return 3;
     }
-    if (key == 'member_category_id' || key == 'member_category') {
+    if (key == 'position' ||
+        key == 'member_category_id' ||
+        key == 'member_category') {
       return 4;
     }
     if (key == 'declaration_accepted') {

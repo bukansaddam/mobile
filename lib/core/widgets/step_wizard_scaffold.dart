@@ -206,6 +206,8 @@ class _WizardHeader extends StatelessWidget {
                 const SizedBox(height: 14),
                 Text(
                   title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.headlineSmall.copyWith(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -216,6 +218,8 @@ class _WizardHeader extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall.copyWith(
                       fontSize: 13,
                       color: colors.textSecondary,
@@ -248,6 +252,8 @@ class _WizardHeader extends StatelessWidget {
                         Expanded(
                           child: Text(
                             notice,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 12,
                               color: colors.warningDark,

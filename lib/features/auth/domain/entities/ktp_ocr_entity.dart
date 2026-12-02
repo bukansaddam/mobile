@@ -9,6 +9,8 @@ abstract class KtpOcrEntity with _$KtpOcrEntity {
     @Default('') String name,
     @Default('') String birthPlace,
     DateTime? birthDate,
+    @Default('') String gender,
+    @Default('') String religion,
     @Default('') String address,
   }) = _KtpOcrEntity;
 }

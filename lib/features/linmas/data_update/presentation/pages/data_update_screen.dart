@@ -13,10 +13,11 @@ import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/domain/entities/ktp_ocr_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/auth/presentation/pages/ktp_camera_page.dart';
+import 'package:akar/features/linmas/data_update/domain/entities/data_update_option_entity.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/data_update_profile_entity.dart';
-import 'package:akar/features/linmas/data_update/domain/entities/member_category_entity.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/submit_data_update_params.dart';
 import 'package:akar/features/linmas/data_update/presentation/bloc/data_update_bloc/data_update_bloc.dart';
+import 'package:akar/features/linmas/data_update/presentation/validators/data_update_validators.dart';
 import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_contact_step.dart';
 import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_documents_step.dart';
 import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_domicile_step.dart';
@@ -75,7 +76,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     'Dokumen & Foto',
     'Identitas Pribadi',
     'Informasi Kontak',
-    'Alamat Domisili',
+    'Wilayah & Lokasi GPS',
     'Informasi Keanggotaan',
     'Review & Konfirmasi',
   ];
@@ -83,7 +84,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     'Unggah foto e-KTP dan foto profil terbaru Anda.',
     'Lengkapi data diri sesuai e-KTP Anda.',
     'Pastikan nomor WA dan email aktif.',
-    'Lengkapi wilayah dan alamat domisili.',
+    'Verifikasi wilayah dan koordinat GPS.',
     'Pilih kategori keanggotaan Anda.',
     'Periksa data sebelum mengirim.',
   ];
@@ -91,16 +92,14 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   final _identityFormKey = GlobalKey<FormState>();
   final _contactFormKey = GlobalKey<FormState>();
   final _domicileFormKey = GlobalKey<FormState>();
+  final _membershipFormKey = GlobalKey<FormState>();
 
   final _nikController = TextEditingController();
   final _nameController = TextEditingController();
-  final _birthPlaceController = TextEditingController();
   final _birthDateController = TextEditingController();
   final _addressController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
-  final _postalCodeController = TextEditingController();
-  final _domicileAddressController = TextEditingController();
 
   int _step = 0;
   bool _hasPrefilledProfile = false;
@@ -110,6 +109,8 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   File? _ktpPhoto;
   File? _profilePic;
   DateTime? _birthDate;
+  String? _selectedGender;
+  String? _selectedReligion;
   String? _localKtpError;
   String? _localProfilePicError;
   bool _isPickingPhoto = false;
@@ -122,8 +123,10 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   JagaTanahRegionEntity? _selectedRegency;
   JagaTanahRegionEntity? _selectedDistrict;
   JagaTanahRegionEntity? _selectedVillage;
-  double? _domicileLatitude;
-  double? _domicileLongitude;
+  double? _latitude;
+  double? _longitude;
+  bool _hasCapturedFreshGps = false;
+  String? _localCoordinatesError;
   Map<JagaTanahRegionLevel, String> _localRegionErrors = const {};
   bool _isDetectingGps = false;
   bool _isSyncingRegions = false;
@@ -131,8 +134,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   String? _regionSyncNote;
   int _gpsRequestSeq = 0;
 
-  String? _selectedCategoryId;
-  String? _localCategoryError;
+  String? _selectedPosition;
   bool _declarationAccepted = false;
 
   GetJagaTanahRegionsUsecase? get _effectiveRegionsUsecase {
@@ -171,13 +173,10 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     _gpsRequestSeq++;
     _nikController.dispose();
     _nameController.dispose();
-    _birthPlaceController.dispose();
     _birthDateController.dispose();
     _addressController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
-    _postalCodeController.dispose();
-    _domicileAddressController.dispose();
     super.dispose();
   }
 
@@ -194,20 +193,26 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
 
     _nikController.text = pick(profile.nik, fallbackUser?.nik);
     _nameController.text = pick(profile.name, fallbackUser?.name);
-    _birthPlaceController.text = pick(
-      profile.birthPlace,
-      fallbackUser?.birthPlace,
-    );
     _addressController.text = pick(profile.address, fallbackUser?.address);
     _phoneController.text = pick(
       profile.phoneNumber,
       fallbackUser?.phoneNumber,
     );
     _emailController.text = pick(profile.email, fallbackUser?.email);
-    _postalCodeController.text = profile.domicilePostalCode ?? '';
-    _domicileAddressController.text = profile.domicileAddress ?? '';
-    _domicileLatitude = profile.domicileLatitude;
-    _domicileLongitude = profile.domicileLongitude;
+    _selectedGender = profile.gender?.trim().toLowerCase();
+    if (_selectedGender != null && _selectedGender!.isEmpty) {
+      _selectedGender = null;
+    }
+    _selectedReligion = profile.religion?.trim().toLowerCase();
+    if (_selectedReligion != null && _selectedReligion!.isEmpty) {
+      _selectedReligion = null;
+    }
+    _latitude = profile.latitude;
+    _longitude = profile.longitude;
+    _hasCapturedFreshGps =
+        !profile.needsFreshCoordinates &&
+        profile.latitude != null &&
+        profile.longitude != null;
 
     final rawBirthDate = pick(profile.birthDate, fallbackUser?.birthDate);
     if (rawBirthDate.isNotEmpty) {
@@ -222,39 +227,45 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       }
     }
 
-    if (profile.domicileProvinceId != null &&
-        profile.domicileProvinceName != null) {
+    if (profile.provinceId != null && profile.provinceName != null) {
       _selectedProvince = JagaTanahRegionEntity(
-        id: profile.domicileProvinceId!,
-        name: profile.domicileProvinceName!,
+        id: profile.provinceId!,
+        name: profile.provinceName!,
       );
     }
-    if (profile.domicileRegencyId != null &&
-        profile.domicileRegencyName != null) {
+    if (profile.regencyId != null && profile.regencyName != null) {
       _selectedRegency = JagaTanahRegionEntity(
-        id: profile.domicileRegencyId!,
-        name: profile.domicileRegencyName!,
+        id: profile.regencyId!,
+        name: profile.regencyName!,
       );
     }
-    if (profile.domicileDistrictId != null &&
-        profile.domicileDistrictName != null) {
+    if (profile.districtId != null && profile.districtName != null) {
       _selectedDistrict = JagaTanahRegionEntity(
-        id: profile.domicileDistrictId!,
-        name: profile.domicileDistrictName!,
+        id: profile.districtId!,
+        name: profile.districtName!,
       );
     }
-    if (profile.domicileVillageId != null &&
-        profile.domicileVillageName != null) {
+    if (profile.villageId != null && profile.villageName != null) {
       _selectedVillage = JagaTanahRegionEntity(
-        id: profile.domicileVillageId!,
-        name: profile.domicileVillageName!,
+        id: profile.villageId!,
+        name: profile.villageName!,
       );
     }
 
-    if (profile.memberCategoryId != null &&
-        profile.memberCategoryId!.trim().isNotEmpty) {
-      _selectedCategoryId = profile.memberCategoryId!.trim();
+    final rawPosition = profile.position?.trim();
+    if (rawPosition != null && rawPosition.isNotEmpty) {
+      _selectedPosition = profile.canUpdatePosition
+          ? _normalizeEditablePosition(rawPosition)
+          : rawPosition;
     }
+  }
+
+  String _normalizeEditablePosition(String raw) {
+    final upper = raw.trim().toUpperCase();
+    for (final option in DataUpdateOptionEntity.defaultPositionOptions) {
+      if (option == upper) return option;
+    }
+    return raw.trim();
   }
 
   DateTime? _tryParseDisplayDate(String value) {
@@ -265,22 +276,20 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     }
   }
 
-  List<MemberCategoryEntity> _resolvedCategories(
-    DataUpdateProfileEntity? profile,
-  ) {
-    final items = profile?.memberCategories ?? const [];
-    return items.isNotEmpty ? items : MemberCategoryEntity.fallbackDefaults;
-  }
-
-  MemberCategoryEntity? _selectedCategory(DataUpdateProfileEntity? profile) {
-    final targetId = _selectedCategoryId;
-    if (targetId == null || targetId.isEmpty) return null;
-    for (final item in _resolvedCategories(profile)) {
-      if (item.id == targetId || item.code == targetId) {
-        return item;
+  String _resolveOptionLabel(
+    String? value,
+    List<DataUpdateOptionEntity> options, {
+    String? fallbackLabel,
+  }) {
+    final trimmed = value?.trim().toLowerCase();
+    if (trimmed != null && trimmed.isNotEmpty) {
+      for (final option in options) {
+        if (option.value.toLowerCase() == trimmed) {
+          return option.label;
+        }
       }
     }
-    return null;
+    return fallbackLabel?.trim() ?? '';
   }
 
   void _onBlocStateChanged(BuildContext context, DataUpdateState state) {
@@ -497,17 +506,25 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   }
 
   void _applyOcrValues(KtpOcrEntity ocr) {
+    final derivedGender = ocr.gender.isNotEmpty
+        ? ocr.gender
+        : DataUpdateValidators.deriveGenderFromNik(
+            ocr.nik.isNotEmpty ? ocr.nik : _nikController.text,
+          );
     setState(() {
       if (ocr.nik.isNotEmpty) _nikController.text = ocr.nik;
       if (ocr.name.isNotEmpty) _nameController.text = ocr.name.toUpperCase();
-      if (ocr.birthPlace.isNotEmpty) {
-        _birthPlaceController.text = ocr.birthPlace.toUpperCase();
-      }
       if (ocr.birthDate != null) {
         _birthDate = ocr.birthDate;
         _birthDateController.text = DateFormat(
           'dd/MM/yyyy',
         ).format(ocr.birthDate!);
+      }
+      if (derivedGender != null && derivedGender.isNotEmpty) {
+        _selectedGender = derivedGender;
+      }
+      if (ocr.religion.isNotEmpty) {
+        _selectedReligion = ocr.religion;
       }
       if (ocr.address.isNotEmpty) {
         _addressController.text = ocr.address.toUpperCase();
@@ -518,9 +535,11 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     for (final key in const [
       'nik',
       'name',
-      'birth_place',
       'birth_date',
+      'gender',
+      'religion',
       'address',
+      'domicile_address',
     ]) {
       bloc.add(ClearFieldErrorEvent(key));
     }
@@ -659,9 +678,9 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
         _profilePic = file;
         _localProfilePicError = null;
       });
-      context.read<DataUpdateBloc>().add(
-        const ClearFieldErrorEvent('profile_pic'),
-      );
+      final bloc = context.read<DataUpdateBloc>();
+      bloc.add(const ClearFieldErrorEvent('profile_pic'));
+      bloc.add(const ClearFieldErrorEvent('photo'));
     }
   }
 
@@ -710,10 +729,10 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     if (_hasAutoDetectedDomicileGps) return;
     _hasAutoDetectedDomicileGps = true;
 
+    final profile = context.read<DataUpdateBloc>().state.profile;
     final needsAutoDetect =
         _selectedProvince == null ||
-        _postalCodeController.text.trim().isEmpty ||
-        _domicileAddressController.text.trim().isEmpty;
+        ((profile?.needsFreshCoordinates ?? false) && !_hasCapturedFreshGps);
     if (!needsAutoDetect) return;
 
     await _detectDomicileFromGps(
@@ -739,19 +758,22 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       if (!mounted || seq != _gpsRequestSeq || position == null) return;
 
       setState(() {
-        _domicileLatitude = position.latitude;
-        _domicileLongitude = position.longitude;
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+        _hasCapturedFreshGps = true;
+        _localCoordinatesError = null;
       });
+      _clearRegionServerErrors(const [
+        'latitude',
+        'longitude',
+        'domicile_latitude',
+        'domicile_longitude',
+      ]);
 
       final resolved = widget.reverseGeocoderOverride != null
           ? await widget.reverseGeocoderOverride!(position)
           : await JagaTanahReverseGeocoder.resolve(position);
       if (!mounted || seq != _gpsRequestSeq) return;
-
-      _applyResolvedPostalAndAddress(
-        resolved,
-        overwriteExisting: overwriteExisting,
-      );
 
       final regionsUsecase = _effectiveRegionsUsecase;
       if (regionsUsecase != null &&
@@ -768,7 +790,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       if (showErrorToast && mounted && seq == _gpsRequestSeq) {
         AppToast.showError(
           context,
-          message: 'Gagal mendeteksi koordinat GPS. Silakan isi manual.',
+          message: 'Gagal mendeteksi koordinat GPS. Silakan coba lagi.',
         );
       }
     } finally {
@@ -825,38 +847,6 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       ),
     );
     return LatLng(position.latitude, position.longitude);
-  }
-
-  void _applyResolvedPostalAndAddress(
-    JagaTanahAdminAddress resolved, {
-    required bool overwriteExisting,
-  }) {
-    final bloc = context.read<DataUpdateBloc>();
-    final postal = resolved.postalCode?.trim();
-    if (postal != null &&
-        postal.isNotEmpty &&
-        (overwriteExisting || _postalCodeController.text.trim().isEmpty)) {
-      _postalCodeController.text = postal;
-      bloc.add(const ClearFieldErrorEvent('domicile_postal_code'));
-      bloc.add(const ClearFieldErrorEvent('postal_code'));
-    }
-
-    final fallbackParts = [
-      resolved.village,
-      resolved.district,
-      resolved.regency,
-    ].whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty);
-    final resolvedAddress =
-        (resolved.landmarkAddress != null &&
-            resolved.landmarkAddress!.trim().isNotEmpty)
-        ? resolved.landmarkAddress!.trim()
-        : fallbackParts.join(', ');
-
-    if (resolvedAddress.isNotEmpty &&
-        (overwriteExisting || _domicileAddressController.text.trim().isEmpty)) {
-      _domicileAddressController.text = resolvedAddress;
-      bloc.add(const ClearFieldErrorEvent('domicile_address'));
-    }
   }
 
   Future<({JagaTanahRegionEntity? match, bool apiFailed, bool mismatch})>
@@ -1202,7 +1192,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           _goToStep(3);
         }
       case 3:
-        _validateDomicileAndProceed();
+        _validateDomicileAndProceed(state);
       case 4:
         _validateMembershipAndProceed(state);
       case 5:
@@ -1243,8 +1233,20 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     _goToStep(1);
   }
 
-  void _validateDomicileAndProceed() {
-    final formValid = _domicileFormKey.currentState?.validate() ?? false;
+  bool _hasValidCoordinates(DataUpdateProfileEntity? profile) {
+    final needsFresh = profile?.needsFreshCoordinates ?? false;
+    if (needsFresh) {
+      return _hasCapturedFreshGps && _latitude != null && _longitude != null;
+    }
+    final coordsRequired = profile?.coordinatesRequired ?? false;
+    if (coordsRequired) {
+      return _latitude != null && _longitude != null;
+    }
+    return true;
+  }
+
+  void _validateDomicileAndProceed(DataUpdateState state) {
+    final formValid = _domicileFormKey.currentState?.validate() ?? true;
     final nextErrors = <JagaTanahRegionLevel, String>{};
     if (_selectedProvince == null) {
       nextErrors[JagaTanahRegionLevel.province] = 'Provinsi wajib dipilih';
@@ -1261,20 +1263,27 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           'Desa/Kelurahan wajib dipilih';
     }
 
-    setState(() => _localRegionErrors = nextErrors);
-    if (!formValid || nextErrors.isNotEmpty) return;
+    final coordsErr = _hasValidCoordinates(state.profile)
+        ? null
+        : 'Koordinat lokasi wajib diperbarui dari GPS terlebih dahulu.';
+
+    setState(() {
+      _localRegionErrors = nextErrors;
+      _localCoordinatesError = coordsErr;
+    });
+    if (!formValid || nextErrors.isNotEmpty || coordsErr != null) {
+      if (nextErrors.isEmpty && coordsErr != null) {
+        AppToast.showWarning(context, message: coordsErr);
+      }
+      return;
+    }
     _goToStep(4);
   }
 
   void _validateMembershipAndProceed(DataUpdateState state) {
-    final chosen = _selectedCategory(state.profile);
-    if (chosen == null) {
-      setState(() {
-        _localCategoryError = 'Silakan pilih kategori anggota.';
-      });
+    if (_membershipFormKey.currentState?.validate() != true) {
       return;
     }
-    setState(() => _localCategoryError = null);
     _goToStep(5);
   }
 
@@ -1282,18 +1291,25 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     if (!_declarationAccepted || state.status == DataUpdateStatus.submitting) {
       return;
     }
-    final category = _selectedCategory(state.profile);
-    if (category == null) {
+    final profile = state.profile;
+    final canUpdatePosition = profile?.canUpdatePosition ?? true;
+    final trimmedPosition = _selectedPosition?.trim();
+    if (canUpdatePosition &&
+        (trimmedPosition == null || trimmedPosition.isEmpty)) {
       _goToStep(4);
-      setState(() {
-        _localCategoryError = 'Silakan pilih kategori anggota.';
-      });
       return;
     }
     if (_selectedProvince == null ||
         _selectedRegency == null ||
         _selectedDistrict == null ||
-        _selectedVillage == null) {
+        _selectedVillage == null ||
+        !_hasValidCoordinates(profile)) {
+      if (!_hasValidCoordinates(profile)) {
+        setState(() {
+          _localCoordinatesError =
+              'Koordinat lokasi wajib diperbarui dari GPS terlebih dahulu.';
+        });
+      }
       _goToStep(3);
       return;
     }
@@ -1314,25 +1330,21 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           profilePic: _profilePic,
           nik: _nikController.text.trim(),
           name: _nameController.text.trim(),
-          birthPlace: _birthPlaceController.text.trim(),
           birthDate: formattedBirthDate,
+          gender: _selectedGender,
+          religion: _selectedReligion ?? '',
           address: _addressController.text.trim(),
           phoneNumber: cleanedPhone,
           email: _emailController.text.trim(),
-          domicileProvinceId: _selectedProvince!.id,
-          domicileProvinceName: _selectedProvince!.name,
-          domicileRegencyId: _selectedRegency!.id,
-          domicileRegencyName: _selectedRegency!.name,
-          domicileDistrictId: _selectedDistrict!.id,
-          domicileDistrictName: _selectedDistrict!.name,
-          domicileVillageId: _selectedVillage!.id,
-          domicileVillageName: _selectedVillage!.name,
-          domicilePostalCode: _postalCodeController.text.trim(),
-          domicileAddress: _domicileAddressController.text.trim(),
-          domicileLatitude: _domicileLatitude,
-          domicileLongitude: _domicileLongitude,
-          memberCategoryId: category.id,
-          memberCategory: category.name,
+          provinceId: _selectedProvince!.id,
+          regencyId: _selectedRegency!.id,
+          districtId: _selectedDistrict!.id,
+          villageId: _selectedVillage!.id,
+          latitude: _latitude,
+          longitude: _longitude,
+          position: trimmedPosition != null && trimmedPosition.isNotEmpty
+              ? trimmedPosition
+              : null,
           declarationAccepted: _declarationAccepted,
         ),
       ),
@@ -1449,10 +1461,26 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       existingProfilePicUrl: profile?.existingProfilePicUrl,
       profilePicRequired: profile?.profilePicRequired ?? true,
       profilePicErrorText:
-          state.fieldErrors['profile_pic']?.firstOrNull ?? _localProfilePicError,
+          state.fieldErrors['profile_pic']?.firstOrNull ??
+          state.fieldErrors['photo']?.firstOrNull ??
+          _localProfilePicError,
       onPickProfilePic: () => unawaited(_showPhotoSourceSheet(isKtp: false)),
       onClearProfilePic: _clearProfilePic,
     );
+  }
+
+  List<DataUpdateOptionEntity> _genderOptions(DataUpdateProfileEntity? profile) {
+    final opts = profile?.genderOptions;
+    if (opts != null && opts.isNotEmpty) return opts;
+    return DataUpdateOptionEntity.defaultGenderOptions;
+  }
+
+  List<DataUpdateOptionEntity> _religionOptions(
+    DataUpdateProfileEntity? profile,
+  ) {
+    final opts = profile?.religionOptions;
+    if (opts != null && opts.isNotEmpty) return opts;
+    return DataUpdateOptionEntity.defaultReligionOptions;
   }
 
   Widget _identityStep(DataUpdateState state) {
@@ -1461,12 +1489,23 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       formKey: _identityFormKey,
       nikController: _nikController,
       nameController: _nameController,
-      birthPlaceController: _birthPlaceController,
       birthDateController: _birthDateController,
       addressController: _addressController,
       birthDate: _birthDate,
+      genderOptions: _genderOptions(state.profile),
+      selectedGender: _selectedGender,
+      religionOptions: _religionOptions(state.profile),
+      selectedReligion: _selectedReligion,
       fieldErrors: state.fieldErrors,
       onPickBirthDate: _pickBirthDate,
+      onGenderChanged: (value) {
+        setState(() => _selectedGender = value);
+        bloc.add(const ClearFieldErrorEvent('gender'));
+      },
+      onReligionChanged: (value) {
+        setState(() => _selectedReligion = value);
+        bloc.add(const ClearFieldErrorEvent('religion'));
+      },
       onFieldChanged: (key) => bloc.add(ClearFieldErrorEvent(key)),
     );
   }
@@ -1483,17 +1522,18 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   }
 
   Widget _domicileStep(DataUpdateState state) {
-    final bloc = context.read<DataUpdateBloc>();
+    final profile = state.profile;
     return DataUpdateDomicileStep(
       formKey: _domicileFormKey,
       selectedProvince: _selectedProvince,
       selectedRegency: _selectedRegency,
       selectedDistrict: _selectedDistrict,
       selectedVillage: _selectedVillage,
-      postalCodeController: _postalCodeController,
-      domicileAddressController: _domicileAddressController,
-      domicileLatitude: _domicileLatitude,
-      domicileLongitude: _domicileLongitude,
+      latitude: _latitude,
+      longitude: _longitude,
+      needsFreshCoordinates: profile?.needsFreshCoordinates ?? false,
+      hasFreshCoordinates: _hasCapturedFreshGps,
+      coordinatesErrorText: _localCoordinatesError,
       isDetectingGps: _isDetectingGps,
       isSyncingRegions: _isSyncingRegions,
       regionSyncNote: _regionSyncNote,
@@ -1506,25 +1546,24 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       onPickRegency: _pickRegency,
       onPickDistrict: _pickDistrict,
       onPickVillage: _pickVillage,
-      onFieldChanged: (key) => bloc.add(ClearFieldErrorEvent(key)),
     );
   }
 
   Widget _membershipStep(DataUpdateState state) {
     final bloc = context.read<DataUpdateBloc>();
-    final categoryError =
+    final canUpdatePosition = state.profile?.canUpdatePosition ?? true;
+    final positionError =
+        state.fieldErrors['position']?.firstOrNull ??
         state.fieldErrors['member_category_id']?.firstOrNull ??
-        state.fieldErrors['member_category']?.firstOrNull ??
-        _localCategoryError;
+        state.fieldErrors['member_category']?.firstOrNull;
     return DataUpdateMembershipStep(
-      categories: _resolvedCategories(state.profile),
-      selectedCategoryId: _selectedCategoryId,
-      errorText: categoryError,
-      onSelectCategory: (category) {
-        setState(() {
-          _selectedCategoryId = category.id;
-          _localCategoryError = null;
-        });
+      formKey: _membershipFormKey,
+      selectedPosition: _selectedPosition,
+      canUpdatePosition: canUpdatePosition,
+      errorText: positionError,
+      onPositionChanged: (value) {
+        setState(() => _selectedPosition = value);
+        bloc.add(const ClearFieldErrorEvent('position'));
         bloc.add(const ClearFieldErrorEvent('member_category_id'));
         bloc.add(const ClearFieldErrorEvent('member_category'));
       },
@@ -1534,6 +1573,9 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   Widget _reviewStep(DataUpdateState state) {
     final profile = state.profile;
     final bloc = context.read<DataUpdateBloc>();
+    final coordinatesDisplay = (_latitude != null && _longitude != null)
+        ? '${_latitude!.toStringAsFixed(6)}, ${_longitude!.toStringAsFixed(6)}'
+        : '';
     return DataUpdateReviewStep(
       ktpPhoto: _ktpPhoto,
       existingKtpPhotoUrl: profile?.existingKtpPhotoUrl,
@@ -1541,8 +1583,17 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       existingProfilePicUrl: profile?.existingProfilePicUrl,
       nik: _nikController.text,
       name: _nameController.text,
-      birthPlace: _birthPlaceController.text,
       birthDateDisplay: _birthDateController.text,
+      genderLabel: _resolveOptionLabel(
+        _selectedGender,
+        _genderOptions(profile),
+        fallbackLabel: profile?.genderLabel,
+      ),
+      religionLabel: _resolveOptionLabel(
+        _selectedReligion,
+        _religionOptions(profile),
+        fallbackLabel: profile?.religionLabel,
+      ),
       address: _addressController.text,
       phoneNumber: _phoneController.text,
       email: _emailController.text,
@@ -1550,9 +1601,8 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       regencyName: _selectedRegency?.name ?? '',
       districtName: _selectedDistrict?.name ?? '',
       villageName: _selectedVillage?.name ?? '',
-      postalCode: _postalCodeController.text,
-      domicileAddress: _domicileAddressController.text,
-      memberCategoryName: _selectedCategory(profile)?.name ?? '',
+      coordinatesDisplay: coordinatesDisplay,
+      positionLabel: _selectedPosition ?? '',
       declarationText: profile?.declarationText,
       declarationAccepted: _declarationAccepted,
       declarationErrorText:

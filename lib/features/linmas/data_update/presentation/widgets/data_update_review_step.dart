@@ -17,8 +17,9 @@ class DataUpdateReviewStep extends StatelessWidget {
   final String? existingProfilePicUrl;
   final String nik;
   final String name;
-  final String birthPlace;
   final String birthDateDisplay;
+  final String genderLabel;
+  final String religionLabel;
   final String address;
   final String phoneNumber;
   final String email;
@@ -26,9 +27,8 @@ class DataUpdateReviewStep extends StatelessWidget {
   final String regencyName;
   final String districtName;
   final String villageName;
-  final String postalCode;
-  final String domicileAddress;
-  final String memberCategoryName;
+  final String coordinatesDisplay;
+  final String positionLabel;
   final String? declarationText;
   final bool declarationAccepted;
   final String? declarationErrorText;
@@ -43,8 +43,9 @@ class DataUpdateReviewStep extends StatelessWidget {
     required this.existingProfilePicUrl,
     required this.nik,
     required this.name,
-    required this.birthPlace,
     required this.birthDateDisplay,
+    required this.genderLabel,
+    required this.religionLabel,
     required this.address,
     required this.phoneNumber,
     required this.email,
@@ -52,9 +53,8 @@ class DataUpdateReviewStep extends StatelessWidget {
     required this.regencyName,
     required this.districtName,
     required this.villageName,
-    required this.postalCode,
-    required this.domicileAddress,
-    required this.memberCategoryName,
+    required this.coordinatesDisplay,
+    required this.positionLabel,
     required this.declarationText,
     required this.declarationAccepted,
     required this.declarationErrorText,
@@ -73,10 +73,6 @@ class DataUpdateReviewStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final birthSummary = [
-      birthPlace.trim(),
-      birthDateDisplay.trim(),
-    ].where((part) => part.isNotEmpty).join(', ');
     final resolvedDeclaration =
         (declarationText != null && declarationText!.trim().isNotEmpty)
         ? declarationText!.trim()
@@ -114,8 +110,15 @@ class DataUpdateReviewStep extends StatelessWidget {
             rows: [
               ('NIK', nik),
               ('Nama Lengkap', name),
-              ('Tempat, Tanggal Lahir', birthSummary),
-              ('Alamat KTP', address),
+              ('Tanggal Lahir', birthDateDisplay),
+              (
+                'Jenis Kelamin',
+                genderLabel.trim().isEmpty
+                    ? 'Otomatis dari NIK'
+                    : genderLabel.trim(),
+              ),
+              ('Agama', religionLabel),
+              ('Alamat Lengkap', address),
             ],
           ),
           const SizedBox(height: 12),
@@ -133,15 +136,14 @@ class DataUpdateReviewStep extends StatelessWidget {
           _ReviewSummaryCard(
             icon: Icons.home_outlined,
             accentColor: colors.primaryDark,
-            title: 'Alamat Domisili',
+            title: 'Wilayah & Lokasi GPS',
             onEdit: () => onEditStep(3),
             rows: [
               ('Provinsi', provinceName),
               ('Kabupaten/Kota', regencyName),
               ('Kecamatan', districtName),
               ('Desa/Kelurahan', villageName),
-              ('Kode Pos', postalCode),
-              ('Alamat Domisili', domicileAddress),
+              ('Koordinat GPS', coordinatesDisplay),
             ],
           ),
           const SizedBox(height: 12),
@@ -150,7 +152,7 @@ class DataUpdateReviewStep extends StatelessWidget {
             accentColor: colors.primaryDark,
             title: 'Informasi Keanggotaan',
             onEdit: () => onEditStep(4),
-            rows: [('Kategori Anggota', memberCategoryName)],
+            rows: [('Kategori Anggota', positionLabel)],
           ),
           const SizedBox(height: 16),
           _DeclarationCard(

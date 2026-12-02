@@ -1,256 +1,160 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
-import 'package:akar/features/linmas/data_update/domain/entities/member_category_entity.dart';
+import 'package:akar/features/linmas/data_update/domain/entities/data_update_option_entity.dart';
+import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_identity_step.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Langkah 5 wizard: pemilihan kategori keanggotaan Aslinmas menggunakan daftar lazy.
+/// Langkah 5 wizard: dropdown Kategori / Jabatan Anggota (`position`).
 class DataUpdateMembershipStep extends StatelessWidget {
-  final List<MemberCategoryEntity> categories;
-  final String? selectedCategoryId;
+  final GlobalKey<FormState> formKey;
+  final String? selectedPosition;
+  final bool canUpdatePosition;
   final String? errorText;
-  final ValueChanged<MemberCategoryEntity> onSelectCategory;
+  final ValueChanged<String?> onPositionChanged;
 
   const DataUpdateMembershipStep({
     super.key,
-    required this.categories,
-    required this.selectedCategoryId,
+    required this.formKey,
+    required this.selectedPosition,
+    required this.canUpdatePosition,
     required this.errorText,
-    required this.onSelectCategory,
+    required this.onPositionChanged,
   });
+
+  List<String> _buildItems() {
+    final items = List<String>.from(
+      DataUpdateOptionEntity.defaultPositionOptions,
+    );
+    final current = selectedPosition?.trim();
+    if (current != null &&
+        current.isNotEmpty &&
+        !items.contains(current)) {
+      items.insert(0, current);
+    }
+    return items;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final items = _buildItems();
+    final resolvedValue =
+        selectedPosition != null && items.contains(selectedPosition)
+        ? selectedPosition
+        : null;
 
-    if (categories.isEmpty) {
-      return SingleChildScrollView(
-        key: const ValueKey('data_update_step_membership'),
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _MembershipHeader(colors: colors, errorText: errorText),
-            const SizedBox(height: 16),
-            _EmptyCategoriesView(colors: colors),
-          ],
-        ),
-      );
-    }
-
-    return ListView.separated(
+    return SingleChildScrollView(
       key: const ValueKey('data_update_step_membership'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-      itemCount: categories.length + 1,
-      separatorBuilder: (context, index) =>
-          SizedBox(height: index == 0 ? 12 : 10),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return _MembershipHeader(colors: colors, errorText: errorText);
-        }
-        final category = categories[index - 1];
-        final isSelected =
-            selectedCategoryId == category.id ||
-            (selectedCategoryId != null &&
-                selectedCategoryId!.isNotEmpty &&
-                selectedCategoryId == category.code);
-        return _MemberCategoryCard(
-          category: category,
-          isSelected: isSelected,
-          onTap: () => onSelectCategory(category),
-        );
-      },
-    );
-  }
-}
-
-class _MembershipHeader extends StatelessWidget {
-  final AppColorScheme colors;
-  final String? errorText;
-
-  const _MembershipHeader({required this.colors, required this.errorText});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const JagaTanahFieldLabel(label: 'Kategori Anggota'),
-        const SizedBox(height: 6),
-        Text(
-          'Pilih peran keanggotaan yang paling sesuai dengan penugasan Anda saat ini.',
-          style: AppTextStyles.bodySmall.copyWith(color: colors.textSecondary),
-        ),
-        if (errorText != null && errorText!.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
-          _CategoryErrorBanner(colors: colors, message: errorText!),
-        ],
-      ],
-    );
-  }
-}
-
-class _MemberCategoryCard extends StatelessWidget {
-  final MemberCategoryEntity category;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _MemberCategoryCard({
-    required this.category,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final description = category.description?.trim();
-
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: category.name,
-      child: MergeSemantics(
-        child: Material(
-          color: isSelected
-              ? colors.primaryLight.withValues(alpha: colors.isDark ? 0.85 : 0.65)
-              : colors.surface,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isSelected ? colors.primary : colors.border,
-                    width: isSelected ? 1.6 : 1,
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Icon(
-                        isSelected
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        size: 22,
-                        color: isSelected
-                            ? colors.primaryDark
-                            : colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            category.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.titleMedium.copyWith(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: isSelected
-                                  ? colors.primaryDark
-                                  : colors.textPrimary,
-                            ),
-                          ),
-                          if (description != null && description.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              description,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: colors.textSecondary,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryErrorBanner extends StatelessWidget {
-  final AppColorScheme colors;
-  final String message;
-
-  const _CategoryErrorBanner({required this.colors, required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: colors.errorLight,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.errorBorder),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.error_outline_rounded, size: 16, color: colors.error),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: colors.errorDark,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyCategoriesView extends StatelessWidget {
-  final AppColorScheme colors;
-
-  const _EmptyCategoriesView({required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: Form(
+        key: formKey,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.badge_outlined, size: 36, color: colors.textSecondary),
-            const SizedBox(height: 10),
+            JagaTanahFieldLabel(
+              label: 'Kategori Anggota',
+              isRequired: canUpdatePosition,
+            ),
+            const SizedBox(height: 6),
             Text(
-              'Daftar kategori anggota belum tersedia saat ini.',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(
+              canUpdatePosition
+                  ? 'Pilih kategori keanggotaan yang sesuai dengan status Anda saat ini.'
+                  : 'Kategori keanggotaan Anda saat ini dikunci oleh sistem.',
+              style: AppTextStyles.bodySmall.copyWith(
                 color: colors.textSecondary,
               ),
             ),
+            if (!canUpdatePosition) ...[
+              const SizedBox(height: 12),
+              _LockedPositionBanner(colors: colors),
+            ],
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              key: ValueKey(
+                'data_update_position_${resolvedValue ?? ''}_$canUpdatePosition',
+              ),
+              initialValue: resolvedValue,
+              isExpanded: true,
+              dropdownColor: colors.surface,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: canUpdatePosition
+                    ? colors.textPrimary
+                    : colors.textSecondary,
+              ),
+              decoration: dataUpdateInputDecoration(
+                colors,
+                hint: 'Pilih kategori anggota',
+                errorText: errorText,
+                prefixIcon: Icon(
+                  canUpdatePosition
+                      ? Icons.verified_user_outlined
+                      : Icons.lock_outline_rounded,
+                  size: 20,
+                  color: canUpdatePosition
+                      ? colors.primaryDark
+                      : colors.textSecondary,
+                ),
+              ),
+              items: items
+                  .map(
+                    (item) => DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  )
+                  .toList(),
+              validator: (val) {
+                if (!canUpdatePosition) return null;
+                if (val == null || val.trim().isEmpty) {
+                  return 'Kategori anggota wajib dipilih';
+                }
+                return null;
+              },
+              onChanged: canUpdatePosition ? onPositionChanged : null,
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LockedPositionBanner extends StatelessWidget {
+  final AppColorScheme colors;
+
+  const _LockedPositionBanner({required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colors.infoLight,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.borderStrong),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.lock_outline_rounded, size: 16, color: colors.info),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Jabatan Simpatisan tidak dapat diubah secara mandiri. '
+              'Anda dapat langsung melanjutkan ke langkah berikutnya.',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.textPrimary,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
