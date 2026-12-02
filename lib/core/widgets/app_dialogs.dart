@@ -88,10 +88,12 @@ class AppDialogs {
     IconData badgeIcon = Icons.check_rounded,
     Color? buttonColor,
     bool barrierDismissible = false,
+    bool canPop = true,
   }) {
     return _showAnimatedDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
+      canPop: canPop,
       builder: (dialogContext) {
         final colors = dialogContext.appColors;
         return _AppDialogCard(

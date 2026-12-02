@@ -657,7 +657,10 @@ void main() {
       await tester.tap(find.text('Keluar'));
       await _advanceFrames(tester);
 
-      expect(trackingBloc.events.whereType<StopTrackingEvent>(), hasLength(1));
+      expect(
+        trackingBloc.events.whereType<StopTrackingEvent>(),
+        isNotEmpty,
+      );
       final logoutEvents = authBloc.events.whereType<LogoutEvent>().toList();
       expect(logoutEvents, hasLength(1));
       expect(logoutEvents.first.clearOfflineQueue, isTrue);
@@ -983,6 +986,77 @@ void main() {
         find.text('Daftar wilayah tidak dapat dimuat. Silakan pilih secara manual.'),
         findsOneWidget,
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '15. initState stops TrackingBloc on re-trigger and success dialog blocks system back',
+    (tester) async {
+      dataUpdateBloc = _ControllableDataUpdateBloc(
+        const DataUpdateState(
+          status: DataUpdateStatus.submitted,
+          profile: _fullPrefilledProfile,
+          updatedUser: UserEntity(
+            id: 250419,
+            name: 'SITI AMINAH',
+            role: 'officer',
+            needsDataUpdate: false,
+            isDataUpdated: true,
+          ),
+        ),
+      );
+
+      await _pumpScreen(
+        tester,
+        dataUpdateBloc: dataUpdateBloc,
+        authBloc: authBloc,
+        trackingBloc: trackingBloc,
+      );
+
+      expect(
+        trackingBloc.events.any((e) => e is StopTrackingEvent),
+        isTrue,
+      );
+      expect(find.text('Pengkinian Data Berhasil'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await _advanceFrames(tester);
+
+      expect(find.text('Pengkinian Data Berhasil'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '16. Empty profile fields fall back to AuthAuthenticated user on prefill',
+    (tester) async {
+      dataUpdateBloc = _ControllableDataUpdateBloc(
+        const DataUpdateState(
+          status: DataUpdateStatus.ready,
+          profile: DataUpdateProfileEntity(
+            requiresDataUpdate: true,
+            ktpPhotoRequired: false,
+            profilePicRequired: false,
+            existingKtpPhotoUrl: 'https://example.test/ktp.webp',
+            existingProfilePicUrl: 'https://example.test/avatar.webp',
+          ),
+        ),
+      );
+
+      await _pumpScreen(
+        tester,
+        dataUpdateBloc: dataUpdateBloc,
+        authBloc: authBloc,
+        trackingBloc: trackingBloc,
+      );
+
+      await tester.tap(find.text('Lanjut'));
+      await _advanceFrames(tester);
+
+      expect(find.text('Step 2 of 6'), findsOneWidget);
+      expect(find.text('3204051234560001'), findsOneWidget);
+      expect(find.text('Agus Sunandar'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

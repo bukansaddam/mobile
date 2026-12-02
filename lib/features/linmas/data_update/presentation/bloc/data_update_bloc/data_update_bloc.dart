@@ -93,6 +93,8 @@ class DataUpdateBloc extends Bloc<DataUpdateEvent, DataUpdateState> {
         status: DataUpdateStatus.scanningKtp,
         clearErrorMessage: true,
         isInvalidKtpPhoto: false,
+        clearOcrResult: true,
+        clearOcrPhotoPath: true,
       ),
     );
 

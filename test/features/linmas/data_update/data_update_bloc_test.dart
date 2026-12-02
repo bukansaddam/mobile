@@ -471,4 +471,31 @@ void main() {
     await first.close();
     await second.close();
   });
+
+  test(
+    '13. ScanKtpForDataUpdateEvent clears prior ocrResult when a new scan fails',
+    () async {
+      final photoA = File('/tmp/ktp_a.jpg');
+      final photoB = File('/tmp/ktp_b.jpg');
+      const ocrEntity = KtpOcrEntity(
+        nik: '3204051234560001',
+        name: 'AGUS SUNANDAR',
+      );
+      authRepository.onScanKtp = (file) async {
+        if (file.path == photoA.path) return const Right(ocrEntity);
+        return const Left(NetworkFailure('Koneksi terputus'));
+      };
+
+      bloc.add(ScanKtpForDataUpdateEvent(photoA));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.ocrResult, ocrEntity);
+      expect(bloc.state.ocrPhotoPath, photoA.path);
+
+      bloc.add(ScanKtpForDataUpdateEvent(photoB));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.status, DataUpdateStatus.failure);
+      expect(bloc.state.ocrResult, isNull);
+      expect(bloc.state.ocrPhotoPath, isNull);
+    },
+  );
 }

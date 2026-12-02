@@ -151,19 +151,19 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     if (initialState.profile != null) {
       _applyProfilePrefill(initialState.profile!);
     }
-    if (initialState.status == DataUpdateStatus.alreadyCompleted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _handleAlreadyCompleted(context.read<DataUpdateBloc>().state);
-        }
-      });
-    } else if (initialState.status == DataUpdateStatus.submitted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _showSuccessDialog(context.read<DataUpdateBloc>().state);
-        }
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final authState = context.read<AuthBloc>().state;
+      if (authState is AuthAuthenticated && authState.user.requiresDataUpdate) {
+        context.read<TrackingBloc>().add(StopTrackingEvent());
+      }
+      final blocState = context.read<DataUpdateBloc>().state;
+      if (blocState.status == DataUpdateStatus.alreadyCompleted) {
+        _handleAlreadyCompleted(blocState);
+      } else if (blocState.status == DataUpdateStatus.submitted) {
+        _showSuccessDialog(blocState);
+      }
+    });
   }
 
   @override
@@ -183,19 +183,34 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
 
   void _applyProfilePrefill(DataUpdateProfileEntity profile) {
     _hasPrefilledProfile = true;
-    _nikController.text = profile.nik ?? '';
-    _nameController.text = profile.name ?? '';
-    _birthPlaceController.text = profile.birthPlace ?? '';
-    _addressController.text = profile.address ?? '';
-    _phoneController.text = profile.phoneNumber ?? '';
-    _emailController.text = profile.email ?? '';
+    final authState = context.read<AuthBloc>().state;
+    final fallbackUser = authState is AuthAuthenticated ? authState.user : null;
+
+    String pick(String? primary, String? fallback) {
+      final p = primary?.trim();
+      if (p != null && p.isNotEmpty) return p;
+      return fallback?.trim() ?? '';
+    }
+
+    _nikController.text = pick(profile.nik, fallbackUser?.nik);
+    _nameController.text = pick(profile.name, fallbackUser?.name);
+    _birthPlaceController.text = pick(
+      profile.birthPlace,
+      fallbackUser?.birthPlace,
+    );
+    _addressController.text = pick(profile.address, fallbackUser?.address);
+    _phoneController.text = pick(
+      profile.phoneNumber,
+      fallbackUser?.phoneNumber,
+    );
+    _emailController.text = pick(profile.email, fallbackUser?.email);
     _postalCodeController.text = profile.domicilePostalCode ?? '';
     _domicileAddressController.text = profile.domicileAddress ?? '';
     _domicileLatitude = profile.domicileLatitude;
     _domicileLongitude = profile.domicileLongitude;
 
-    final rawBirthDate = profile.birthDate?.trim();
-    if (rawBirthDate != null && rawBirthDate.isNotEmpty) {
+    final rawBirthDate = pick(profile.birthDate, fallbackUser?.birthDate);
+    if (rawBirthDate.isNotEmpty) {
       final parsed =
           DateTime.tryParse(rawBirthDate) ??
           _tryParseDisplayDate(rawBirthDate);
@@ -414,6 +429,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
             'Data keanggotaan Aslinmas Anda telah diperbarui. '
             'Silakan lanjutkan ke tugas operasional.',
         buttonText: 'Lanjutkan',
+        canPop: false,
         onPressed: () {
           if (!mounted) return;
           context.read<TrackingBloc>().add(const StartTrackingEvent());
