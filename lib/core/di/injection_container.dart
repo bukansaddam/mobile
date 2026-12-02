@@ -135,6 +135,13 @@ import 'package:akar/features/linmas/dashboard/domain/repositories/member_dashbo
 import 'package:akar/features/linmas/dashboard/domain/usecases/get_member_dashboard_usecase.dart';
 import 'package:akar/features/linmas/dashboard/presentation/bloc/member_dashboard_bloc.dart';
 
+// Pengkinian Data Aslinmas
+import 'package:akar/features/linmas/data_update/data/datasources/data_update_remote_datasource.dart';
+import 'package:akar/features/linmas/data_update/data/repositories/data_update_repository_impl.dart';
+import 'package:akar/features/linmas/data_update/domain/repositories/data_update_repository.dart';
+import 'package:akar/features/linmas/data_update/domain/usecases/get_data_update_profile_usecase.dart';
+import 'package:akar/features/linmas/data_update/domain/usecases/submit_data_update_usecase.dart';
+
 // Activation / Penugasan
 import 'package:akar/features/linmas/activation/data/datasources/activation_pending_report_local_datasource.dart';
 import 'package:akar/features/linmas/activation/data/datasources/activation_remote_datasource.dart';
@@ -840,5 +847,22 @@ Future<void> init() async {
       regionsUsecase: sl<GetJagaTanahRegionsUsecase>(),
       offerLocalDatasource: sl<LinmasOfferLocalDatasource>(),
     ),
+  );
+
+  // Pengkinian Data Aslinmas
+  sl.registerLazySingleton<DataUpdateRemoteDatasource>(
+    () => DataUpdateRemoteDatasourceImpl(dioClient: sl<Dio>()),
+  );
+  sl.registerLazySingleton<DataUpdateRepository>(
+    () => DataUpdateRepositoryImpl(
+      remoteDatasource: sl<DataUpdateRemoteDatasource>(),
+      authLocalDatasource: sl<AuthLocalDatasource>(),
+    ),
+  );
+  sl.registerLazySingleton<GetDataUpdateProfileUsecase>(
+    () => GetDataUpdateProfileUsecase(sl<DataUpdateRepository>()),
+  );
+  sl.registerLazySingleton<SubmitDataUpdateUsecase>(
+    () => SubmitDataUpdateUsecase(sl<DataUpdateRepository>()),
   );
 }
