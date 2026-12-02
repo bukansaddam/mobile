@@ -141,9 +141,15 @@ class _PermissionSetupScreenState extends State<PermissionSetupScreen>
                           !_hasDispatchedCompletion) {
                         _hasDispatchedCompletion = true;
                         if (state.isOfficer) {
-                          context.read<TrackingBloc>().add(
-                            const StartTrackingEvent(),
-                          );
+                          final authState = context.read<AuthBloc>().state;
+                          final mustUpdate =
+                              authState is AuthAuthenticated &&
+                              authState.user.requiresDataUpdate;
+                          if (!mustUpdate) {
+                            context.read<TrackingBloc>().add(
+                              const StartTrackingEvent(),
+                            );
+                          }
                         }
                         _scheduleCompletionFallback();
                       }

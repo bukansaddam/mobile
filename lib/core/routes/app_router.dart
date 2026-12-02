@@ -90,6 +90,7 @@ class AppRouter {
   static const String aiChat = 'aiChat';
 
   // Linmas Routes
+  static const String dataUpdate = 'dataUpdate';
   static const String activationDetail = 'activationDetail';
   static const String panic = 'panic';
   static const String presensi = 'presensi';
@@ -120,6 +121,7 @@ class AppRouter {
   static const String registerPath = '/register';
   static const String editProfilePath = '/edit-profile';
   static const String mainPath = '/main';
+  static const String dataUpdatePath = '/data-update';
   static const String panicPath = '/panic';
   static const String presensiPath = '/presensi';
   static const String rondaMalamPath = '/ronda-malam';
@@ -185,11 +187,19 @@ class AppRouter {
         return location == permissionSetupPath ? null : permissionSetupPath;
       }
 
+      if (!isMember && authState.user.requiresDataUpdate) {
+        return location == dataUpdatePath ? null : dataUpdatePath;
+      }
+
       final defaultHome = isMember
           ? masyarakatMainPath
           : hasCompletedSurvey
           ? mainPath
           : initialSurveyPath;
+
+      if (location == dataUpdatePath) {
+        return defaultHome;
+      }
 
       if (location == permissionSetupPath) {
         return defaultHome;
@@ -207,6 +217,7 @@ class AppRouter {
       // Guard: Jika Member mencoba mengakses rute khusus Linmas
       final linmasOnlyPrefixes = [
         '/main',
+        dataUpdatePath,
         '/panic',
         '/presensi',
         '/ronda-malam',
@@ -250,7 +261,12 @@ class AppRouter {
   }
 
   static Object authRoutingKey(AuthState state) => state is AuthAuthenticated
-      ? (state.user.id, state.user.isMember, state.user.hasCompletedInitialQuiz)
+      ? (
+          state.user.id,
+          state.user.isMember,
+          state.user.hasCompletedInitialQuiz,
+          state.user.requiresDataUpdate,
+        )
       : state.runtimeType;
 
   static Stream<Object> _authRefreshStream() {
@@ -390,6 +406,11 @@ class AppRouter {
       ),
 
       // Linmas (Officer)
+      GoRoute(
+        path: dataUpdatePath,
+        name: dataUpdate,
+        builder: (context, state) => const Scaffold(body: SizedBox.shrink()),
+      ),
       GoRoute(
         path: mainPath,
         name: main,
