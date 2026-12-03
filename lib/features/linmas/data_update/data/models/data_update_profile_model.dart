@@ -91,19 +91,27 @@ class DataUpdateProfileModel {
 
   factory DataUpdateProfileModel.fromJson(Map<String, dynamic> rawJson) {
     final data = _unwrapPayload(rawJson);
+    final completeness =
+        _asMap(data['member_data_completeness']) ?? _asMap(data['completeness']);
     final profile =
         _asMap(data['profile']) ??
+        _asMap(completeness?['current_profile']) ??
         _asMap(data['user']) ??
         const <String, dynamic>{};
     final regional = _extractRegionalAccess(profile) ?? _extractRegionalAccess(data);
     final sources = <Map<String, dynamic>>[
       profile,
       ?regional,
+      ?completeness,
       data,
     ];
 
-    final needsDataUpdate = _readNullableBool(data['needs_data_update']);
-    final isDataUpdated = _readNullableBool(data['is_data_updated']);
+    final needsDataUpdate =
+        _readNullableBool(data['needs_data_update']) ??
+        _readNullableBool(completeness?['needs_data_update']);
+    final isDataUpdated =
+        _readNullableBool(data['is_data_updated']) ??
+        _readNullableBool(completeness?['is_data_updated']);
     final requiresDataUpdate =
         needsDataUpdate ?? (isDataUpdated != null ? !isDataUpdated : true);
 
@@ -128,8 +136,12 @@ class DataUpdateProfileModel {
       requiresDataUpdate: requiresDataUpdate,
       needsDataUpdate: needsDataUpdate,
       isDataUpdated: isDataUpdated,
-      dataUpdatedAt: _readString(data['data_updated_at']),
-      completionPercentage: _readInt(data['completion_percentage']),
+      dataUpdatedAt:
+          _readString(data['data_updated_at']) ??
+          _readString(completeness?['data_updated_at']),
+      completionPercentage:
+          _readInt(data['completion_percentage']) ??
+          _readInt(completeness?['completion_percentage']),
       ktpPhotoRequired:
           _readNullableBool(data['ktp_photo_required']) ?? true,
       profilePicRequired:
@@ -349,10 +361,10 @@ class DataUpdateProfileModel {
       path = path.substring(8);
     }
 
-    if (path.startsWith('/storage/')) {
+    if (path.startsWith('/api/') || path.startsWith('/storage/')) {
       return '$cleanBase$path';
     }
-    if (path.startsWith('storage/')) {
+    if (path.startsWith('api/') || path.startsWith('storage/')) {
       return '$cleanBase/$path';
     }
     if (path.startsWith('/')) {

@@ -111,7 +111,11 @@ class SurveyRemoteDatasourceImpl extends BaseRemoteDataSource
     );
 
     if (response.success && response.data != null) {
-      return response.data!;
+      final parsed = response.data!;
+      return parsed.copyWith(
+        success: true,
+        message: parsed.message ?? response.message,
+      );
     } else {
       throw Exception(response.message ?? 'Gagal mengambil data survey awal');
     }

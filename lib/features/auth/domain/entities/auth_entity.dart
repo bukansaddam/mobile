@@ -151,9 +151,9 @@ extension UserEntityPhotoExt on UserEntity {
       path = path.substring(8);
     }
 
-    if (path.startsWith('/storage/')) {
+    if (path.startsWith('/api/') || path.startsWith('/storage/')) {
       return '$cleanBase$path';
-    } else if (path.startsWith('storage/')) {
+    } else if (path.startsWith('api/') || path.startsWith('storage/')) {
       return '$cleanBase/$path';
     } else if (path.startsWith('/')) {
       return '$cleanBase/storage$path';

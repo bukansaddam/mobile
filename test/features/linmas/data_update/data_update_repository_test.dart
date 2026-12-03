@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/di/injection_container.dart' as di;
 import 'package:akar/core/errors/failures.dart';
+import 'package:akar/core/network/dio_client.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/features/auth/data/models/auth_model.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
@@ -219,6 +221,51 @@ void main() {
         'lainnya',
       ]);
       expect(entity.canUpdatePosition, isTrue);
+    });
+
+    test('resolves relative /api/files/ktp path without /storage prefix and attaches auth header only for API host', () {
+      final model = DataUpdateProfileModel.fromJson({
+        'needs_data_update': true,
+        'profile': {
+          'ktp_url': '/api/files/ktp/5714542.webp',
+          'profile_pic_url': 'api/files/profile/5714542.webp',
+        },
+      });
+
+      final cleanBase = ApiConstants.baseUrl.endsWith('/')
+          ? ApiConstants.baseUrl.substring(0, ApiConstants.baseUrl.length - 1)
+          : ApiConstants.baseUrl;
+      final entity = model.toDomain();
+      expect(entity.existingKtpPhotoUrl, '$cleanBase/api/files/ktp/5714542.webp');
+      expect(
+        entity.existingProfilePicUrl,
+        '$cleanBase/api/files/profile/5714542.webp',
+      );
+
+      final prevAuth = DioClient.instance.options.headers['Authorization'];
+      addTearDown(() {
+        if (prevAuth == null) {
+          DioClient.instance.options.headers.remove('Authorization');
+        } else {
+          DioClient.instance.options.headers['Authorization'] = prevAuth;
+        }
+      });
+      DioClient.instance.options.headers['Authorization'] = 'Bearer test-jwt';
+
+      expect(
+        AppNetworkImage.resolveApiAuthHeaders(entity.existingKtpPhotoUrl!),
+        {'Authorization': 'Bearer test-jwt', 'Accept': '*/*'},
+      );
+      expect(
+        AppNetworkImage.normalizeApiUrl(
+          'http://akaraslinmas.id/api/files/ktp/5714542.webp',
+        ),
+        'https://akaraslinmas.id/api/files/ktp/5714542.webp',
+      );
+      expect(
+        AppNetworkImage.resolveApiAuthHeaders('https://cdn.external.test/ktp.webp'),
+        isNull,
+      );
     });
   });
 

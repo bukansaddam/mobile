@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:akar/features/survey/data/datasources/survey_local_datasource.dart';
 import 'package:akar/features/survey/data/datasources/survey_remote_datasource.dart';
+import 'package:akar/features/survey/data/mappers/initial_quiz_mapper.dart';
 import 'package:akar/features/survey/data/models/initial_quiz_model.dart';
 import 'package:akar/features/survey/data/models/survey_model.dart';
 import 'package:akar/features/survey/data/repositories/survey_repository_impl.dart';
@@ -462,5 +463,165 @@ void main() {
       expect(fakeRemote.submitInitialQuizCalled, isTrue);
       expect(fakeLocal.isInitialSurveyCompletedSync(123), isTrue);
     });
+
+    test(
+      'InitialQuizResponseModel parses 12-field member_data_completeness including ktp_url and current_profile',
+      () {
+        final rawPayload = <String, dynamic>{
+          'success': true,
+          'message': 'Status kuis awal dan kelengkapan data berhasil diambil.',
+          'data': {
+            'has_submitted': false,
+            'is_initial_quiz_completed': false,
+            'is_initial_quiz_filled': false,
+            'submitted_at': null,
+            'submission': null,
+            'is_aslinmas_member': true,
+            'is_data_updated': false,
+            'data_updated_at': null,
+            'needs_data_update': false,
+            'completion_percentage': 0,
+            'member_data_completeness': {
+              'is_complete': false,
+              'needs_data_update': false,
+              'is_data_updated': false,
+              'data_updated_at': null,
+              'completion_percentage': 0,
+              'total_fields': 12,
+              'filled_count': 0,
+              'empty_count': 12,
+              'needs_update_count': 0,
+              'incomplete_count': 12,
+              'empty_fields': [
+                'name',
+                'nik',
+                'birth_date',
+                'gender',
+                'religion',
+                'phone',
+                'email',
+                'address',
+                'village_id',
+                'coordinates',
+                'photo_url',
+                'ktp_url',
+              ],
+              'needs_update_fields': <dynamic>[],
+              'fields': [
+                {
+                  'field': 'photo_url',
+                  'label': 'Foto Profil',
+                  'status': 'missing',
+                  'issue_code': 'empty',
+                  'issue_message': 'Foto profil belum diunggah.',
+                  'value': null,
+                  'display_value': null,
+                },
+                {
+                  'field': 'ktp_url',
+                  'label': 'Foto KTP',
+                  'status': 'missing',
+                  'issue_code': 'empty',
+                  'issue_message': 'Foto KTP belum diunggah.',
+                  'value': null,
+                  'display_value': null,
+                },
+              ],
+              'current_profile': {
+                'id': 101,
+                'village_members_id': 12345,
+                'username': 'budi_santoso',
+                'name': null,
+                'email': null,
+                'email_verified_at': null,
+                'roles': ['officer'],
+                'status': 'online',
+                'nik': null,
+                'birth_date': null,
+                'gender': null,
+                'religion': null,
+                'phone': null,
+                'address': null,
+                'position': 'satlinmas',
+                'nip_nrp': null,
+                'profile_pic': null,
+                'ktp_url': 'https://akaraslinmas.id/api/files/ktp/12345.webp',
+                'kta_url': null,
+                'assignment_level': null,
+                'province': null,
+                'regency': null,
+                'district': null,
+                'village': null,
+                'primary_village': null,
+                'latitude': null,
+                'longitude': null,
+                'is_coordinate_dummy': false,
+                'is_emergency': false,
+                'points': 0,
+                'aslinmas_member_id': 'ASL-1001',
+                'membership_no': 'MEM-1001',
+                'registered_at': '2026-08-26',
+                'is_active': true,
+                'aslinmas_synced_at': '2026-08-26T10:00:00+07:00',
+                'created_at': '2026-08-26T10:00:00+07:00',
+                'updated_at': '2026-12-02T17:45:00+07:00',
+              },
+            },
+          },
+        };
+
+        final model = InitialQuizResponseModel.fromJson(rawPayload);
+        final entity = model.toDomain();
+
+        expect(entity.success, isTrue);
+        expect(
+          entity.message,
+          'Status kuis awal dan kelengkapan data berhasil diambil.',
+        );
+        expect(entity.isAslinmasMember, isTrue);
+        expect(entity.isDataUpdated, isFalse);
+        expect(entity.needsDataUpdate, isFalse);
+        expect(entity.requiresDataUpdate, isFalse);
+        expect(entity.completionPercentage, 0);
+
+        final completeness = entity.memberDataCompleteness;
+        expect(completeness, isNotNull);
+        expect(completeness!.totalFields, 12);
+        expect(completeness.emptyCount, 12);
+        expect(completeness.emptyFields, containsAll(['photo_url', 'ktp_url']));
+        expect(completeness.isKtpMissing, isTrue);
+
+        final ktpField = completeness.fieldByName('ktp_url');
+        expect(ktpField, isNotNull);
+        expect(ktpField!.label, 'Foto KTP');
+        expect(ktpField.status, 'missing');
+        expect(ktpField.isMissing, isTrue);
+        expect(ktpField.issueMessage, 'Foto KTP belum diunggah.');
+
+        final profile = completeness.currentProfile;
+        expect(profile, isNotNull);
+        expect(profile!.id, 101);
+        expect(profile.villageMembersId, 12345);
+        expect(profile.username, 'budi_santoso');
+        expect(profile.roles, ['officer']);
+        expect(profile.position, 'satlinmas');
+        expect(
+          profile.ktpUrl,
+          'https://akaraslinmas.id/api/files/ktp/12345.webp',
+        );
+        expect(profile.aslinmasMemberId, 'ASL-1001');
+        expect(profile.membershipNo, 'MEM-1001');
+
+        final roundTrip = InitialQuizResponseModel.fromJson(model.toJson());
+        expect(
+          roundTrip.memberDataCompleteness?.currentProfile?.ktpUrl,
+          'https://akaraslinmas.id/api/files/ktp/12345.webp',
+        );
+        expect(
+          roundTrip.memberDataCompleteness?.emptyFields,
+          contains('ktp_url'),
+        );
+      },
+    );
   });
 }

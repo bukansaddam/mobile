@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,9 +83,12 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
 
     if (imagePathOrUrl.startsWith('http://') ||
         imagePathOrUrl.startsWith('https://')) {
+      final resolvedUrl = AppNetworkImage.normalizeApiUrl(imagePathOrUrl);
       return CachedNetworkImage(
-        imageUrl: imagePathOrUrl,
-        httpHeaders: widget.httpHeaders,
+        imageUrl: resolvedUrl,
+        httpHeaders:
+            widget.httpHeaders ??
+            AppNetworkImage.resolveApiAuthHeaders(resolvedUrl),
         fit: BoxFit.contain,
         placeholder: (context, url) =>
             const Center(child: CircularProgressIndicator(color: _mediaWhite)),
