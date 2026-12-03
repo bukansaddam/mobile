@@ -53,11 +53,19 @@ class LoggingInterceptor extends Interceptor {
       return;
     }
 
+    final statusCode = err.response?.statusCode;
+    final forbiddenHeadersBlock = statusCode == 403
+        ? '\n║ Server Header   : ${err.response?.headers.value('server') ?? '(none)'}'
+              '\n║ Response Headers: ${_formatHeaders(err.response?.headers.map)}'
+              '\n║ Request Headers : ${_formatHeaders(err.requestOptions.headers)}'
+        : '';
+
     AppLogger.e(
       '╔════ ERROR ══════════════════════════════\n'
-      '║ Status: ${err.response?.statusCode}${_takeDurationLine(err.requestOptions)}\n'
+      '║ Status: $statusCode${_takeDurationLine(err.requestOptions)}\n'
       '║ URL: ${err.requestOptions.uri}\n'
-      '║ Message: ${err.message}\n'
+      '║ Message: ${err.message}'
+      '$forbiddenHeadersBlock\n'
       '║ Data: ${_formatData(err.response?.data)}\n'
       '╚═════════════════════════════════════════',
       err,
@@ -87,6 +95,9 @@ class LoggingInterceptor extends Interceptor {
     'refresh_token',
     'fcm_token',
     'authorization',
+    'cookie',
+    'set-cookie',
+    'x-api-key',
     'secret',
     'nik',
     'no_kk',
@@ -123,6 +134,16 @@ class LoggingInterceptor extends Interceptor {
 
   /// Memformat dan meredaksi field sensitif sebelum dicetak ke log debug.
   static String formatSanitizedData(dynamic data) => _formatData(data);
+
+  static String _formatHeaders(Map<String, dynamic>? headers) {
+    if (headers == null || headers.isEmpty) return '{}';
+    try {
+      final sanitized = _redactSensitiveData(headers);
+      return jsonEncode(sanitized, toEncodable: _toStringFallback);
+    } catch (_) {
+      return headers.keys.join(', ');
+    }
+  }
 
   @visibleForTesting
   static String formatDataForTesting(dynamic data) => _formatData(data);

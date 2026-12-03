@@ -209,5 +209,51 @@ void main() {
       expect(formatted, contains('***REDACTED***'));
       expect(formatted, contains('"status":"ok"'));
     });
+
+    test('logs server, response headers, and redacted request headers on HTTP 403', () async {
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://example.test',
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Bearer secret-officer-jwt',
+          },
+        ),
+      )
+        ..httpClientAdapter = _FakeAdapter((_) async {
+          return ResponseBody.fromString(
+            jsonEncode({'success': false, 'message': 'Forbidden'}),
+            403,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+              'server': ['cloudflare'],
+              'cf-ray': ['1234567890-CGK'],
+              'set-cookie': ['session=secret-cookie-val'],
+            },
+          );
+        })
+        ..interceptors.add(LoggingInterceptor());
+
+      final lines = <String>[];
+      await expectLater(
+        runZoned(
+          () => dio.post('/api/ocr/scan'),
+          zoneSpecification: ZoneSpecification(
+            print: (_, _, _, line) => lines.add(line),
+          ),
+        ),
+        throwsA(isA<DioException>()),
+      );
+
+      final joined = lines.join('\n');
+      expect(joined, contains('Server Header   : cloudflare'));
+      expect(joined, contains('Response Headers:'));
+      expect(joined, contains('1234567890-CGK'));
+      expect(joined, contains('Request Headers :'));
+      expect(joined, contains('"Accept":"application/json"'));
+      expect(joined, contains('"Authorization":"***REDACTED***"'));
+      expect(joined, isNot(contains('secret-officer-jwt')));
+      expect(joined, isNot(contains('secret-cookie-val')));
+    });
   });
 }
