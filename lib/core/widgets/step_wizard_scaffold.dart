@@ -78,6 +78,7 @@ class StepWizardScaffold extends StatelessWidget {
               Expanded(
                 child: SafeArea(
                   top: false,
+                  bottom: false,
                   child: AnimatedSwitcher(
                     duration: reduceMotion
                         ? Duration.zero

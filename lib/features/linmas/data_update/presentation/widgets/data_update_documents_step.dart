@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/auth/presentation/widgets/ektp_scan_step.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,7 @@ class DataUpdateDocumentsStep extends StatelessWidget {
   final bool profilePicRequired;
   final String? profilePicErrorText;
   final VoidCallback onPickProfilePic;
+  final VoidCallback? onEditProfilePic;
   final VoidCallback? onClearProfilePic;
 
   const DataUpdateDocumentsStep({
@@ -39,6 +41,7 @@ class DataUpdateDocumentsStep extends StatelessWidget {
     required this.profilePicRequired,
     required this.profilePicErrorText,
     required this.onPickProfilePic,
+    this.onEditProfilePic,
     required this.onClearProfilePic,
   });
 
@@ -117,6 +120,7 @@ class DataUpdateDocumentsStep extends StatelessWidget {
             existingProfilePicUrl: existingProfilePicUrl,
             hasError: profilePicErrorText != null,
             onPickProfilePic: onPickProfilePic,
+            onEditProfilePic: profilePic != null ? onEditProfilePic : null,
             onClearProfilePic: profilePic != null ? onClearProfilePic : null,
           ),
           if (profilePicErrorText != null) ...[
@@ -177,6 +181,7 @@ class _ProfilePhotoCard extends StatelessWidget {
   final String? existingProfilePicUrl;
   final bool hasError;
   final VoidCallback onPickProfilePic;
+  final VoidCallback? onEditProfilePic;
   final VoidCallback? onClearProfilePic;
 
   const _ProfilePhotoCard({
@@ -184,6 +189,7 @@ class _ProfilePhotoCard extends StatelessWidget {
     required this.existingProfilePicUrl,
     required this.hasError,
     required this.onPickProfilePic,
+    required this.onEditProfilePic,
     required this.onClearProfilePic,
   });
 
@@ -244,36 +250,50 @@ class _ProfilePhotoCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Flexible(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: OutlinedButton.icon(
-                          onPressed: onPickProfilePic,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: colors.primaryDark,
-                            side: BorderSide(color: colors.borderStrong),
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: OutlinedButton.icon(
+                        onPressed: onPickProfilePic,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: colors.primaryDark,
+                          side: BorderSide(color: colors.borderStrong),
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                          label: Text(
-                            hasAnyPhoto
-                                ? 'Ganti Foto Profil'
-                                : 'Pilih Foto Profil',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.button.copyWith(fontSize: 12.5),
-                          ),
+                        ),
+                        icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                        label: Text(
+                          hasAnyPhoto
+                              ? 'Ganti Foto Profil'
+                              : 'Pilih Foto Profil',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.button.copyWith(fontSize: 12.5),
                         ),
                       ),
                     ),
-                    if (onClearProfilePic != null) ...[
-                      const SizedBox(width: 6),
+                    if (onEditProfilePic != null)
+                      IconButton(
+                        onPressed: onEditProfilePic,
+                        tooltip: 'Edit foto profil',
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
+                        ),
+                        style: IconButton.styleFrom(
+                          backgroundColor: colors.primaryLight,
+                          foregroundColor: colors.primaryDark,
+                        ),
+                        icon: const Icon(Icons.crop_rounded, size: 20),
+                      ),
+                    if (onClearProfilePic != null)
                       IconButton(
                         onPressed: onClearProfilePic,
                         tooltip: 'Hapus foto profil',
@@ -287,7 +307,6 @@ class _ProfilePhotoCard extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.delete_outline_rounded, size: 20),
                       ),
-                    ],
                   ],
                 ),
               ],
@@ -314,40 +333,51 @@ class _ProfileThumbnail extends StatelessWidget {
     final hasUrl =
         existingProfilePicUrl != null &&
         existingProfilePicUrl!.trim().isNotEmpty;
+    final previewPathOrUrl =
+        profilePic?.path ?? (hasUrl ? existingProfilePicUrl!.trim() : null);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
-      child: SizedBox(
-        width: 76,
-        height: 76,
-        child: profilePic != null
-            ? Image.file(
-                profilePic!,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => ColoredBox(
+    return GestureDetector(
+      onTap: previewPathOrUrl != null
+          ? () => FullscreenImageViewer.show(
+              context,
+              imagePathOrUrl: previewPathOrUrl,
+              title: 'Foto Profil',
+            )
+          : null,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: 76,
+          height: 76,
+          child: profilePic != null
+              ? Image.file(
+                  profilePic!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => ColoredBox(
+                    color: colors.surfaceElevated,
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                )
+              : hasUrl
+              ? AppNetworkImage(
+                  imageUrl: existingProfilePicUrl!.trim(),
+                  width: 76,
+                  height: 76,
+                  fit: BoxFit.cover,
+                  errorIcon: Icons.person_outline_rounded,
+                )
+              : ColoredBox(
                   color: colors.surfaceElevated,
                   child: Icon(
-                    Icons.broken_image_outlined,
+                    Icons.person_outline_rounded,
+                    size: 32,
                     color: colors.textSecondary,
                   ),
                 ),
-              )
-            : hasUrl
-            ? AppNetworkImage(
-                imageUrl: existingProfilePicUrl!.trim(),
-                width: 76,
-                height: 76,
-                fit: BoxFit.cover,
-                errorIcon: Icons.person_outline_rounded,
-              )
-            : ColoredBox(
-                color: colors.surfaceElevated,
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  size: 32,
-                  color: colors.textSecondary,
-                ),
-              ),
+        ),
       ),
     );
   }

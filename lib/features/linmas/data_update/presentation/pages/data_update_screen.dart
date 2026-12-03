@@ -48,6 +48,9 @@ class DataUpdateScreen extends StatefulWidget {
   final Future<File?> Function(ImageSource source)? profilePhotoPickerOverride;
 
   @visibleForTesting
+  final Future<File?> Function(File sourceFile)? profilePhotoCropperOverride;
+
+  @visibleForTesting
   final Future<LatLng?> Function()? gpsPositionOverride;
 
   @visibleForTesting
@@ -61,6 +64,7 @@ class DataUpdateScreen extends StatefulWidget {
     super.key,
     this.ktpPhotoPickerOverride,
     this.profilePhotoPickerOverride,
+    this.profilePhotoCropperOverride,
     this.gpsPositionOverride,
     this.reverseGeocoderOverride,
     this.regionsUsecaseOverride,
@@ -108,6 +112,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
 
   File? _ktpPhoto;
   File? _profilePic;
+  File? _rawProfilePic;
   DateTime? _birthDate;
   String? _selectedGender;
   String? _selectedReligion;
@@ -640,17 +645,56 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     }
   }
 
+  Future<File?> _cropProfilePhoto(File sourceFile) async {
+    if (widget.profilePhotoCropperOverride != null) {
+      return widget.profilePhotoCropperOverride!(sourceFile);
+    }
+
+    final colors = context.appColors;
+    final cropped = await ImageCropper().cropImage(
+      sourcePath: sourceFile.path,
+      aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+      maxWidth: 1200,
+      maxHeight: 1200,
+      compressFormat: ImageCompressFormat.jpg,
+      compressQuality: 85,
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: 'Edit Foto Profil',
+          toolbarColor: colors.primary,
+          toolbarWidgetColor: colors.onPrimary,
+          activeControlsWidgetColor: colors.primary,
+          initAspectRatio: CropAspectRatioPreset.square,
+          lockAspectRatio: true,
+          freeStyleCropEnabled: false,
+          aspectRatioPresets: const [CropAspectRatioPreset.square],
+        ),
+        IOSUiSettings(
+          title: 'Edit Foto Profil',
+          aspectRatioLockEnabled: true,
+          resetAspectRatioEnabled: false,
+          aspectRatioPresets: const [CropAspectRatioPreset.square],
+        ),
+      ],
+    );
+    if (cropped == null) return null;
+    return File(cropped.path);
+  }
+
   Future<void> _pickProfilePhoto(ImageSource source) async {
     setState(() => _isPickingPhoto = true);
     try {
       final picked = await ImagePicker().pickImage(
         source: source,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 85,
+        maxWidth: 2400,
+        maxHeight: 2400,
+        imageQuality: 90,
       );
       if (!mounted || picked == null) return;
-      _onPhotoSelected(File(picked.path), isKtp: false);
+      final rawFile = File(picked.path);
+      final editedFile = await _cropProfilePhoto(rawFile);
+      if (!mounted || editedFile == null) return;
+      _onPhotoSelected(editedFile, isKtp: false, rawProfileSource: rawFile);
     } catch (_) {
       if (mounted) {
         AppToast.showError(
@@ -663,7 +707,32 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     }
   }
 
-  void _onPhotoSelected(File file, {required bool isKtp}) {
+  Future<void> _editProfilePhoto() async {
+    final source = _rawProfilePic ?? _profilePic;
+    if (_isPickingPhoto || source == null) return;
+
+    setState(() => _isPickingPhoto = true);
+    try {
+      final editedFile = await _cropProfilePhoto(source);
+      if (!mounted || editedFile == null) return;
+      _onPhotoSelected(editedFile, isKtp: false, rawProfileSource: source);
+    } catch (_) {
+      if (mounted) {
+        AppToast.showError(
+          context,
+          message: 'Gagal mengedit foto profil. Silakan coba lagi.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isPickingPhoto = false);
+    }
+  }
+
+  void _onPhotoSelected(
+    File file, {
+    required bool isKtp,
+    File? rawProfileSource,
+  }) {
     if (isKtp) {
       setState(() {
         _ktpPhoto = file;
@@ -676,6 +745,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     } else {
       setState(() {
         _profilePic = file;
+        _rawProfilePic = rawProfileSource ?? file;
         _localProfilePicError = null;
       });
       final bloc = context.read<DataUpdateBloc>();
@@ -706,6 +776,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   void _clearProfilePic() {
     setState(() {
       _profilePic = null;
+      _rawProfilePic = null;
     });
   }
 
@@ -1200,6 +1271,26 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     }
   }
 
+  String? _resolvedExistingKtpUrl(DataUpdateProfileEntity? profile) {
+    final fromProfile = profile?.existingKtpPhotoUrl?.trim();
+    if (fromProfile != null && fromProfile.isNotEmpty) return fromProfile;
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      return authState.user.displayKtpPhoto;
+    }
+    return null;
+  }
+
+  String? _resolvedExistingProfilePicUrl(DataUpdateProfileEntity? profile) {
+    final fromProfile = profile?.existingProfilePicUrl?.trim();
+    if (fromProfile != null && fromProfile.isNotEmpty) return fromProfile;
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      return authState.user.displayProfilePic;
+    }
+    return null;
+  }
+
   void _validateDocumentsAndProceed(DataUpdateState state) {
     if (state.status == DataUpdateStatus.scanningKtp) return;
     final profile = state.profile;
@@ -1207,10 +1298,10 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     final profileRequired = profile?.profilePicRequired ?? true;
     final hasKtp =
         _ktpPhoto != null ||
-        (profile?.existingKtpPhotoUrl?.trim().isNotEmpty ?? false);
+        (_resolvedExistingKtpUrl(profile)?.trim().isNotEmpty ?? false);
     final hasProfile =
         _profilePic != null ||
-        (profile?.existingProfilePicUrl?.trim().isNotEmpty ?? false);
+        (_resolvedExistingProfilePicUrl(profile)?.trim().isNotEmpty ?? false);
 
     final ktpErr = (ktpRequired && !hasKtp)
         ? 'Foto e-KTP wajib diunggah.'
@@ -1410,7 +1501,6 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
                   child: const Text('Isi Otomatis'),
                 )
               : null,
-          noticeMessage: state.profile?.noticeMessage,
           secondaryLabel: _step > 0 ? 'Kembali' : null,
           onSecondaryPressed: _step > 0 && !isSubmitting
               ? () => _goToStep(_step - 1)
@@ -1450,7 +1540,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     final profile = state.profile;
     return DataUpdateDocumentsStep(
       ktpPhoto: _ktpPhoto,
-      existingKtpPhotoUrl: profile?.existingKtpPhotoUrl,
+      existingKtpPhotoUrl: _resolvedExistingKtpUrl(profile),
       ktpPhotoRequired: profile?.ktpPhotoRequired ?? true,
       isScanningKtp: state.status == DataUpdateStatus.scanningKtp,
       hasOcrResult: state.ocrResult != null,
@@ -1458,13 +1548,16 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
       onPickKtpPhoto: () => unawaited(_showPhotoSourceSheet(isKtp: true)),
       onClearKtpPhoto: _clearKtpPhoto,
       profilePic: _profilePic,
-      existingProfilePicUrl: profile?.existingProfilePicUrl,
+      existingProfilePicUrl: _resolvedExistingProfilePicUrl(profile),
       profilePicRequired: profile?.profilePicRequired ?? true,
       profilePicErrorText:
           state.fieldErrors['profile_pic']?.firstOrNull ??
           state.fieldErrors['photo']?.firstOrNull ??
           _localProfilePicError,
       onPickProfilePic: () => unawaited(_showPhotoSourceSheet(isKtp: false)),
+      onEditProfilePic: _profilePic != null
+          ? () => unawaited(_editProfilePhoto())
+          : null,
       onClearProfilePic: _clearProfilePic,
     );
   }
@@ -1578,9 +1671,9 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
         : '';
     return DataUpdateReviewStep(
       ktpPhoto: _ktpPhoto,
-      existingKtpPhotoUrl: profile?.existingKtpPhotoUrl,
+      existingKtpPhotoUrl: _resolvedExistingKtpUrl(profile),
       profilePic: _profilePic,
-      existingProfilePicUrl: profile?.existingProfilePicUrl,
+      existingProfilePicUrl: _resolvedExistingProfilePicUrl(profile),
       nik: _nikController.text,
       name: _nameController.text,
       birthDateDisplay: _birthDateController.text,

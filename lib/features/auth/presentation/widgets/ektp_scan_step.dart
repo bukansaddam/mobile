@@ -5,6 +5,7 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/entrance_transition.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Kartu pratinjau e-KTP dengan rasio standar `1.586` yang aman ditaruh di
@@ -104,18 +105,29 @@ class _EktpPreviewCardState extends State<EktpPreviewCard>
         isScanning: widget.isScanning,
         laserController: _laserController,
         onClearPhoto: widget.onClearPhoto,
+        onTapPreview: () => FullscreenImageViewer.show(
+          context,
+          imagePathOrUrl: widget.photo!.path,
+          title: 'Foto e-KTP',
+        ),
       );
     } else if (_hasExistingUrl) {
+      final url = widget.existingPhotoUrl!.trim();
       content = _EktpPhotoOverlay(
         colors: colors,
         image: AppNetworkImage(
-          imageUrl: widget.existingPhotoUrl!.trim(),
+          imageUrl: url,
           fit: BoxFit.cover,
         ),
         showSavedBadge: true,
         isScanning: widget.isScanning,
         laserController: _laserController,
         onClearPhoto: widget.onClearPhoto,
+        onTapPreview: () => FullscreenImageViewer.show(
+          context,
+          imagePathOrUrl: url,
+          title: 'Foto e-KTP',
+        ),
       );
     } else {
       content = _MockEktpCard(colors: colors);
@@ -234,6 +246,7 @@ class _EktpPhotoOverlay extends StatelessWidget {
   final bool isScanning;
   final AnimationController laserController;
   final VoidCallback? onClearPhoto;
+  final VoidCallback? onTapPreview;
 
   const _EktpPhotoOverlay({
     required this.colors,
@@ -242,6 +255,7 @@ class _EktpPhotoOverlay extends StatelessWidget {
     required this.isScanning,
     required this.laserController,
     required this.onClearPhoto,
+    this.onTapPreview,
   });
 
   @override
@@ -253,7 +267,10 @@ class _EktpPhotoOverlay extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          image,
+          GestureDetector(
+            onTap: isScanning ? null : onTapPreview,
+            child: image,
+          ),
           IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(

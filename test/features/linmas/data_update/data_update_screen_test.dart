@@ -246,6 +246,7 @@ Future<void> _pumpScreen(
   required _RecordingTrackingBloc trackingBloc,
   Future<File?> Function(ImageSource source)? ktpPhotoPickerOverride,
   Future<File?> Function(ImageSource source)? profilePhotoPickerOverride,
+  Future<File?> Function(File sourceFile)? profilePhotoCropperOverride,
   Future<LatLng?> Function()? gpsPositionOverride,
   Future<JagaTanahAdminAddress> Function(LatLng position)?
   reverseGeocoderOverride,
@@ -276,6 +277,7 @@ Future<void> _pumpScreen(
           child: DataUpdateScreen(
             ktpPhotoPickerOverride: ktpPhotoPickerOverride,
             profilePhotoPickerOverride: profilePhotoPickerOverride,
+            profilePhotoCropperOverride: profilePhotoCropperOverride,
             gpsPositionOverride: gpsPositionOverride,
             reverseGeocoderOverride: reverseGeocoderOverride,
             regionsUsecaseOverride: regionsUsecaseOverride,
@@ -1354,6 +1356,71 @@ void main() {
 
       expect(find.text('Step 5 of 6'), findsOneWidget);
       expect(find.text('Komandan Regu'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '21. Step 1 shows Edit (crop) button after picking profile photo and updates cropped file',
+    (tester) async {
+      File? lastCroppedSource;
+      dataUpdateBloc = _ControllableDataUpdateBloc(
+        const DataUpdateState(
+          status: DataUpdateStatus.ready,
+          profile: _fullPrefilledProfile,
+        ),
+      );
+
+      await _pumpScreen(
+        tester,
+        dataUpdateBloc: dataUpdateBloc,
+        authBloc: authBloc,
+        trackingBloc: trackingBloc,
+        profilePhotoPickerOverride: (_) async => File('profile_raw.jpg'),
+        profilePhotoCropperOverride: (source) async {
+          lastCroppedSource = source;
+          return File('profile_edited.jpg');
+        },
+      );
+
+      // Before selecting a new local photo, edit icon is hidden
+      expect(find.byIcon(Icons.crop_rounded), findsNothing);
+
+      final pickButton = find.text('Ganti Foto Profil');
+      await tester.ensureVisible(pickButton);
+      await tester.tap(pickButton);
+      await _advanceFrames(tester);
+
+      await tester.tap(find.text('Pilih dari Galeri'));
+      await _advanceFrames(tester);
+
+      expect(find.text('Foto Profil Baru Dipilih'), findsOneWidget);
+      final editIcon = find.byIcon(Icons.crop_rounded);
+      expect(editIcon, findsOneWidget);
+
+      await tester.ensureVisible(editIcon);
+      await tester.tap(editIcon);
+      await _advanceFrames(tester);
+
+      expect(lastCroppedSource?.path, 'profile_raw.jpg');
+
+      // Proceed to Step 6 and verify submitted profilePic is the edited file
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.text('Lanjut'));
+        await _advanceFrames(tester);
+      }
+      final checkboxFinder = find.byType(Checkbox);
+      await tester.ensureVisible(checkboxFinder);
+      await tester.tap(checkboxFinder);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      await tester.tap(find.text('Simpan & Konfirmasi'));
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final submitEvents =
+          dataUpdateBloc.events.whereType<SubmitDataUpdateEvent>().toList();
+      expect(submitEvents, hasLength(1));
+      expect(submitEvents.first.params.profilePic?.path, 'profile_edited.jpg');
       expect(tester.takeException(), isNull);
     },
   );

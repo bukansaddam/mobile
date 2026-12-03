@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Langkah 6 wizard: ringkasan data langkah 1-5 dengan tombol Ubah dan kotak pernyataan.
@@ -324,32 +325,42 @@ class _ThumbnailBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final previewPathOrUrl = file?.path ?? url?.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: file != null
-                ? Image.file(
-                    file!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => ColoredBox(
-                      color: colors.surfaceElevated,
-                      child: Icon(
-                        Icons.broken_image_outlined,
-                        color: colors.textSecondary,
+        GestureDetector(
+          onTap: previewPathOrUrl != null && previewPathOrUrl.isNotEmpty
+              ? () => FullscreenImageViewer.show(
+                  context,
+                  imagePathOrUrl: previewPathOrUrl,
+                  title: 'Foto $label',
+                )
+              : null,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: file != null
+                  ? Image.file(
+                      file!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => ColoredBox(
+                        color: colors.surfaceElevated,
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: colors.textSecondary,
+                        ),
                       ),
+                    )
+                  : AppNetworkImage(
+                      imageUrl: url!.trim(),
+                      width: width,
+                      height: height,
+                      fit: BoxFit.cover,
                     ),
-                  )
-                : AppNetworkImage(
-                    imageUrl: url!.trim(),
-                    width: width,
-                    height: height,
-                    fit: BoxFit.cover,
-                  ),
+            ),
           ),
         ),
         const SizedBox(height: 4),
