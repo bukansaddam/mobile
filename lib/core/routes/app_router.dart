@@ -27,6 +27,9 @@ import 'package:akar/features/linmas/jaga_tanah/presentation/pages/jaga_tanah_de
 import 'package:akar/features/linmas/jaga_tanah/presentation/pages/jaga_tanah_list_screen.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/pages/laporan_insidentil_list_screen.dart';
 import 'package:akar/features/linmas/main/presentation/pages/main_screen.dart';
+import 'package:akar/features/linmas/member_chat/presentation/pages/member_chat_list_page.dart';
+import 'package:akar/features/linmas/member_chat/presentation/pages/member_chat_room_page.dart';
+import 'package:akar/features/linmas/member_chat/presentation/pages/new_member_chat_page.dart';
 import 'package:akar/features/auth/presentation/pages/register_screen.dart';
 import 'package:akar/features/profile/presentation/pages/edit_profile_screen.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
@@ -119,6 +122,9 @@ class AppRouter {
   static const String jagaTanah = 'jagaTanah';
   static const String tambahJagaTanah = 'tambahJagaTanah';
   static const String jagaTanahDetail = 'jagaTanahDetail';
+  static const String memberChatList = 'memberChatList';
+  static const String memberChatNew = 'memberChatNew';
+  static const String memberChatRoom = 'memberChatRoom';
 
   // Masyarakat Routes
   static const String masyarakatMain = 'masyarakatMain';
@@ -151,6 +157,9 @@ class AppRouter {
   static const String jagaTanahPath = '/jaga-tanah';
   static const String tambahJagaTanahPath = '/tambah-jaga-tanah';
   static const String jagaTanahDetailPath = '/jaga-tanah/detail';
+  static const String memberChatListPath = '/member-chat';
+  static const String memberChatNewPath = '/member-chat/new';
+  static const String memberChatRoomPath = '/member-chat/:roomId';
 
   static const String masyarakatMainPath = '/masyarakat/main';
   static const String complaintDetailPath = '/masyarakat/complaint-detail';
@@ -254,6 +263,7 @@ class AppRouter {
         '/survey',
         '/initial-survey',
         vouchersPath,
+        memberChatListPath,
       ];
 
       final isAttemptingLinmasRoute = linmasOnlyPrefixes.any(
@@ -807,6 +817,26 @@ class AppRouter {
         builder: (context, state) => const PaymentHistoryPage(),
       ),
       GoRoute(
+        path: memberChatListPath,
+        name: memberChatList,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const MemberChatListPage(),
+      ),
+      GoRoute(
+        path: memberChatNewPath,
+        name: memberChatNew,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const NewMemberChatPage(),
+      ),
+      GoRoute(
+        path: memberChatRoomPath,
+        name: memberChatRoom,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => MemberChatRoomPage(
+          roomId: state.pathParameters['roomId'] ?? '',
+        ),
+      ),
+      GoRoute(
         path: linmasApplicationPath,
         name: linmasApplication,
         parentNavigatorKey: rootNavigatorKey,
@@ -874,6 +904,21 @@ class AppRouter {
 
   static Future<void> toPaymentHistory(BuildContext context) {
     return context.pushNamed(paymentHistory);
+  }
+
+  static Future<void> toMemberChatList(BuildContext context) {
+    return context.pushNamed(memberChatList);
+  }
+
+  static Future<void> toMemberChatNew(BuildContext context) {
+    return context.pushNamed(memberChatNew);
+  }
+
+  static Future<void> toMemberChatRoom(BuildContext context, String roomId) {
+    return context.pushNamed(
+      memberChatRoom,
+      pathParameters: {'roomId': roomId},
+    );
   }
 
   static void toMyComplaints(BuildContext context) {

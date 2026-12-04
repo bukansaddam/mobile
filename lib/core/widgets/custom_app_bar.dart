@@ -18,6 +18,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
   final AppBarBrand brand;
   final VoidCallback? onLogoTap;
   final bool enableDefaultLogoEasterEgg;
+  final List<Widget>? extraActions;
 
   const CustomAppBar({
     super.key,
@@ -29,6 +30,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.brand = AppBarBrand.dumas,
     this.onLogoTap,
     this.enableDefaultLogoEasterEgg = true,
+    this.extraActions,
   });
 
   const CustomAppBar.linmas({
@@ -40,6 +42,7 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.showNotificationButton = true,
     this.onLogoTap,
     this.enableDefaultLogoEasterEgg = false,
+    this.extraActions,
   }) : brand = AppBarBrand.linmas;
 
   @override
@@ -175,6 +178,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
             ),
           ),
           actions: [
+            ...?widget.extraActions,
             if (widget.showNotificationButton)
               AppBarNotificationButton(
                 unreadCount: widget.unreadCount,

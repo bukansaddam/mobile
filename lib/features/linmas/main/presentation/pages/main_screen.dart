@@ -9,6 +9,7 @@ import 'package:akar/features/linmas/activation/presentation/pages/activation_sc
 import 'package:akar/features/linmas/analisis/presentation/pages/analisis_screen.dart';
 import 'package:akar/features/linmas/home/presentation/pages/home_screen.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/tracking_config_modal.dart';
+import 'package:akar/features/linmas/member_chat/presentation/widgets/member_chat_app_bar_button.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_navigation_helper.dart';
 import 'package:akar/features/profile/presentation/pages/linmas_profile_screen.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
@@ -148,6 +149,14 @@ class _MainScreenState extends State<MainScreen> {
           appBar: CustomAppBar.linmas(
             showNotificationButton: widget.showNotificationButton,
             onLogoTap: _isExclusiveModeActive ? _onLogoTap : null,
+            extraActions: [
+              MemberChatAppBarButton(
+                onPressed: () {
+                  _dismissSurveyIfSubmitted(context);
+                  AppRouter.toMemberChatList(context);
+                },
+              ),
+            ],
             onNotificationPressed: () {
               _dismissSurveyIfSubmitted(context);
               NotificationNavigationHelper.openNotificationCenter(context);

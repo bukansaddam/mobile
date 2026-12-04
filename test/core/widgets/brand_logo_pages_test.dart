@@ -7,6 +7,8 @@ import 'package:akar/core/widgets/custom_app_bar.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/auth/presentation/pages/login_screen.dart';
 import 'package:akar/features/linmas/main/presentation/pages/main_screen.dart';
+import 'package:akar/features/linmas/member_chat/presentation/state/member_chat_mock_store.dart';
+import 'package:akar/features/linmas/member_chat/presentation/widgets/member_chat_app_bar_button.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
 import 'package:akar/features/masyarakat/home/presentation/widgets/complaint_banner_card.dart';
@@ -229,8 +231,24 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(
-        _assetNameOf(tester, find.byType(Image)),
+        _assetNameOf(
+          tester,
+          find.descendant(
+            of: find.byType(AppLogoBadge),
+            matching: find.byType(Image),
+          ),
+        ),
         AppConstants.logoLinmasAsset,
+      );
+      expect(
+        _assetNameOf(
+          tester,
+          find.descendant(
+            of: find.byType(MemberChatAppBarButton),
+            matching: find.byType(Image),
+          ),
+        ),
+        MemberChatMockStore.logoAssetPath,
       );
       expect(find.text(AppConstants.appBarTitle), findsOneWidget);
       expect(find.text('Laporan Aslinmas'), findsOneWidget);
