@@ -284,6 +284,7 @@ class _MainScreenState extends State<MainScreen> {
           icon: isSelected
               ? Icons.chat_bubble_rounded
               : Icons.chat_bubble_outline_rounded,
+          assetIconPath: MemberChatMockStore.logoAssetPath,
           label: 'Chat',
           badgeCount: unread,
         );
@@ -295,10 +296,12 @@ class _MainScreenState extends State<MainScreen> {
     required int index,
     required IconData icon,
     required String label,
+    String? assetIconPath,
     int badgeCount = 0,
   }) {
     return _BottomNavItemTile(
       icon: icon,
+      assetIconPath: assetIconPath,
       label: label,
       isSelected: _currentTabIndex == index,
       badgeCount: badgeCount,
@@ -316,6 +319,7 @@ class _MainScreenState extends State<MainScreen> {
 
 class _BottomNavItemTile extends StatelessWidget {
   final IconData icon;
+  final String? assetIconPath;
   final String label;
   final bool isSelected;
   final int badgeCount;
@@ -323,6 +327,7 @@ class _BottomNavItemTile extends StatelessWidget {
 
   const _BottomNavItemTile({
     required this.icon,
+    this.assetIconPath,
     required this.label,
     required this.isSelected,
     required this.badgeCount,
@@ -344,11 +349,29 @@ class _BottomNavItemTile extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Icon(
-                  icon,
-                  color: isSelected ? colors.primary : colors.textMuted,
-                  size: 22,
-                ),
+                if (assetIconPath != null)
+                  Opacity(
+                    opacity: isSelected ? 1.0 : 0.72,
+                    child: Image.asset(
+                      assetIconPath!,
+                      width: 24,
+                      height: 24,
+                      cacheWidth: 72,
+                      cacheHeight: 72,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Icon(
+                        icon,
+                        color: isSelected ? colors.primary : colors.textMuted,
+                        size: 22,
+                      ),
+                    ),
+                  )
+                else
+                  Icon(
+                    icon,
+                    color: isSelected ? colors.primary : colors.textMuted,
+                    size: 22,
+                  ),
                 if (badgeCount > 0)
                   Positioned(
                     right: -8,

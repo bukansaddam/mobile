@@ -98,46 +98,20 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
                 ),
               ],
             ),
+      floatingActionButton: widget.isEmbedded
+          ? FloatingActionButton(
+              heroTag: 'member_chat_new_fab',
+              tooltip: 'Percakapan baru',
+              onPressed: () => AppRouter.toMemberChatNew(context),
+              backgroundColor: colors.primary,
+              foregroundColor: colors.onPrimary,
+              child: const Icon(Icons.add_comment_outlined),
+            )
+          : null,
       body: SafeArea(
         top: false,
         child: Column(
           children: [
-            if (widget.isEmbedded)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                child: Row(
-                  children: [
-                    Image.asset(
-                      MemberChatMockStore.logoAssetPath,
-                      width: 26,
-                      height: 26,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.forum_outlined,
-                        size: 20,
-                        color: colors.primaryDark,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'ASLINMAS Chat',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.headlineSmall.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    AppBarCircleButton(
-                      onPressed: () => AppRouter.toMemberChatNew(context),
-                      icon: Icons.add_comment_outlined,
-                      tooltip: 'Percakapan baru',
-                    ),
-                  ],
-                ),
-              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextField(
@@ -252,7 +226,12 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
                   return ListView.separated(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      4,
+                      16,
+                      widget.isEmbedded ? 88 : 24,
+                    ),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {

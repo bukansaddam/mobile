@@ -284,7 +284,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AppBar), findsNothing);
-        expect(find.text('ASLINMAS Chat'), findsOneWidget);
+        expect(find.text('ASLINMAS Chat'), findsNothing);
         expect(find.byTooltip('Percakapan baru'), findsOneWidget);
         expect(find.text('Regu Ronda RW 04'), findsOneWidget);
       },
