@@ -161,7 +161,7 @@ void main() {
               final jagaItems = allItems
                   .where((e) => e.group == HomeMenuGroup.programJaga)
                   .toList();
-              final primaryItems = allItems.take(7).toList();
+              final primaryItems = allItems.take(5).toList();
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -183,7 +183,7 @@ void main() {
 
   group('HomeMenuGrid & AllServicesSheet', () {
     testWidgets(
-      'renders 8 slots without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
+      'renders 6 slots (3x2 with 4px spacing) without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
       (tester) async {
         final tapped = <String>[];
 
@@ -200,10 +200,17 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        final grid = tester.widget<GridView>(find.byType(GridView));
+        final delegate =
+            grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+        expect(delegate.crossAxisCount, 3);
+        expect(delegate.crossAxisSpacing, 4);
+        expect(delegate.mainAxisSpacing, 4);
+
         expect(find.text('Perbarui Posisi'), findsOneWidget);
-        expect(find.text('Pembayaran'), findsOneWidget);
-        expect(find.text('Jaga Tanah'), findsOneWidget);
+        expect(find.text('Bank Sampah'), findsOneWidget);
         expect(find.text('Lainnya'), findsOneWidget);
+        expect(find.text('Pembayaran'), findsNothing);
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(

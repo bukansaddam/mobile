@@ -16,18 +16,18 @@ class HomeMenuGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final extraTextHeight = ((textScale - 1.0).clamp(0.0, 1.0) * 26.0);
-    final tileExtent = 88.0 + extraTextHeight;
+    final tileExtent = 92.0 + extraTextHeight;
 
-    final visibleItems = primaryItems.take(7).toList();
+    final visibleItems = primaryItems.take(5).toList();
     final totalSlots = visibleItems.length + 1;
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
+        crossAxisCount: 3,
+        crossAxisSpacing: 4,
+        mainAxisSpacing: 4,
         mainAxisExtent: tileExtent,
       ),
       itemCount: totalSlots,
@@ -93,10 +93,10 @@ class _HomeMenuGridTile extends StatelessWidget {
               children: [
                 Image.asset(
                   assetPath,
-                  width: 38,
-                  height: 38,
-                  cacheWidth: 152,
-                  cacheHeight: 152,
+                  width: 44,
+                  height: 44,
+                  cacheWidth: 168,
+                  cacheHeight: 168,
                   fit: BoxFit.contain,
                   errorBuilder: (_, _, _) => Icon(
                     fallbackIcon,
@@ -112,7 +112,7 @@ class _HomeMenuGridTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       height: 1.15,
                       fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
