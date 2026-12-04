@@ -66,6 +66,25 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     }
   }
 
+  bool _isMockAnomaly({
+    String? anomalyCode,
+    String? message,
+    bool isMockedFlag = false,
+  }) {
+    if (anomalyCode == GpsAnomalyReason.mockLocation.code || isMockedFlag) {
+      return true;
+    }
+    final lower = message?.toLowerCase() ?? '';
+    return lower.contains('fake gps') || lower.contains('lokasi tiruan');
+  }
+
+  Future<void> _clearStoredMockAnomaly() async {
+    await sharedPreferences.setBool('LAST_TRACKING_MOCKED', false);
+    await sharedPreferences.setString('LAST_TRACKING_ANOMALY', '');
+    await sharedPreferences.remove('LAST_TRACKING_MSG');
+    await sharedPreferences.setBool('LAST_TRACKING_SUCCESS', true);
+  }
+
   Future<void> _onInitTracking(
     InitTrackingEvent event,
     Emitter<TrackingState> emit,
@@ -95,6 +114,19 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
         ? rawAnomaly
         : null;
     bool lastSucc = sharedPreferences.getBool('LAST_TRACKING_SUCCESS') ?? true;
+    final wasMocked =
+        sharedPreferences.getBool('LAST_TRACKING_MOCKED') ?? false;
+    if (isDebugMode &&
+        _isMockAnomaly(
+          anomalyCode: lastAnomaly,
+          message: lastMsg,
+          isMockedFlag: wasMocked,
+        )) {
+      await _clearStoredMockAnomaly();
+      lastAnomaly = null;
+      lastMsg = null;
+      lastSucc = true;
+    }
     final timeStr = sharedPreferences.getString('LAST_TRACKING_TIME');
     DateTime? lastTime;
     if (timeStr != null) {
@@ -125,6 +157,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
         lastLongitude: lastLng,
         lastAccuracyMeters: lastAccuracy,
         lastMessage: lastMsg,
+        clearMessage: lastMsg == null,
         lastAnomalyCode: lastAnomaly,
         clearAnomaly: lastAnomaly == null,
         lastSuccess: lastSucc,
@@ -153,16 +186,31 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     final lastAccuracy =
         sharedPreferences.getDouble('LAST_TRACKING_ACCURACY') ??
         state.lastAccuracyMeters;
-    final lastMsg =
+    String? lastMsg =
         sharedPreferences.getString('LAST_TRACKING_MSG') ?? state.lastMessage;
     final rawAnomaly = sharedPreferences.getString('LAST_TRACKING_ANOMALY');
     final hasStoredAnomalyKey = rawAnomaly != null;
-    final normalizedAnomaly =
+    String? normalizedAnomaly =
         (rawAnomaly != null && rawAnomaly.trim().isNotEmpty)
         ? rawAnomaly
         : null;
-    final lastSucc =
+    bool lastSucc =
         sharedPreferences.getBool('LAST_TRACKING_SUCCESS') ?? state.lastSuccess;
+    final wasMocked =
+        sharedPreferences.getBool('LAST_TRACKING_MOCKED') ?? false;
+    bool clearedMock = false;
+    if (isDebugMode &&
+        _isMockAnomaly(
+          anomalyCode: normalizedAnomaly,
+          message: lastMsg,
+          isMockedFlag: wasMocked,
+        )) {
+      await _clearStoredMockAnomaly();
+      normalizedAnomaly = null;
+      lastMsg = null;
+      lastSucc = true;
+      clearedMock = true;
+    }
     final timeStr = sharedPreferences.getString('LAST_TRACKING_TIME');
     DateTime? lastTime = state.lastSentTime;
     if (timeStr != null) {
@@ -177,8 +225,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
         lastLongitude: lastLng,
         lastAccuracyMeters: lastAccuracy,
         lastMessage: lastMsg,
+        clearMessage: clearedMock,
         lastAnomalyCode: normalizedAnomaly,
-        clearAnomaly: hasStoredAnomalyKey && normalizedAnomaly == null,
+        clearAnomaly:
+            clearedMock || (hasStoredAnomalyKey && normalizedAnomaly == null),
         lastSuccess: lastSucc,
         lastSentTime: lastTime,
       ),
@@ -495,6 +545,12 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
             event.lastAnomalyCode!.trim().isNotEmpty)
         ? event.lastAnomalyCode
         : null;
+    final ignoreMockInDebug =
+        isDebugMode &&
+        _isMockAnomaly(
+          anomalyCode: normalizedAnomaly,
+          message: event.lastMessage,
+        );
     emit(
       state.copyWith(
         isTrackingActive: event.isTrackingActive ?? state.isTrackingActive,
@@ -503,10 +559,15 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
         lastAccuracyMeters:
             event.lastAccuracyMeters ?? state.lastAccuracyMeters,
         lastSentTime: event.lastSentTime ?? state.lastSentTime,
-        lastSuccess: event.lastSuccess,
-        lastMessage: event.lastMessage ?? state.lastMessage,
-        lastAnomalyCode: normalizedAnomaly,
-        clearAnomaly: hasExplicitAnomalyKey && normalizedAnomaly == null,
+        lastSuccess: ignoreMockInDebug ? true : event.lastSuccess,
+        lastMessage: ignoreMockInDebug
+            ? null
+            : (event.lastMessage ?? state.lastMessage),
+        clearMessage: ignoreMockInDebug,
+        lastAnomalyCode: ignoreMockInDebug ? null : normalizedAnomaly,
+        clearAnomaly:
+            ignoreMockInDebug ||
+            (hasExplicitAnomalyKey && normalizedAnomaly == null),
       ),
     );
   }

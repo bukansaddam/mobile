@@ -36,6 +36,13 @@ class GpsAnomalyBanner extends StatelessWidget {
 
         final colors = context.appColors;
         final reason = GpsAnomalyReason.fromCode(state.lastAnomalyCode);
+        final lowerMsg = state.lastMessage?.toLowerCase() ?? '';
+        if (trackingBloc!.isDebugMode &&
+            (reason == GpsAnomalyReason.mockLocation ||
+                lowerMsg.contains('fake gps') ||
+                lowerMsg.contains('lokasi tiruan'))) {
+          return const SizedBox.shrink();
+        }
         final isServiceDisabled = reason == GpsAnomalyReason.serviceDisabled;
         final message =
             (state.lastMessage != null && state.lastMessage!.trim().isNotEmpty)

@@ -296,4 +296,72 @@ void main() {
       expect(bloc.state.hasGpsAnomaly, isFalse);
     },
   );
+
+  testWidgets(
+    'GpsAnomalyBanner & TrackingBloc membersihkan anomali Fake GPS tersimpan saat mode debug dan tetap menampilkannya saat non-debug',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'LAST_TRACKING_ANOMALY': GpsAnomalyReason.mockLocation.code,
+        'LAST_TRACKING_MSG': 'Peringatan: Lokasi tiruan (Fake GPS) terdeteksi.',
+        'LAST_TRACKING_MOCKED': true,
+        'LAST_TRACKING_SUCCESS': false,
+      });
+      final debugPrefs = await SharedPreferences.getInstance();
+      final debugBloc = TrackingBloc(
+        sendLocationUsecase: _FakeSendLocationUsecase(),
+        sharedPreferences: debugPrefs,
+        isDebugMode: true,
+        backgroundService: _FakeBackgroundService(),
+      );
+      addTearDown(debugBloc.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: BlocProvider<TrackingBloc>.value(
+            value: debugBloc,
+            child: const Scaffold(body: GpsAnomalyBanner()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sinyal GPS Perlu Kalibrasi'), findsNothing);
+      expect(debugBloc.state.hasGpsAnomaly, isFalse);
+      expect(debugPrefs.getString('LAST_TRACKING_ANOMALY'), '');
+      expect(debugPrefs.getBool('LAST_TRACKING_MOCKED'), isFalse);
+
+      SharedPreferences.setMockInitialValues({
+        'LAST_TRACKING_ANOMALY': GpsAnomalyReason.mockLocation.code,
+        'LAST_TRACKING_MSG': 'Peringatan: Lokasi tiruan (Fake GPS) terdeteksi.',
+        'LAST_TRACKING_MOCKED': true,
+        'LAST_TRACKING_SUCCESS': false,
+      });
+      final releasePrefs = await SharedPreferences.getInstance();
+      final releaseBloc = TrackingBloc(
+        sendLocationUsecase: _FakeSendLocationUsecase(),
+        sharedPreferences: releasePrefs,
+        isDebugMode: false,
+        backgroundService: _FakeBackgroundService(),
+      );
+      addTearDown(releaseBloc.close);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: BlocProvider<TrackingBloc>.value(
+            value: releaseBloc,
+            child: const Scaffold(body: GpsAnomalyBanner()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sinyal GPS Perlu Kalibrasi'), findsOneWidget);
+      expect(
+        find.text('Peringatan: Lokasi tiruan (Fake GPS) terdeteksi.'),
+        findsOneWidget,
+      );
+    },
+  );
 }

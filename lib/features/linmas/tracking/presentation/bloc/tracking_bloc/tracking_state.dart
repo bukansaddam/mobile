@@ -37,6 +37,7 @@ class TrackingState extends Equatable {
     DateTime? lastSentTime,
     bool? lastSuccess,
     String? lastMessage,
+    bool clearMessage = false,
     String? lastAnomalyCode,
     bool clearAnomaly = false,
     bool? isSending,
@@ -49,7 +50,7 @@ class TrackingState extends Equatable {
       lastAccuracyMeters: lastAccuracyMeters ?? this.lastAccuracyMeters,
       lastSentTime: lastSentTime ?? this.lastSentTime,
       lastSuccess: lastSuccess ?? this.lastSuccess,
-      lastMessage: lastMessage ?? this.lastMessage,
+      lastMessage: clearMessage ? null : (lastMessage ?? this.lastMessage),
       lastAnomalyCode: clearAnomaly
           ? null
           : (lastAnomalyCode ?? this.lastAnomalyCode),
