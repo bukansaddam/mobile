@@ -9,6 +9,7 @@ import 'package:akar/features/linmas/presensi/presentation/pages/presensi_screen
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 
 class _FakePresensiRepository implements PresensiRepository {
   int submitCalls = 0;
@@ -66,6 +67,62 @@ void main() {
       );
       expect(secondSuccess.lastResult?.id, equals('PRS-2'));
       expect(repo.submitCalls, equals(2));
+    });
+
+    test('PresensiBloc meloloskan mock location di debug dan menolak saat enforceMockDetection aktif', () async {
+      final mockedPosition = Position(
+        longitude: 106.8456,
+        latitude: -6.2088,
+        timestamp: DateTime(2026, 11, 24, 16, 30),
+        accuracy: 10,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+        isMocked: true,
+      );
+
+      final debugRepo = _FakePresensiRepository();
+      final debugBloc = PresensiBloc(
+        submitPresensiUsecase: SubmitPresensiUsecase(debugRepo),
+        fetchCurrentPosition: ({required timeLimit}) async => mockedPosition,
+      );
+      addTearDown(debugBloc.close);
+
+      debugBloc.add(const InitPresensiLocationEvent(userName: 'Petugas Debug'));
+      final debugLoaded = await debugBloc.stream.firstWhere(
+        (state) => state.status == PresensiStatus.loaded,
+      );
+      expect(debugLoaded.isLocationMocked, isFalse);
+
+      debugBloc.add(SubmitPresensiEvent());
+      final debugSuccess = await debugBloc.stream.firstWhere(
+        (state) => state.status == PresensiStatus.success,
+      );
+      expect(debugSuccess.lastResult?.id, equals('PRS-1'));
+
+      final releaseRepo = _FakePresensiRepository();
+      final releaseBloc = PresensiBloc(
+        submitPresensiUsecase: SubmitPresensiUsecase(releaseRepo),
+        fetchCurrentPosition: ({required timeLimit}) async => mockedPosition,
+        enforceMockDetection: true,
+      );
+      addTearDown(releaseBloc.close);
+
+      releaseBloc.add(const InitPresensiLocationEvent(userName: 'Petugas Release'));
+      final releaseLoaded = await releaseBloc.stream.firstWhere(
+        (state) => state.status == PresensiStatus.loaded,
+      );
+      expect(releaseLoaded.isLocationMocked, isTrue);
+
+      releaseBloc.add(SubmitPresensiEvent());
+      final releaseFailed = await releaseBloc.stream.firstWhere(
+        (state) => state.status == PresensiStatus.failure,
+      );
+      expect(releaseFailed.errorMessage, contains('Fake GPS'));
+      expect(releaseRepo.submitCalls, equals(0));
     });
 
     testWidgets(

@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:akar/features/linmas/presensi/domain/entities/presensi_entity.dart';
@@ -12,11 +13,14 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
   final SubmitPresensiUsecase submitPresensiUsecase;
   final Future<Position?> Function({required Duration timeLimit})?
   _fetchCurrentPosition;
+  final bool _enforceMockDetection;
 
   PresensiBloc({
     required this.submitPresensiUsecase,
     this._fetchCurrentPosition,
-  }) : super(const PresensiState()) {
+    bool? enforceMockDetection,
+  }) : _enforceMockDetection = enforceMockDetection ?? !kDebugMode,
+       super(const PresensiState()) {
     on<InitPresensiLocationEvent>(_onInitLocation);
     on<UpdatePresensiFieldEvent>(_onUpdateField);
     on<SubmitPresensiEvent>(_onSubmitPresensi);
@@ -81,7 +85,7 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
       if (pos != null) {
         lat = pos.latitude;
         lng = pos.longitude;
-        isMocked = pos.isMocked;
+        isMocked = _enforceMockDetection && pos.isMocked;
       }
 
       if (_fetchCurrentPosition == null) {
@@ -180,8 +184,8 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
     SubmitPresensiEvent event,
     Emitter<PresensiState> emit,
   ) async {
-    // Security Check: Validasi deteksi lokasi tiruan (Fake GPS / Mock Location)
-    if (state.isLocationMocked) {
+    // Security Check: Validasi deteksi lokasi tiruan (Fake GPS / Mock Location) — nonaktif di mode debug
+    if (_enforceMockDetection && state.isLocationMocked) {
       emit(
         state.copyWith(
           status: PresensiStatus.failure,
@@ -201,7 +205,7 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
                 timeLimit: Duration(seconds: 5),
               ),
             );
-      if (livePos != null && livePos.isMocked) {
+      if (_enforceMockDetection && livePos != null && livePos.isMocked) {
         emit(
           state.copyWith(
             status: PresensiStatus.failure,

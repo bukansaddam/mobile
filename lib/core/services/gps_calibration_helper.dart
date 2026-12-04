@@ -156,7 +156,7 @@ class GpsCalibrationHelper {
         longitude <= indonesiaMaxLng;
   }
 
-  /// Memvalidasi satu posisi terhadap mock GPS, (0,0), batas Indonesia, akurasi, dan lonjakan ekstrem.
+  /// Memvalidasi satu posisi terhadap mock GPS (nonaktif di mode debug), (0,0), batas Indonesia, akurasi, dan lonjakan ekstrem.
   static GpsValidationResult validatePosition(
     Position position, {
     double maxAccuracyMeters = defaultMaxAccuracyMeters,
@@ -164,8 +164,9 @@ class GpsCalibrationHelper {
     double? previousLng,
     DateTime? previousTimestamp,
     DateTime? now,
+    bool enforceMockDetection = !kDebugMode,
   }) {
-    if (position.isMocked) {
+    if (enforceMockDetection && position.isMocked) {
       return GpsValidationResult.invalid(GpsAnomalyReason.mockLocation);
     }
 

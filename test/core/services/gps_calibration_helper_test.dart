@@ -62,12 +62,19 @@ void main() {
       expect(nullIsland.reason, GpsAnomalyReason.invalidCoordinates);
     });
 
-    test('menolak lokasi palsu (mock) dan akurasi kasar (> 250m)', () {
-      final mocked = GpsCalibrationHelper.validatePosition(
+    test('menolak lokasi palsu saat enforceMockDetection aktif, meloloskan di debug, dan menolak akurasi kasar (> 250m)', () {
+      final mockedEnforced = GpsCalibrationHelper.validatePosition(
+        _pos(lat: -6.2, lng: 106.8, isMocked: true),
+        enforceMockDetection: true,
+      );
+      expect(mockedEnforced.isValid, isFalse);
+      expect(mockedEnforced.reason, GpsAnomalyReason.mockLocation);
+
+      final mockedInDebug = GpsCalibrationHelper.validatePosition(
         _pos(lat: -6.2, lng: 106.8, isMocked: true),
       );
-      expect(mocked.isValid, isFalse);
-      expect(mocked.reason, GpsAnomalyReason.mockLocation);
+      expect(mockedInDebug.isValid, isTrue);
+      expect(mockedInDebug.reason, GpsAnomalyReason.none);
 
       final coarse = GpsCalibrationHelper.validatePosition(
         _pos(lat: -6.2, lng: 106.8, accuracy: 850.0),
