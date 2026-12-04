@@ -271,5 +271,23 @@ void main() {
       expect(find.text('Patroli Malam RW 09'), findsWidgets);
       expect(find.text('3 anggota'), findsWidgets);
     });
+
+    testWidgets(
+      'Embedded mode omits AppPageBar while keeping search, filters, and new chat action',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: const Scaffold(body: MemberChatListPage(isEmbedded: true)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.text('ASLINMAS Chat'), findsOneWidget);
+        expect(find.byTooltip('Percakapan baru'), findsOneWidget);
+        expect(find.text('Regu Ronda RW 04'), findsOneWidget);
+      },
+    );
   });
 }

@@ -24,7 +24,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 class LinmasProfileScreen extends StatefulWidget {
-  const LinmasProfileScreen({super.key});
+  final ValueChanged<int>? onNavigateToTab;
+
+  const LinmasProfileScreen({super.key, this.onNavigateToTab});
 
   @override
   State<LinmasProfileScreen> createState() => _LinmasProfileScreenState();
@@ -386,6 +388,16 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                         icon: Icons.person_outline_rounded,
                         title: 'Edit Profil Saya',
                         onTap: () => AppRouter.toEditProfile(context),
+                      ),
+                      ProfileMenuItem(
+                        icon: Icons.analytics_outlined,
+                        title: 'Analisis Aktivitas',
+                        onTap: () async {
+                          final targetTab = await AppRouter.toAnalisis(context);
+                          if (targetTab != null && context.mounted) {
+                            widget.onNavigateToTab?.call(targetTab);
+                          }
+                        },
                       ),
                     ],
                   ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/activation_detail_screen.dart';
+import 'package:akar/features/linmas/analisis/presentation/pages/analisis_screen.dart';
 import 'package:akar/features/linmas/data_update/presentation/bloc/data_update_bloc/data_update_bloc.dart';
 import 'package:akar/features/linmas/data_update/presentation/pages/data_update_screen.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
@@ -125,6 +126,7 @@ class AppRouter {
   static const String memberChatList = 'memberChatList';
   static const String memberChatNew = 'memberChatNew';
   static const String memberChatRoom = 'memberChatRoom';
+  static const String analisis = 'analisis';
 
   // Masyarakat Routes
   static const String masyarakatMain = 'masyarakatMain';
@@ -160,6 +162,7 @@ class AppRouter {
   static const String memberChatListPath = '/member-chat';
   static const String memberChatNewPath = '/member-chat/new';
   static const String memberChatRoomPath = '/member-chat/:roomId';
+  static const String analisisPath = '/analisis';
 
   static const String masyarakatMainPath = '/masyarakat/main';
   static const String complaintDetailPath = '/masyarakat/complaint-detail';
@@ -264,6 +267,7 @@ class AppRouter {
         '/initial-survey',
         vouchersPath,
         memberChatListPath,
+        analisisPath,
       ];
 
       final isAttemptingLinmasRoute = linmasOnlyPrefixes.any(
@@ -823,6 +827,12 @@ class AppRouter {
         builder: (context, state) => const MemberChatListPage(),
       ),
       GoRoute(
+        path: analisisPath,
+        name: analisis,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AnalisisScreen(showAppBar: true),
+      ),
+      GoRoute(
         path: memberChatNewPath,
         name: memberChatNew,
         parentNavigatorKey: rootNavigatorKey,
@@ -908,6 +918,10 @@ class AppRouter {
 
   static Future<void> toMemberChatList(BuildContext context) {
     return context.pushNamed(memberChatList);
+  }
+
+  static Future<int?> toAnalisis(BuildContext context) {
+    return context.pushNamed<int>(analisis);
   }
 
   static Future<void> toMemberChatNew(BuildContext context) {

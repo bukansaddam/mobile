@@ -6,10 +6,11 @@ import 'package:akar/core/widgets/custom_app_bar.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_floating_overlay.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/activation_screen.dart';
-import 'package:akar/features/linmas/analisis/presentation/pages/analisis_screen.dart';
 import 'package:akar/features/linmas/home/presentation/pages/home_screen.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/tracking_config_modal.dart';
-import 'package:akar/features/linmas/member_chat/presentation/widgets/member_chat_app_bar_button.dart';
+import 'package:akar/features/linmas/member_chat/presentation/models/member_chat_models.dart';
+import 'package:akar/features/linmas/member_chat/presentation/pages/member_chat_list_page.dart';
+import 'package:akar/features/linmas/member_chat/presentation/state/member_chat_mock_store.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_navigation_helper.dart';
 import 'package:akar/features/profile/presentation/pages/linmas_profile_screen.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
@@ -149,14 +150,6 @@ class _MainScreenState extends State<MainScreen> {
           appBar: CustomAppBar.linmas(
             showNotificationButton: widget.showNotificationButton,
             onLogoTap: _isExclusiveModeActive ? _onLogoTap : null,
-            extraActions: [
-              MemberChatAppBarButton(
-                onPressed: () {
-                  _dismissSurveyIfSubmitted(context);
-                  AppRouter.toMemberChatList(context);
-                },
-              ),
-            ],
             onNotificationPressed: () {
               _dismissSurveyIfSubmitted(context);
               NotificationNavigationHelper.openNotificationCenter(context);
@@ -178,11 +171,7 @@ class _MainScreenState extends State<MainScreen> {
                     icon: Icons.home_rounded,
                     label: 'Home',
                   ),
-                  _buildNavItem(
-                    index: 1,
-                    icon: Icons.analytics_outlined,
-                    label: 'Analisis',
-                  ),
+                  _buildChatNavItem(),
                   const SizedBox(width: 48),
                   _buildNavItem(
                     index: 2,
@@ -264,7 +253,9 @@ class _MainScreenState extends State<MainScreen> {
                               });
                             },
                           ),
-                          AnalisisScreen(
+                          const MemberChatListPage(isEmbedded: true),
+                          const ActivationScreen(),
+                          LinmasProfileScreen(
                             onNavigateToTab: (index) {
                               _dismissSurveyIfSubmitted(context);
                               setState(() {
@@ -272,8 +263,6 @@ class _MainScreenState extends State<MainScreen> {
                               });
                             },
                           ),
-                          const ActivationScreen(),
-                          const LinmasProfileScreen(),
                         ],
                       ),
                     ),
@@ -284,10 +273,29 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  Widget _buildChatNavItem() {
+    return ValueListenableBuilder<List<MemberChatRoom>>(
+      valueListenable: MemberChatMockStore.instance,
+      builder: (context, rooms, _) {
+        final unread = rooms.fold<int>(0, (sum, r) => sum + r.unreadCount);
+        final isSelected = _currentTabIndex == 1;
+        return _buildNavItem(
+          index: 1,
+          icon: isSelected
+              ? Icons.chat_bubble_rounded
+              : Icons.chat_bubble_outline_rounded,
+          label: 'Chat',
+          badgeCount: unread,
+        );
+      },
+    );
+  }
+
   Widget _buildNavItem({
     required int index,
     required IconData icon,
     required String label,
+    int badgeCount = 0,
   }) {
     final colors = context.appColors;
     final isSelected = _currentTabIndex == index;
@@ -307,10 +315,41 @@ class _MainScreenState extends State<MainScreen> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: isSelected ? colors.primary : colors.textMuted,
-              size: 22,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  icon,
+                  color: isSelected ? colors.primary : colors.textMuted,
+                  size: 22,
+                ),
+                if (badgeCount > 0)
+                  Positioned(
+                    right: -8,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.errorSolid,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      constraints: const BoxConstraints(minWidth: 16),
+                      child: Text(
+                        badgeCount > 99 ? '99+' : '$badgeCount',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: colors.onErrorSolid,
+                          height: 1.1,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 2),
             Text(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/activation/presentation/bloc/activation_bloc/activation_bloc.dart';
 import 'package:akar/features/linmas/analisis/presentation/bloc/analisis_bloc/analisis_bloc.dart';
 import 'package:akar/features/linmas/analisis/presentation/widgets/analisis_metric_cards.dart';
@@ -11,8 +12,23 @@ import 'package:akar/features/linmas/analisis/presentation/widgets/category_dist
 
 class AnalisisScreen extends StatelessWidget {
   final ValueChanged<int>? onNavigateToTab;
+  final bool showAppBar;
 
-  const AnalisisScreen({super.key, this.onNavigateToTab});
+  const AnalisisScreen({
+    super.key,
+    this.onNavigateToTab,
+    this.showAppBar = false,
+  });
+
+  void _navigateToPenugasan(BuildContext context) {
+    if (onNavigateToTab != null) {
+      onNavigateToTab!(2);
+      return;
+    }
+    if (showAppBar) {
+      Navigator.of(context).pop<int>(2);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +44,7 @@ class AnalisisScreen extends StatelessWidget {
             final colors = context.appColors;
             return Scaffold(
               backgroundColor: colors.background,
+              appBar: showAppBar ? const AppPageBar(title: 'Analisis') : null,
               body: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
@@ -42,7 +59,7 @@ class AnalisisScreen extends StatelessWidget {
                         context.read<ActivationBloc>().add(
                           SetActivationStatusFilterEvent(status),
                         );
-                        onNavigateToTab?.call(2);
+                        _navigateToPenugasan(context);
                       },
                     ),
                     const SizedBox(height: 20),
@@ -53,7 +70,7 @@ class AnalisisScreen extends StatelessWidget {
                         context.read<ActivationBloc>().add(
                           SetActivationCategoryFilterEvent(category),
                         );
-                        onNavigateToTab?.call(2);
+                        _navigateToPenugasan(context);
                       },
                     ),
                     const SizedBox(height: 20),

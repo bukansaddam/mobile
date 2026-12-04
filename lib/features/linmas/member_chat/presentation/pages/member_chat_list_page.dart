@@ -9,7 +9,9 @@ import 'package:akar/features/linmas/member_chat/presentation/widgets/member_cha
 import 'package:material_ui/material_ui.dart';
 
 class MemberChatListPage extends StatefulWidget {
-  const MemberChatListPage({super.key});
+  final bool isEmbedded;
+
+  const MemberChatListPage({super.key, this.isEmbedded = false});
 
   @override
   State<MemberChatListPage> createState() => _MemberChatListPageState();
@@ -57,47 +59,85 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
 
     return Scaffold(
       backgroundColor: colors.background,
-      appBar: AppPageBar(
-        titleWidget: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              MemberChatMockStore.logoAssetPath,
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Icon(
-                Icons.forum_outlined,
-                size: 22,
-                color: colors.primaryDark,
+      appBar: widget.isEmbedded
+          ? null
+          : AppPageBar(
+              titleWidget: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    MemberChatMockStore.logoAssetPath,
+                    width: 30,
+                    height: 30,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      Icons.forum_outlined,
+                      size: 22,
+                      color: colors.primaryDark,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'ASLINMAS Chat',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.headlineSmall.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                'ASLINMAS Chat',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.headlineSmall.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.bold,
+              actions: [
+                AppBarCircleButton(
+                  onPressed: () => AppRouter.toMemberChatNew(context),
+                  icon: Icons.add_comment_outlined,
+                  tooltip: 'Percakapan baru',
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-        actions: [
-          AppBarCircleButton(
-            onPressed: () => AppRouter.toMemberChatNew(context),
-            icon: Icons.add_comment_outlined,
-            tooltip: 'Percakapan baru',
-          ),
-        ],
-      ),
       body: SafeArea(
         top: false,
         child: Column(
           children: [
+            if (widget.isEmbedded)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      MemberChatMockStore.logoAssetPath,
+                      width: 26,
+                      height: 26,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.forum_outlined,
+                        size: 20,
+                        color: colors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'ASLINMAS Chat',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.headlineSmall.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    AppBarCircleButton(
+                      onPressed: () => AppRouter.toMemberChatNew(context),
+                      icon: Icons.add_comment_outlined,
+                      tooltip: 'Percakapan baru',
+                    ),
+                  ],
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextField(
