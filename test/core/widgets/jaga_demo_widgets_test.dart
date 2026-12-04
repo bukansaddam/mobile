@@ -118,7 +118,7 @@ void main() {
     );
 
     testWidgets(
-      'JagaDetailSheet displays entries and Contoh badge when isSample is true',
+      'JagaDetailSheet displays entries without Contoh badge',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -131,7 +131,7 @@ void main() {
                     child: ElevatedButton(
                       onPressed: () => JagaDetailSheet.show(
                         context,
-                        title: 'Detail Laporan Contoh',
+                        title: 'Detail Laporan Pendidikan',
                         badgeLabel: 'Diproses',
                         badgeForeground: colors.info,
                         badgeBackground: colors.infoLight,
@@ -154,8 +154,8 @@ void main() {
         await tester.tap(find.text('Buka Detail'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Detail Laporan Contoh'), findsOneWidget);
-        expect(find.text('Contoh'), findsOneWidget);
+        expect(find.text('Detail Laporan Pendidikan'), findsOneWidget);
+        expect(find.text('Contoh'), findsNothing);
         expect(find.text('Diproses'), findsOneWidget);
         expect(find.text('SDN 01'), findsOneWidget);
         expect(find.text('Kec. Coblong'), findsOneWidget);

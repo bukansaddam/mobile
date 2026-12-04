@@ -125,7 +125,7 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
             decoration: InputDecoration(
               labelText: 'Catatan (opsional)',
               labelStyle: TextStyle(fontSize: 13, color: colors.textMuted),
-              hintText: 'Contoh: Tukar voucher sembako',
+              hintText: 'Tulis catatan penukaran (opsional)',
               hintStyle: TextStyle(fontSize: 12, color: colors.textHint),
               filled: true,
               fillColor: colors.surface,

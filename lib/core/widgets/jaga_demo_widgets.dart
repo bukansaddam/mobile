@@ -565,12 +565,6 @@ class JagaDetailSheet extends StatelessWidget {
                     foregroundColor: badgeForeground,
                     backgroundColor: badgeBackground,
                   ),
-                  if (isSample)
-                    JagaStatusBadge(
-                      label: 'Contoh',
-                      foregroundColor: colors.warningDark,
-                      backgroundColor: colors.warningLight,
-                    ),
                 ],
               ),
               const SizedBox(height: 10),

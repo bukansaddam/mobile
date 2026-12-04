@@ -3,7 +3,6 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
-import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_points_info_sheet.dart';
@@ -338,18 +337,9 @@ class _CatalogTabView extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      itemCount: catalogItems.length + 1,
+      itemCount: catalogItems.length,
       itemBuilder: (context, index) {
-        if (index == 0) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: JagaPreviewBanner(
-              message:
-                  'Katalog voucher contoh (pratinjau lokal). Penukaran poin akan langsung masuk ke tab Voucher Saya selama sesi ini.',
-            ),
-          );
-        }
-        final item = catalogItems[index - 1];
+        final item = catalogItems[index];
         return VoucherCatalogCard(
           item: item,
           currentPoints: currentPoints,

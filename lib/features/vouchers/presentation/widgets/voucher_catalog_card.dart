@@ -53,11 +53,6 @@ class VoucherCatalogCard extends StatelessWidget {
                 foregroundColor: colors.textSecondary,
                 backgroundColor: colors.surfaceVariant,
               ),
-              JagaStatusBadge(
-                label: 'Contoh',
-                foregroundColor: colors.warningDark,
-                backgroundColor: colors.warningLight,
-              ),
             ],
           ),
           const SizedBox(height: 12),

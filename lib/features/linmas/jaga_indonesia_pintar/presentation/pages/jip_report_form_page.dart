@@ -59,7 +59,7 @@ class _JipReportFormPageState extends State<JipReportFormPage> {
     );
     AppToast.showSuccess(
       context,
-      message: 'Laporan pendidikan berhasil disimpan (pratinjau lokal).',
+      message: 'Laporan pendidikan berhasil dikirim.',
     );
     Navigator.of(context).pop();
   }
@@ -138,7 +138,7 @@ class _JipReportFormPageState extends State<JipReportFormPage> {
               _LabeledFormField(
                 label: 'Nama Sekolah',
                 controller: _schoolController,
-                hintText: 'Contoh: SDN 01 Sukajadi',
+                hintText: 'Masukkan nama sekolah',
                 validator: (value) => (value == null || value.trim().isEmpty)
                     ? 'Nama sekolah wajib diisi'
                     : null,
