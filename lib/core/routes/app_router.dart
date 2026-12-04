@@ -54,6 +54,12 @@ import 'package:akar/features/ai_chat/presentation/pages/ai_chat_page.dart';
 import 'package:akar/features/permissions/data/services/app_permission_service.dart';
 import 'package:akar/features/permissions/presentation/bloc/permission_onboarding_bloc/permission_onboarding_bloc.dart';
 import 'package:akar/features/permissions/presentation/pages/permission_setup_screen.dart';
+import 'package:akar/features/payment/presentation/models/payment_models.dart';
+import 'package:akar/features/payment/presentation/pages/payment_confirm_page.dart';
+import 'package:akar/features/payment/presentation/pages/payment_history_page.dart';
+import 'package:akar/features/payment/presentation/pages/payment_hub_page.dart';
+import 'package:akar/features/payment/presentation/pages/payment_receipt_page.dart';
+import 'package:akar/features/payment/presentation/pages/payment_service_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -90,6 +96,11 @@ class AppRouter {
   static const String notifications = 'notifications';
   static const String vouchers = 'vouchers';
   static const String aiChat = 'aiChat';
+  static const String paymentHub = 'paymentHub';
+  static const String paymentService = 'paymentService';
+  static const String paymentConfirm = 'paymentConfirm';
+  static const String paymentReceipt = 'paymentReceipt';
+  static const String paymentHistory = 'paymentHistory';
 
   // Linmas Routes
   static const String dataUpdate = 'dataUpdate';
@@ -152,6 +163,11 @@ class AppRouter {
   static const String notificationsPath = '/notifications';
   static const String vouchersPath = '/vouchers';
   static const String aiChatPath = '/ai-chat';
+  static const String paymentHubPath = '/pembayaran';
+  static const String paymentServicePath = '/pembayaran/layanan/:serviceId';
+  static const String paymentConfirmPath = '/pembayaran/konfirmasi';
+  static const String paymentReceiptPath = '/pembayaran/struk';
+  static const String paymentHistoryPath = '/pembayaran/riwayat';
 
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -746,6 +762,51 @@ class AppRouter {
         ),
       ),
       GoRoute(
+        path: paymentHubPath,
+        name: paymentHub,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PaymentHubPage(),
+      ),
+      GoRoute(
+        path: paymentServicePath,
+        name: paymentService,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => PaymentServicePage(
+          serviceId: state.pathParameters['serviceId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: paymentConfirmPath,
+        name: paymentConfirm,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final draft = state.extra is PaymentCheckoutDraft
+              ? state.extra as PaymentCheckoutDraft
+              : null;
+          return PaymentConfirmPage(draft: draft);
+        },
+      ),
+      GoRoute(
+        path: paymentReceiptPath,
+        name: paymentReceipt,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final transaction = state.extra is PaymentTransaction
+              ? state.extra as PaymentTransaction
+              : null;
+          return PaymentReceiptPage(
+            transaction: transaction,
+            fromCheckout: state.uri.queryParameters['source'] == 'checkout',
+          );
+        },
+      ),
+      GoRoute(
+        path: paymentHistoryPath,
+        name: paymentHistory,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PaymentHistoryPage(),
+      ),
+      GoRoute(
         path: linmasApplicationPath,
         name: linmasApplication,
         parentNavigatorKey: rootNavigatorKey,
@@ -784,6 +845,35 @@ class AppRouter {
 
   static Future<void> toAiChat(BuildContext context) {
     return context.pushNamed(aiChat);
+  }
+
+  static Future<void> toPaymentHub(BuildContext context) {
+    return context.pushNamed(paymentHub);
+  }
+
+  static Future<void> toPaymentService(BuildContext context, String serviceId) {
+    return context.pushNamed(
+      paymentService,
+      pathParameters: {'serviceId': serviceId},
+    );
+  }
+
+  static Future<void> toPaymentConfirm(
+    BuildContext context,
+    PaymentCheckoutDraft draft,
+  ) {
+    return context.pushNamed(paymentConfirm, extra: draft);
+  }
+
+  static Future<void> toPaymentReceipt(
+    BuildContext context,
+    PaymentTransaction transaction,
+  ) {
+    return context.pushNamed(paymentReceipt, extra: transaction);
+  }
+
+  static Future<void> toPaymentHistory(BuildContext context) {
+    return context.pushNamed(paymentHistory);
   }
 
   static void toMyComplaints(BuildContext context) {

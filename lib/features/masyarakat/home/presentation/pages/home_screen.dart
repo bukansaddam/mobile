@@ -25,6 +25,7 @@ import 'package:akar/features/masyarakat/linmas_application/presentation/bloc/li
 import 'package:akar/features/masyarakat/linmas_application/presentation/widgets/linmas_offer_banner_card.dart';
 import 'package:akar/features/masyarakat/main/presentation/bloc/main_bloc/main_bloc.dart';
 import 'package:akar/features/masyarakat/notification/presentation/pages/disaster_emergency_call_page.dart';
+import 'package:akar/features/payment/presentation/widgets/payment_entry_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -138,6 +139,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ComplaintBannerCard(
                           onCreateComplaint: () =>
                               _openCreateComplaint(context),
+                        ),
+                        const SizedBox(height: 14),
+                        PaymentEntryCard(
+                          onTap: () => AppRouter.toPaymentHub(context),
                         ),
 
                         Builder(
