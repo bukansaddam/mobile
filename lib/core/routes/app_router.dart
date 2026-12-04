@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/activation_detail_screen.dart';
 import 'package:akar/features/linmas/analisis/presentation/pages/analisis_screen.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/jaga_indonesia_pintar_page.dart';
 import 'package:akar/features/linmas/data_update/presentation/bloc/data_update_bloc/data_update_bloc.dart';
 import 'package:akar/features/linmas/data_update/presentation/pages/data_update_screen.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
@@ -127,6 +128,7 @@ class AppRouter {
   static const String memberChatNew = 'memberChatNew';
   static const String memberChatRoom = 'memberChatRoom';
   static const String analisis = 'analisis';
+  static const String jagaIndonesiaPintar = 'jagaIndonesiaPintar';
 
   // Masyarakat Routes
   static const String masyarakatMain = 'masyarakatMain';
@@ -163,6 +165,7 @@ class AppRouter {
   static const String memberChatNewPath = '/member-chat/new';
   static const String memberChatRoomPath = '/member-chat/:roomId';
   static const String analisisPath = '/analisis';
+  static const String jagaIndonesiaPintarPath = '/jaga-indonesia-pintar';
 
   static const String masyarakatMainPath = '/masyarakat/main';
   static const String complaintDetailPath = '/masyarakat/complaint-detail';
@@ -268,6 +271,7 @@ class AppRouter {
         vouchersPath,
         memberChatListPath,
         analisisPath,
+        jagaIndonesiaPintarPath,
       ];
 
       final isAttemptingLinmasRoute = linmasOnlyPrefixes.any(
@@ -833,6 +837,12 @@ class AppRouter {
         builder: (context, state) => const AnalisisScreen(showAppBar: true),
       ),
       GoRoute(
+        path: jagaIndonesiaPintarPath,
+        name: jagaIndonesiaPintar,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const JagaIndonesiaPintarPage(),
+      ),
+      GoRoute(
         path: memberChatNewPath,
         name: memberChatNew,
         parentNavigatorKey: rootNavigatorKey,
@@ -922,6 +932,10 @@ class AppRouter {
 
   static Future<int?> toAnalisis(BuildContext context) {
     return context.pushNamed<int>(analisis);
+  }
+
+  static Future<void> toJagaIndonesiaPintar(BuildContext context) {
+    return context.pushNamed(jagaIndonesiaPintar);
   }
 
   static Future<void> toMemberChatNew(BuildContext context) {

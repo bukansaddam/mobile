@@ -1,3 +1,4 @@
+import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:go_router/go_router.dart';
@@ -135,10 +136,7 @@ class HomeMenuCatalog {
         group: HomeMenuGroup.programJaga,
         onTap: () {
           onBeforeNavigate();
-          AppToast.showInfo(
-            context,
-            message: 'Fitur Jaga Indonesia Pintar sedang disiapkan.',
-          );
+          AppRouter.toJagaIndonesiaPintar(context);
         },
       ),
       HomeMenuItem(
