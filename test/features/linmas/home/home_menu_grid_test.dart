@@ -183,7 +183,7 @@ void main() {
 
   group('HomeMenuGrid & AllServicesSheet', () {
     testWidgets(
-      'renders 6 slots (3x2 with 4px spacing) without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
+      'renders 6 slots (3x2 with 8px spacing) without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
       (tester) async {
         final tapped = <String>[];
 
@@ -204,8 +204,8 @@ void main() {
         final delegate =
             grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
         expect(delegate.crossAxisCount, 3);
-        expect(delegate.crossAxisSpacing, 4);
-        expect(delegate.mainAxisSpacing, 4);
+        expect(delegate.crossAxisSpacing, 8);
+        expect(delegate.mainAxisSpacing, 8);
 
         expect(find.text('Perbarui Posisi'), findsOneWidget);
         expect(find.text('Bank Sampah'), findsOneWidget);

@@ -15,8 +15,8 @@ class HomeMenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final extraTextHeight = ((textScale - 1.0).clamp(0.0, 1.0) * 26.0);
-    final tileExtent = 92.0 + extraTextHeight;
+    final extraTextHeight = ((textScale - 1.0).clamp(0.0, 1.0) * 28.0);
+    final tileExtent = 74.0 + extraTextHeight;
 
     final visibleItems = primaryItems.take(5).toList();
     final totalSlots = visibleItems.length + 1;
@@ -26,8 +26,8 @@ class HomeMenuGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        crossAxisSpacing: 4,
-        mainAxisSpacing: 4,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
         mainAxisExtent: tileExtent,
       ),
       itemCount: totalSlots,
@@ -79,48 +79,65 @@ class _HomeMenuGridTile extends StatelessWidget {
       child: Material(
         color: colors.surface,
         borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colors.border),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  assetPath,
-                  width: 44,
-                  height: 44,
-                  cacheWidth: 168,
-                  cacheHeight: 168,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Icon(
-                    fallbackIcon,
-                    color: fallbackColor,
-                    size: 28,
+          child: Stack(
+            children: [
+              Positioned(
+                right: -12,
+                bottom: -14,
+                child: Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: fallbackColor.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(height: 6),
-                Flexible(
+              ),
+              Positioned(
+                right: HomeMenuCatalog.useIllustrationAssets ? 6 : 9,
+                bottom: HomeMenuCatalog.useIllustrationAssets ? 6 : 9,
+                child: HomeMenuCatalog.useIllustrationAssets
+                    ? Image.asset(
+                        assetPath,
+                        width: 38,
+                        height: 38,
+                        cacheWidth: 168,
+                        cacheHeight: 168,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => Icon(
+                          fallbackIcon,
+                          color: fallbackColor,
+                          size: 24,
+                        ),
+                      )
+                    : Icon(
+                        fallbackIcon,
+                        color: fallbackColor,
+                        size: 24,
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
+                child: Align(
+                  alignment: Alignment.topLeft,
                   child: Text(
                     label,
-                    textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12.5,
                       height: 1.15,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: colors.textPrimary,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

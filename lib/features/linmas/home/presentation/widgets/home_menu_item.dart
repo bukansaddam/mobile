@@ -33,6 +33,8 @@ class HomeMenuItem {
 class HomeMenuCatalog {
   HomeMenuCatalog._();
 
+  // shortcut: sementara pakai Material icon standar; ubah ke true saat aset ilustrasi menu siap dipakai penuh
+  static const bool useIllustrationAssets = false;
   static const String moreIconAsset = 'assets/menu_icons/menu_lainnya.webp';
 
   static List<HomeMenuItem> buildAllItems(

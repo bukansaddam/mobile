@@ -181,21 +181,27 @@ class _IllustratedServiceCard extends StatelessWidget {
                 ),
               ),
               Positioned(
-                right: 8,
-                bottom: 8,
-                child: Image.asset(
-                  item.assetPath,
-                  width: 52,
-                  height: 52,
-                  cacheWidth: 156,
-                  cacheHeight: 156,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Icon(
-                    item.fallbackIcon,
-                    color: item.accentColor,
-                    size: 36,
-                  ),
-                ),
+                right: HomeMenuCatalog.useIllustrationAssets ? 8 : 12,
+                bottom: HomeMenuCatalog.useIllustrationAssets ? 8 : 12,
+                child: HomeMenuCatalog.useIllustrationAssets
+                    ? Image.asset(
+                        item.assetPath,
+                        width: 52,
+                        height: 52,
+                        cacheWidth: 156,
+                        cacheHeight: 156,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => Icon(
+                          item.fallbackIcon,
+                          color: item.accentColor,
+                          size: 36,
+                        ),
+                      )
+                    : Icon(
+                        item.fallbackIcon,
+                        color: item.accentColor,
+                        size: 32,
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
