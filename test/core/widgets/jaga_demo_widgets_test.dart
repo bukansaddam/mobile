@@ -1,10 +1,8 @@
-import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/location_picker_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {

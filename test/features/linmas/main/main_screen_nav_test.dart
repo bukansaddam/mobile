@@ -35,7 +35,7 @@ class _FakeAuthBloc extends Fake implements AuthBloc {
 
 class _FakePanicBloc extends Fake implements PanicBloc {
   @override
-  PanicState get state => PanicInitial();
+  PanicState get state => const PanicInitial();
   @override
   Stream<PanicState> get stream => const Stream.empty();
 }

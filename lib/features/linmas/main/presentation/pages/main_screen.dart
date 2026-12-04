@@ -297,9 +297,11 @@ class _MainScreenState extends State<MainScreen> {
     required String label,
     int badgeCount = 0,
   }) {
-    final colors = context.appColors;
-    final isSelected = _currentTabIndex == index;
-    return InkWell(
+    return _BottomNavItemTile(
+      icon: icon,
+      label: label,
+      isSelected: _currentTabIndex == index,
+      badgeCount: badgeCount,
       onTap: () {
         if (_currentTabIndex == 0 && index != 0) {
           _dismissSurveyIfSubmitted(context);
@@ -308,6 +310,30 @@ class _MainScreenState extends State<MainScreen> {
           _currentTabIndex = index;
         });
       },
+    );
+  }
+}
+
+class _BottomNavItemTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final int badgeCount;
+  final VoidCallback onTap;
+
+  const _BottomNavItemTile({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.badgeCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return InkWell(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
