@@ -16,8 +16,11 @@ import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_b
 import 'package:akar/features/linmas/dashboard/presentation/bloc/member_dashboard_bloc.dart';
 import 'package:akar/features/linmas/dashboard/presentation/bloc/member_dashboard_event.dart';
 import 'package:akar/features/linmas/dashboard/presentation/bloc/member_dashboard_state.dart';
+import 'package:akar/features/linmas/home/presentation/widgets/all_services_sheet.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/bank_sampah_summary_card.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/gps_anomaly_banner.dart';
+import 'package:akar/features/linmas/home/presentation/widgets/home_menu_grid.dart';
+import 'package:akar/features/linmas/home/presentation/widgets/home_menu_item.dart';
 import 'package:akar/features/payment/presentation/widgets/payment_entry_card.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_event.dart';
@@ -221,147 +224,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMenuUtamaSection(BuildContext context) {
-    final colors = context.appColors;
-    final menuItems = [
-      {
-        'title': 'Perbarui Posisi',
-        'subtitle': 'Swafoto & Lokasi',
-        'icon': Icons.co_present_rounded,
-        'color': colors.primary,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('presensi');
-        },
-      },
-      {
-        'title': 'Laporan Harian',
-        'subtitle': 'Catatan & Kegiatan',
-        'icon': Icons.assignment_rounded,
-        'color': colors.indigo,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('rondaMalam');
-        },
-      },
-      {
-        'title': 'Laporan Insidentil',
-        'subtitle': 'Kejadian Lapangan',
-        'icon': Icons.report_problem_rounded,
-        'color': colors.error,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('laporanInsidentil');
-        },
-      },
-      {
-        'title': 'Demografi',
-        'subtitle': 'Tokoh Sekitar',
-        'icon': Icons.badge_rounded,
-        'color': colors.emerald,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('demografi');
-        },
-      },
-      {
-        'title': 'Bank Sampah',
-        'subtitle': 'Laporan & Setor',
-        'icon': Icons.recycling_rounded,
-        'color': colors.info,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('bankSampah');
-        },
-      },
-      {
-        'title': 'Jaga Tanah',
-        'subtitle': 'Laporan Aset Tanah',
-        'icon': Icons.landscape_rounded,
-        'color': colors.earth,
-        'onTap': () {
-          _dismissSurveyIfSubmitted(context);
-          context.pushNamed('jagaTanah');
-        },
-      },
-    ];
+    final allItems = HomeMenuCatalog.buildAllItems(
+      context,
+      onBeforeNavigate: () => _dismissSurveyIfSubmitted(context),
+    );
+    final dailyItems = allItems
+        .where((item) => item.group == HomeMenuGroup.dailyOperations)
+        .toList();
+    final jagaItems = allItems
+        .where((item) => item.group == HomeMenuGroup.programJaga)
+        .toList();
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 1.85,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+    return HomeMenuGrid(
+      primaryItems: allItems.take(7).toList(),
+      onMoreTap: () => AllServicesSheet.show(
+        context,
+        dailyItems: dailyItems,
+        jagaItems: jagaItems,
       ),
-      itemCount: menuItems.length,
-      itemBuilder: (context, index) {
-        final item = menuItems[index];
-        final color = item['color'] as Color;
-
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: item['onTap'] as VoidCallback,
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.shadow,
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          item['icon'] as IconData,
-                          color: color,
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          item['title'] as String,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item['subtitle'] as String,
-                    style: TextStyle(fontSize: 10, color: colors.textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
