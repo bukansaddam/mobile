@@ -39,8 +39,8 @@ void main() {
       );
 
       final topGap = detailRowRect.top - dividerRect.bottom;
-      // Container menggunakan Border.all default 1.0 px di tepi luar kartu.
-      final innerBottomGap = (cardRect.bottom - 1.0) - detailRowRect.bottom;
+      // Bingkai luar kartu: 2.0 px border gold + 4.0 px space = 6.0 px.
+      final innerBottomGap = (cardRect.bottom - 6.0) - detailRowRect.bottom;
 
       expect(topGap, 14.0);
       expect(innerBottomGap, topGap);

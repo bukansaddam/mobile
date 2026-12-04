@@ -72,209 +72,246 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
 
     final photoUrl = widget.userPhotoUrl;
 
+    const onCardPrimary = Colors.white;
+    final onCardSecondary = Colors.white.withValues(alpha: 0.88);
+    final onCardMuted = Colors.white.withValues(alpha: 0.78);
+    final onCardDivider = Colors.white.withValues(alpha: 0.24);
+
     return Container(
       width: double.infinity,
+      padding: const EdgeInsets.all(2.0),
       decoration: BoxDecoration(
-        color: colors.surface,
+        gradient: colors.goldBorderGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.border.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(
-            color: colors.shadow,
-            blurRadius: 16,
-            offset: const Offset(0, 4),
+            color: colors.primary.withValues(alpha: 0.22),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 8.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(4.0),
+        decoration: BoxDecoration(
+          color: colors.background,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: colors.primaryGradient,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 8.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
-                  onTap: widget.onAvatarTap,
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.primary.withValues(alpha: 0.1),
-                      border: Border.all(
-                        color: colors.primary.withValues(alpha: 0.2),
-                      ),
-                    ),
-                    child: ClipOval(
-                      child: photoUrl != null && photoUrl.isNotEmpty
-                          ? AppNetworkImage(
-                              imageUrl: photoUrl,
-                              width: 42,
-                              height: 42,
-                              fit: BoxFit.cover,
-                              errorIcon: Icons.person_rounded,
-                              backgroundColor: Colors.transparent,
-                            )
-                          : Icon(
-                              Icons.person_rounded,
-                              size: 24,
-                              color: colors.primary,
-                            ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: AppTextStyles.titleMedium.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: colors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.phone_android_rounded,
-                            size: 13,
-                            color: colors.primary,
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: widget.onAvatarTap,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: Colors.white,
+                            width: 2,
                           ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              phoneNumber,
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: colors.primary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                        ),
+                        child: ClipOval(
+                          child: photoUrl != null && photoUrl.isNotEmpty
+                              ? AppNetworkImage(
+                                  imageUrl: photoUrl,
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                  errorIcon: Icons.person_rounded,
+                                  backgroundColor: colors.primaryLight,
+                                )
+                              : Container(
+                                  color: colors.primaryLight,
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    Icons.person_rounded,
+                                    size: 24,
+                                    color: colors.primaryDark,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: onCardPrimary,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.phone_android_rounded,
+                                size: 13,
+                                color: onCardSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  phoneNumber,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: onCardSecondary,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
 
-            const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-            Text(
-              'Total Pendapatan Bank Sampah',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colors.textSecondary,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-
-            const SizedBox(height: 4),
-
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
                 Text(
-                  _formatRupiah(widget.totalNilaiRupiah),
-                  style: AppTextStyles.headlineMedium.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    color: colors.textPrimary,
-                    letterSpacing: -0.5,
+                  'Total Pendapatan Bank Sampah',
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: onCardSecondary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(width: 10),
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _isBalanceHidden = !_isBalanceHidden;
-                    });
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: Icon(
-                      _isBalanceHidden
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                      color: colors.textMuted,
+
+                const SizedBox(height: 4),
+
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        _formatRupiah(widget.totalNilaiRupiah),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.headlineMedium.copyWith(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w900,
+                          color: onCardPrimary,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _isBalanceHidden = !_isBalanceHidden;
+                        });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(4.0),
+                        child: Icon(
+                          _isBalanceHidden
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 20,
+                          color: onCardMuted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 6),
+
+                Row(
+                  children: [
+                    Icon(
+                      Icons.recycling_rounded,
+                      size: 14,
+                      color: colors.warningBorder,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Total Sampah Disetor: ',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        fontSize: 12,
+                        color: onCardSecondary,
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        _formatBerat(widget.totalBeratKg),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: onCardPrimary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+                Divider(height: 1, color: onCardDivider),
+                const SizedBox(height: 8),
+
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: widget.onTap,
+                    borderRadius: BorderRadius.circular(10),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Lihat Detail',
+                            style: AppTextStyles.labelMedium.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              color: onCardPrimary,
+                            ),
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: onCardPrimary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-
-            const SizedBox(height: 6),
-
-            Row(
-              children: [
-                Icon(Icons.recycling_rounded, size: 14, color: colors.primary),
-                const SizedBox(width: 4),
-                Text(
-                  'Total Sampah Disetor: ',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 12,
-                    color: colors.textSecondary,
-                  ),
-                ),
-                Text(
-                  _formatBerat(widget.totalBeratKg),
-                  style: AppTextStyles.bodySmall.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: colors.primaryDark,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-            Divider(height: 1, color: colors.divider),
-            const SizedBox(height: 8),
-
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: widget.onTap,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 6,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Lihat Detail',
-                        style: AppTextStyles.labelMedium.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: colors.primary,
-                        ),
-                      ),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: colors.primary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

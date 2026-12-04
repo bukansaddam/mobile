@@ -216,6 +216,19 @@ class AppColorScheme extends ThemeExtension<AppColorScheme> {
         : const [Color(0xFF0D8E34), Color(0xFF114C30)],
   );
 
+  /// Gradien border emas metalik selaras bingkai logo resmi LINMAS.
+  LinearGradient get goldBorderGradient => const LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFFFDE047),
+      Color(0xFFD97706),
+      Color(0xFFFACC15),
+      Color(0xFF92400E),
+    ],
+    stops: [0.0, 0.35, 0.7, 1.0],
+  );
+
   @override
   AppColorScheme copyWith({
     Brightness? brightness,
