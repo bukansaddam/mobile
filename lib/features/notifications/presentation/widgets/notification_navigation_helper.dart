@@ -45,6 +45,11 @@ class NotificationNavigationHelper {
         return;
       }
 
+      if (!isMember && item.isPipAssistance) {
+        await router.pushNamed(AppRouter.jagaIndonesiaPintar);
+        return;
+      }
+
       final reportId = item.resolvedReportId;
       if (item.isJagaTanah && !isMember && reportId != null) {
         await router.pushNamed(AppRouter.jagaTanahDetail, extra: reportId);

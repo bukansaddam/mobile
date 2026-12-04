@@ -165,5 +165,29 @@ void main() {
       expect(model.isEscalation, isFalse);
       expect(model.resolvedReportId, '991');
     });
+
+    test('recognizes PIP assistance notifications by kind, type, or actionUrl', () {
+      final byKind = AppNotificationModel.fromJson(const {
+        'id': 'pip-1',
+        'type': 'pip_assistance',
+        'data': {
+          'kind': 'pip_eligibility_offer',
+          'title': 'Bantuan PIP Anak Petugas',
+          'body': 'Klik lanjutkan untuk melengkapi data anak.',
+        },
+      });
+      final byUrl = AppNotificationModel.fromJson(const {
+        'id': 'pip-2',
+        'type': 'general',
+        'data': {
+          'title': 'SK PIP Terbit',
+          'body': 'Surat Keputusan PIP telah keluar.',
+          'action_url': 'https://akaraslinmas.id/jaga-indonesia-pintar',
+        },
+      });
+
+      expect(byKind.isPipAssistance, isTrue);
+      expect(byUrl.isPipAssistance, isTrue);
+    });
   });
 }

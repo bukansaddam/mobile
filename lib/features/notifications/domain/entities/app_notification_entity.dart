@@ -86,6 +86,13 @@ class AppNotificationEntity extends Equatable {
       type == 'linmas_application_status' ||
       (actionUrl?.contains('linmas-application') ?? false);
 
+  bool get isPipAssistance =>
+      kind.startsWith('pip_') ||
+      type.startsWith('pip_') ||
+      kind == 'jaga_indonesia_pintar' ||
+      type == 'jaga_indonesia_pintar' ||
+      (actionUrl?.contains('jaga-indonesia-pintar') ?? false);
+
   /// Mengambil ID laporan dari field eksplisit maupun path [actionUrl].
   String? get resolvedReportId {
     if (reportId != null && reportId!.trim().isNotEmpty) {
