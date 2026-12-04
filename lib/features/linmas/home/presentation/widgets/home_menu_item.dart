@@ -112,6 +112,20 @@ class HomeMenuCatalog {
         },
       ),
       HomeMenuItem(
+        id: 'pembayaran',
+        title: 'Layanan Pembayaran',
+        shortTitle: 'Pembayaran',
+        subtitle: 'Tagihan & Transaksi',
+        assetPath: 'assets/menu_icons/menu_pembayaran.webp',
+        fallbackIcon: Icons.account_balance_wallet_rounded,
+        accentColor: colors.primary,
+        group: HomeMenuGroup.dailyOperations,
+        onTap: () {
+          onBeforeNavigate();
+          AppRouter.toPaymentHub(context);
+        },
+      ),
+      HomeMenuItem(
         id: 'jaga_tanah',
         title: 'Jaga Tanah',
         shortTitle: 'Jaga Tanah',

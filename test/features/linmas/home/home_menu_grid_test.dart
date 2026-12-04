@@ -68,6 +68,17 @@ void main() {
         onTap: () => tappedIds.add('bank_sampah'),
       ),
       HomeMenuItem(
+        id: 'pembayaran',
+        title: 'Layanan Pembayaran',
+        shortTitle: 'Pembayaran',
+        subtitle: 'Tagihan & Transaksi',
+        assetPath: 'assets/menu_icons/menu_pembayaran.webp',
+        fallbackIcon: Icons.account_balance_wallet_rounded,
+        accentColor: colors.primary,
+        group: HomeMenuGroup.dailyOperations,
+        onTap: () => tappedIds.add('pembayaran'),
+      ),
+      HomeMenuItem(
         id: 'jaga_tanah',
         title: 'Jaga Tanah',
         shortTitle: 'Jaga Tanah',
@@ -190,7 +201,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Perbarui Posisi'), findsOneWidget);
-        expect(find.text('Jaga Indo Pintar'), findsOneWidget);
+        expect(find.text('Pembayaran'), findsOneWidget);
+        expect(find.text('Jaga Tanah'), findsOneWidget);
         expect(find.text('Lainnya'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
@@ -230,6 +242,7 @@ void main() {
 
         expect(find.text('Semua Layanan'), findsOneWidget);
         expect(find.text('Operasional Harian'), findsOneWidget);
+        expect(find.text('Layanan Pembayaran'), findsOneWidget);
         expect(find.text('Program Jaga'), findsOneWidget);
         expect(find.text('Jaga Budidaya Ikan'), findsOneWidget);
         expect(find.text('Jaga Incinerator'), findsOneWidget);

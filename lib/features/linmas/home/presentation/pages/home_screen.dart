@@ -1,6 +1,5 @@
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/offline/widgets/offline_status_banner.dart';
-import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
@@ -21,7 +20,6 @@ import 'package:akar/features/linmas/home/presentation/widgets/bank_sampah_summa
 import 'package:akar/features/linmas/home/presentation/widgets/gps_anomaly_banner.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_grid.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_item.dart';
-import 'package:akar/features/payment/presentation/widgets/payment_entry_card.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_event.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_state.dart';
@@ -167,14 +165,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                       _buildMenuUtamaSection(context),
-                      const SizedBox(height: 12),
-                      PaymentEntryCard(
-                        onTap: () {
-                          _dismissSurveyIfSubmitted(context);
-                          AppRouter.toPaymentHub(context);
-                        },
-                      ),
-
                       const SizedBox(height: 12),
                       const PengumumanBannerSlider(),
                       const SizedBox(height: 8),
