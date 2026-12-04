@@ -10,14 +10,16 @@ import 'package:akar/features/vouchers/domain/usecases/get_my_vouchers_usecase.d
 import 'package:akar/features/vouchers/domain/usecases/redeem_voucher_usecase.dart';
 import 'package:akar/features/vouchers/presentation/bloc/redeem_voucher_bloc/redeem_voucher_bloc.dart';
 import 'package:akar/features/vouchers/presentation/bloc/voucher_list_bloc/voucher_list_bloc.dart';
+import 'package:akar/features/vouchers/presentation/models/voucher_catalog_models.dart';
 import 'package:akar/features/vouchers/presentation/pages/voucher_page.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_card.dart';
+import 'package:akar/features/vouchers/presentation/widgets/voucher_catalog_card.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_detail_dialog.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_redeem_dialog.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_summary_card.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _FakeVoucherRepository implements VoucherRepository {
   final Map<VoucherStatus, List<VoucherEntity>> data = {
@@ -112,12 +114,13 @@ void main() {
     await initializeDateFormatting('id_ID');
   });
 
-  group('VoucherPage Widget & Integration Tests', () {
+  group('VoucherPage Catalog & My Vouchers Tests', () {
     late _FakeVoucherRepository fakeRepo;
     late GetMyVouchersUsecase getMyVouchers;
     late RedeemVoucherUsecase redeemVoucher;
 
     setUp(() {
+      VoucherCatalogDemoStore.instance.resetForTest();
       fakeRepo = _FakeVoucherRepository();
       getMyVouchers = GetMyVouchersUsecase(fakeRepo);
       redeemVoucher = RedeemVoucherUsecase(fakeRepo);
@@ -150,71 +153,42 @@ void main() {
       );
     }
 
-    testWidgets('renders VoucherPage in Light and Dark mode without errors', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      'renders 2 tabs (Katalog & Voucher Saya) without hardcoded 100 Poin rule in Light and Dark mode',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(createTestWidget(mode: ThemeMode.light));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestWidget(mode: ThemeMode.light));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Poin & Voucher'), findsOneWidget);
-      expect(find.byType(VoucherSummaryCard), findsOneWidget);
-      expect(find.text('250 Poin'), findsWidgets);
-      expect(find.text('VCR-AKTIF-01'), findsOneWidget);
+        expect(find.text('Poin & Voucher'), findsOneWidget);
+        expect(find.byType(VoucherSummaryCard), findsOneWidget);
+        expect(find.text('250 Poin'), findsWidgets);
+        expect(find.text('Katalog'), findsOneWidget);
+        expect(find.text('Voucher Saya'), findsOneWidget);
+        expect(find.text('100 Poin = 1 Voucher'), findsNothing);
+        expect(find.text('Tukar 100 Poin'), findsNothing);
 
-      await tester.pumpWidget(createTestWidget(mode: ThemeMode.dark));
-      await tester.pumpAndSettle();
-      expect(find.text('Poin & Voucher'), findsOneWidget);
-    });
+        expect(find.byType(VoucherCatalogCard), findsWidgets);
+        expect(find.text('50 Poin'), findsOneWidget);
+        expect(find.text('120 Poin'), findsOneWidget);
 
-    testWidgets('switches between Aktif and Riwayat tabs and filters', (
-      tester,
-    ) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(find.text('300 Poin'), findsOneWidget);
+        expect(find.text('Kurang 50 poin'), findsOneWidget);
 
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      expect(find.text('VCR-AKTIF-01'), findsOneWidget);
-
-      // Switch to Riwayat tab
-      await tester.tap(find.text('Riwayat'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('VCR-USED-01'), findsOneWidget);
-
-      // Switch to Kedaluwarsa sub-filter
-      await tester.tap(find.text('Kedaluwarsa'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('VCR-EXP-01'), findsOneWidget);
-    });
-
-    testWidgets('tapping card opens VoucherDetailDialog', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(VoucherCard).first);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(VoucherDetailDialog), findsOneWidget);
-      expect(find.text('KODE VOUCHER'), findsOneWidget);
-      expect(find.text('VCR-AKTIF-01'), findsWidgets);
-
-      await tester.ensureVisible(find.text('Tutup'));
-      await tester.tap(find.text('Tutup'));
-      await tester.pumpAndSettle();
-      expect(find.byType(VoucherDetailDialog), findsNothing);
-    });
+        await tester.pumpWidget(createTestWidget(mode: ThemeMode.dark));
+        await tester.pumpAndSettle();
+        expect(find.text('Poin & Voucher'), findsOneWidget);
+      },
+    );
 
     testWidgets(
-      'redeem flow: opens dialog, submits, shows success dialog and updates points',
+      'switches to Voucher Saya tab, filters Aktif/Terpakai/Kedaluwarsa, and opens detail',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(390, 844));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -222,35 +196,75 @@ void main() {
         await tester.pumpWidget(createTestWidget());
         await tester.pumpAndSettle();
 
-        // Tap Tukar 100 Poin button
-        await tester.tap(find.text('Tukar 100 Poin'));
+        await tester.tap(find.text('Voucher Saya'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(VoucherRedeemDialog), findsOneWidget);
-        expect(find.text('Tukar Poin ke Voucher'), findsOneWidget);
-
-        // Enter notes
-        await tester.enterText(find.byType(TextField), 'Untuk beli sembako');
-        await tester.pump();
-
-        // Tap Tukar Sekarang
-        await tester.ensureVisible(find.text('Tukar Sekarang'));
-        await tester.tap(find.text('Tukar Sekarang'));
+        expect(find.text('VCR-AKTIF-01'), findsOneWidget);
+        await tester.tap(find.byType(VoucherCard).first);
         await tester.pumpAndSettle();
-
-        // Success dialog appears
         expect(find.byType(VoucherDetailDialog), findsOneWidget);
-        expect(find.text('Voucher Berhasil Ditukar'), findsOneWidget);
-        expect(find.text('VCR-NEW-999'), findsWidgets);
 
-        // Close dialog
         await tester.ensureVisible(find.text('Tutup'));
         await tester.tap(find.text('Tutup'));
         await tester.pumpAndSettle();
 
-        // New voucher is on list and points reduced
-        expect(find.text('VCR-NEW-999'), findsOneWidget);
-        expect(find.text('150 Poin'), findsWidgets);
+        await tester.tap(find.text('Terpakai'));
+        await tester.pumpAndSettle();
+        expect(find.text('VCR-USED-01'), findsOneWidget);
+
+        await tester.tap(find.text('Kedaluwarsa'));
+        await tester.pumpAndSettle();
+        expect(find.text('VCR-EXP-01'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'redeeming a 120-point catalog voucher deducts points, shows detail dialog, and adds to Voucher Saya Aktif',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(createTestWidget());
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(NestedScrollView), const Offset(0, -250));
+        await tester.pumpAndSettle();
+        final card120 = find.ancestor(
+          of: find.text('120 Poin'),
+          matching: find.byType(VoucherCatalogCard),
+        );
+        final tukarButton = find.descendant(
+          of: card120,
+          matching: find.widgetWithText(ElevatedButton, 'Tukar'),
+        );
+        await tester.tap(tukarButton);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(VoucherRedeemDialog), findsOneWidget);
+        expect(find.text('-120 Poin'), findsOneWidget);
+        expect(find.text('130 Poin'), findsWidgets);
+
+        await tester.enterText(find.byType(TextField), 'Beli paket sembako');
+        await tester.pump();
+
+        await tester.ensureVisible(find.text('Tukar Sekarang'));
+        await tester.tap(find.text('Tukar Sekarang'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(VoucherDetailDialog), findsOneWidget);
+        expect(find.text('Voucher Berhasil Ditukar'), findsOneWidget);
+
+        await tester.ensureVisible(find.text('Tutup'));
+        await tester.tap(find.text('Tutup'));
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(NestedScrollView), const Offset(0, 300));
+        await tester.pumpAndSettle();
+        expect(find.text('130 Poin'), findsWidgets);
+
+        await tester.tap(find.text('Voucher Saya'));
+        await tester.pumpAndSettle();
+        expect(find.text('Beli paket sembako'), findsOneWidget);
       },
     );
 

@@ -1,27 +1,28 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
+import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_points_info_sheet.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_entity.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_status.dart';
-import 'package:akar/features/vouchers/domain/entities/voucher_summary_entity.dart';
 import 'package:akar/features/vouchers/presentation/bloc/redeem_voucher_bloc/redeem_voucher_bloc.dart';
 import 'package:akar/features/vouchers/presentation/bloc/voucher_list_bloc/voucher_list_bloc.dart';
+import 'package:akar/features/vouchers/presentation/models/voucher_catalog_models.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_card.dart';
+import 'package:akar/features/vouchers/presentation/widgets/voucher_catalog_card.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_detail_dialog.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_empty_view.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_error_view.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_redeem_dialog.dart';
 import 'package:akar/features/vouchers/presentation/widgets/voucher_summary_card.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Halaman utama daftar voucher dan penukaran poin.
+/// Halaman utama katalog penukaran poin dan daftar voucher milik pengguna.
 class VoucherPage extends StatefulWidget {
   final int initialPoints;
   final bool isOfficer;
@@ -45,8 +46,9 @@ class _VoucherPageState extends State<VoucherPage>
   late final VoucherListBloc _voucherListBloc;
   late final RedeemVoucherBloc _redeemVoucherBloc;
   late final TabController _tabController;
-  late final ScrollController _activeScrollController;
-  late final ScrollController _historyScrollController;
+  late final ScrollController _myVouchersScrollController;
+
+  VoucherStatus _myVoucherFilter = VoucherStatus.active;
 
   @override
   void initState() {
@@ -55,11 +57,9 @@ class _VoucherPageState extends State<VoucherPage>
     _redeemVoucherBloc = widget.redeemVoucherBloc ?? sl<RedeemVoucherBloc>();
 
     _tabController = TabController(length: 2, vsync: this);
-    _activeScrollController = ScrollController();
-    _historyScrollController = ScrollController();
+    _myVouchersScrollController = ScrollController();
 
-    _activeScrollController.addListener(_onActiveScroll);
-    _historyScrollController.addListener(_onHistoryScroll);
+    _myVouchersScrollController.addListener(_onMyVouchersScroll);
     _tabController.addListener(_onTabChanged);
 
     if (widget.initialPoints > 0) {
@@ -74,12 +74,9 @@ class _VoucherPageState extends State<VoucherPage>
   @override
   void dispose() {
     _tabController.removeListener(_onTabChanged);
-    _activeScrollController.removeListener(_onActiveScroll);
-    _historyScrollController.removeListener(_onHistoryScroll);
-
+    _myVouchersScrollController.removeListener(_onMyVouchersScroll);
     _tabController.dispose();
-    _activeScrollController.dispose();
-    _historyScrollController.dispose();
+    _myVouchersScrollController.dispose();
 
     if (widget.voucherListBloc == null) {
       _voucherListBloc.close();
@@ -93,85 +90,87 @@ class _VoucherPageState extends State<VoucherPage>
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
     if (_tabController.index == 1) {
-      final currentFilter = _voucherListBloc.state.historyFilter;
-      final bucket = _voucherListBloc.state.buckets[currentFilter];
-      if (bucket == null || !bucket.hasLoaded) {
-        _voucherListBloc.add(FetchVouchersEvent(status: currentFilter));
-      }
+      _ensureBucketLoaded(_myVoucherFilter);
     }
   }
 
-  void _onActiveScroll() {
-    if (!_activeScrollController.hasClients) return;
-    final pos = _activeScrollController.position;
+  void _ensureBucketLoaded(VoucherStatus status) {
+    final bucket = _voucherListBloc.state.buckets[status];
+    if (bucket == null || !bucket.hasLoaded) {
+      _voucherListBloc.add(FetchVouchersEvent(status: status));
+    }
+  }
+
+  void _onMyVouchersScroll() {
+    if (!_myVouchersScrollController.hasClients) return;
+    final pos = _myVouchersScrollController.position;
     if (pos.pixels >= pos.maxScrollExtent - 200) {
-      _voucherListBloc.add(
-        const LoadMoreVouchersEvent(status: VoucherStatus.active),
-      );
+      _voucherListBloc.add(LoadMoreVouchersEvent(status: _myVoucherFilter));
     }
   }
 
-  void _onHistoryScroll() {
-    if (!_historyScrollController.hasClients) return;
-    final pos = _historyScrollController.position;
-    if (pos.pixels >= pos.maxScrollExtent - 200) {
-      _voucherListBloc.add(
-        LoadMoreVouchersEvent(status: _voucherListBloc.state.historyFilter),
+  Future<void> _handleCatalogRedeemTap(
+    VoucherCatalogItem catalogItem,
+    int effectivePoints,
+  ) async {
+    final result = await VoucherRedeemDialog.show(
+      context,
+      currentPoints: effectivePoints,
+      catalogItem: catalogItem,
+    );
+    if (!mounted || result == null || !result.confirmed) return;
+
+    final voucher = VoucherCatalogDemoStore.instance.redeemCatalogItem(
+      item: catalogItem,
+      currentDisplayedPoints: effectivePoints,
+      notes: result.notes,
+    );
+    if (voucher == null) {
+      AppToast.showError(
+        context,
+        message: 'Poin tidak mencukupi atau kuota voucher telah habis.',
       );
+      return;
     }
-  }
 
-  Future<void> _handleRedeemTap(VoucherSummaryEntity summary) async {
-    final result = await VoucherRedeemDialog.show(context, summary: summary);
-
-    if (result != null && result.confirmed) {
-      _redeemVoucherBloc.add(SubmitRedeemVoucherEvent(notes: result.notes));
-    }
+    final remaining = (effectivePoints - catalogItem.pointsCost).clamp(0, 1 << 30);
+    await VoucherDetailDialog.show(
+      context,
+      voucher: voucher,
+      isNewlyRedeemed: true,
+      remainingPoints: remaining,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final demoStore = VoucherCatalogDemoStore.instance;
 
     return MultiBlocProvider(
       providers: [
         BlocProvider<VoucherListBloc>.value(value: _voucherListBloc),
         BlocProvider<RedeemVoucherBloc>.value(value: _redeemVoucherBloc),
       ],
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<RedeemVoucherBloc, RedeemVoucherState>(
-            listener: (context, state) {
-              if (state is RedeemVoucherSuccess) {
-                _voucherListBloc.add(SyncVoucherAfterRedeemEvent(state.result));
-
-                try {
-                  context.read<ProfileBloc>().add(GetProfileEvent());
-                } catch (_) {}
-
-                VoucherDetailDialog.show(
-                  context,
-                  voucher: state.result.voucher,
-                  isNewlyRedeemed: true,
-                  remainingPoints: state.result.remainingPoints,
-                );
-
-                _redeemVoucherBloc.add(const ResetRedeemVoucherEvent());
-              } else if (state is RedeemVoucherFailure) {
-                AppToast.showError(context, message: state.message);
-                if (state.statusCode == 422) {
-                  _voucherListBloc.add(
-                    const FetchVouchersEvent(
-                      status: VoucherStatus.active,
-                      isRefresh: true,
-                    ),
-                  );
-                }
-                _redeemVoucherBloc.add(const ResetRedeemVoucherEvent());
-              }
-            },
-          ),
-        ],
+      child: BlocListener<RedeemVoucherBloc, RedeemVoucherState>(
+        listener: (context, state) {
+          if (state is RedeemVoucherSuccess) {
+            _voucherListBloc.add(SyncVoucherAfterRedeemEvent(state.result));
+            try {
+              context.read<ProfileBloc>().add(GetProfileEvent());
+            } catch (_) {}
+            VoucherDetailDialog.show(
+              context,
+              voucher: state.result.voucher,
+              isNewlyRedeemed: true,
+              remainingPoints: state.result.remainingPoints,
+            );
+            _redeemVoucherBloc.add(const ResetRedeemVoucherEvent());
+          } else if (state is RedeemVoucherFailure) {
+            AppToast.showError(context, message: state.message);
+            _redeemVoucherBloc.add(const ResetRedeemVoucherEvent());
+          }
+        },
         child: Scaffold(
           backgroundColor: colors.background,
           appBar: AppPageBar(
@@ -179,14 +178,24 @@ class _VoucherPageState extends State<VoucherPage>
             actions: [
               BlocBuilder<VoucherListBloc, VoucherListState>(
                 builder: (context, state) {
-                  return AppBarCircleButton(
-                    icon: Icons.info_outline_rounded,
-                    tooltip: 'Info Poin',
-                    onPressed: () {
-                      ProfilePointsInfoSheet.show(
-                        context,
-                        points: state.displayedPoints,
-                        isOfficer: widget.isOfficer,
+                  return ValueListenableBuilder<int>(
+                    valueListenable: demoStore.spentPointsNotifier,
+                    builder: (context, spentPoints, _) {
+                      final effectivePoints =
+                          (state.displayedPoints - spentPoints).clamp(
+                            0,
+                            1 << 30,
+                          );
+                      return AppBarCircleButton(
+                        icon: Icons.info_outline_rounded,
+                        tooltip: 'Info Poin',
+                        onPressed: () {
+                          ProfilePointsInfoSheet.show(
+                            context,
+                            points: effectivePoints,
+                            isOfficer: widget.isOfficer,
+                          );
+                        },
                       );
                     },
                   );
@@ -196,75 +205,113 @@ class _VoucherPageState extends State<VoucherPage>
           ),
           body: BlocBuilder<VoucherListBloc, VoucherListState>(
             builder: (context, listState) {
-              final summary =
-                  listState.summary ??
-                  VoucherSummaryEntity(
-                    currentPoints: listState.displayedPoints,
-                    voucherPointCost: 100,
-                    canRedeem: listState.displayedPoints >= 100,
-                    redeemableCount: listState.displayedPoints ~/ 100,
-                  );
+              return ValueListenableBuilder<int>(
+                valueListenable: demoStore.spentPointsNotifier,
+                builder: (context, spentPoints, _) {
+                  final effectivePoints =
+                      (listState.displayedPoints - spentPoints).clamp(
+                        0,
+                        1 << 30,
+                      );
 
-              return BlocBuilder<RedeemVoucherBloc, RedeemVoucherState>(
-                builder: (context, redeemState) {
-                  final isSubmitting = redeemState is RedeemVoucherSubmitting;
+                  return ValueListenableBuilder<List<VoucherCatalogItem>>(
+                    valueListenable: demoStore.catalogNotifier,
+                    builder: (context, catalogItems, _) {
+                      final availableCount = catalogItems
+                          .where((item) => item.quotaRemaining > 0)
+                          .length;
+                      final affordableCount = catalogItems
+                          .where(
+                            (item) =>
+                                item.quotaRemaining > 0 &&
+                                effectivePoints >= item.pointsCost,
+                          )
+                          .length;
 
-                  return NestedScrollView(
-                    headerSliverBuilder: (context, innerBoxIsScrolled) {
-                      return [
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                            child: VoucherSummaryCard(
-                              summary: summary,
-                              isSubmitting: isSubmitting,
-                              onRedeemTap: () => _handleRedeemTap(summary),
-                            ),
-                          ),
-                        ),
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: colors.surfaceVariant,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: TabBar(
-                                controller: _tabController,
-                                indicator: BoxDecoration(
-                                  color: colors.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                indicatorSize: TabBarIndicatorSize.tab,
-                                dividerColor: Colors.transparent,
-                                labelColor: colors.onPrimary,
-                                unselectedLabelColor: colors.textSecondary,
-                                labelStyle: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                unselectedLabelStyle: const TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                tabs: const [
-                                  Tab(text: 'Aktif'),
-                                  Tab(text: 'Riwayat'),
-                                ],
+                      return NestedScrollView(
+                        headerSliverBuilder: (context, _) => [
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                              child: VoucherSummaryCard(
+                                currentPoints: effectivePoints,
+                                availableCatalogCount: availableCount,
+                                affordableCatalogCount: affordableCount,
                               ),
                             ),
                           ),
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: colors.surfaceVariant,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: TabBar(
+                                  controller: _tabController,
+                                  indicator: BoxDecoration(
+                                    color: colors.primary,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  indicatorSize: TabBarIndicatorSize.tab,
+                                  dividerColor: Colors.transparent,
+                                  labelColor: colors.onPrimary,
+                                  unselectedLabelColor: colors.textSecondary,
+                                  labelStyle: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  unselectedLabelStyle: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  tabs: const [
+                                    Tab(text: 'Katalog'),
+                                    Tab(text: 'Voucher Saya'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                        body: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _CatalogTabView(
+                              catalogItems: catalogItems,
+                              currentPoints: effectivePoints,
+                              onRedeemTap: (item) => _handleCatalogRedeemTap(
+                                item,
+                                effectivePoints,
+                              ),
+                            ),
+                            _MyVouchersTabView(
+                              listState: listState,
+                              selectedFilter: _myVoucherFilter,
+                              scrollController: _myVouchersScrollController,
+                              onFilterChanged: (status) {
+                                setState(() => _myVoucherFilter = status);
+                                _ensureBucketLoaded(status);
+                              },
+                              onRefresh: () async {
+                                _voucherListBloc.add(
+                                  FetchVouchersEvent(
+                                    status: _myVoucherFilter,
+                                    isRefresh: true,
+                                  ),
+                                );
+                              },
+                              onVoucherTap: (voucher) =>
+                                  VoucherDetailDialog.show(
+                                    context,
+                                    voucher: voucher,
+                                  ),
+                            ),
+                          ],
                         ),
-                      ];
+                      );
                     },
-                    body: TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildActiveTab(context, listState, colors),
-                        _buildHistoryTab(context, listState, colors),
-                      ],
-                    ),
                   );
                 },
               );
@@ -274,190 +321,181 @@ class _VoucherPageState extends State<VoucherPage>
       ),
     );
   }
+}
 
-  Widget _buildActiveTab(
-    BuildContext context,
-    VoucherListState state,
-    AppColorScheme colors,
-  ) {
-    final bucket = state.activeBucket;
+class _CatalogTabView extends StatelessWidget {
+  final List<VoucherCatalogItem> catalogItems;
+  final int currentPoints;
+  final ValueChanged<VoucherCatalogItem> onRedeemTap;
 
-    if (bucket.isInitialLoading && bucket.items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: ReportCardShimmerList(itemCount: 4),
-      );
-    }
+  const _CatalogTabView({
+    required this.catalogItems,
+    required this.currentPoints,
+    required this.onRedeemTap,
+  });
 
-    if (bucket.errorMessage != null && bucket.items.isEmpty) {
-      return VoucherErrorView(
-        message: bucket.errorMessage!,
-        onRetry: () => _voucherListBloc.add(
-          const FetchVouchersEvent(
-            status: VoucherStatus.active,
-            isRefresh: true,
-          ),
-        ),
-      );
-    }
-
-    return RefreshIndicator(
-      color: colors.primary,
-      onRefresh: () async {
-        _voucherListBloc.add(
-          const FetchVouchersEvent(
-            status: VoucherStatus.active,
-            isRefresh: true,
-          ),
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      itemCount: catalogItems.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: JagaPreviewBanner(
+              message:
+                  'Katalog voucher contoh (pratinjau lokal). Penukaran poin akan langsung masuk ke tab Voucher Saya selama sesi ini.',
+            ),
+          );
+        }
+        final item = catalogItems[index - 1];
+        return VoucherCatalogCard(
+          item: item,
+          currentPoints: currentPoints,
+          onRedeemTap: () => onRedeemTap(item),
         );
       },
-      child: bucket.items.isEmpty
-          ? const VoucherEmptyView(status: VoucherStatus.active)
-          : ListView.builder(
-              controller: _activeScrollController,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: bucket.items.length + (bucket.isLoadingMore ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index >= bucket.items.length) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          colors.primary,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                final voucher = bucket.items[index];
-                return VoucherCard(
-                  voucher: voucher,
-                  onTap: () => _showDetail(voucher),
-                );
-              },
-            ),
     );
   }
+}
 
-  Widget _buildHistoryTab(
-    BuildContext context,
-    VoucherListState state,
-    AppColorScheme colors,
-  ) {
-    final currentFilter = state.historyFilter;
-    final bucket = state.currentHistoryBucket;
+class _MyVouchersTabView extends StatelessWidget {
+  final VoucherListState listState;
+  final VoucherStatus selectedFilter;
+  final ScrollController scrollController;
+  final ValueChanged<VoucherStatus> onFilterChanged;
+  final Future<void> Function() onRefresh;
+  final ValueChanged<VoucherEntity> onVoucherTap;
+
+  const _MyVouchersTabView({
+    required this.listState,
+    required this.selectedFilter,
+    required this.scrollController,
+    required this.onFilterChanged,
+    required this.onRefresh,
+    required this.onVoucherTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final bucket =
+        listState.buckets[selectedFilter] ?? const VoucherListBucket();
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Row(
-            children: [
-              _buildFilterPill(
-                label: 'Terpakai',
-                isSelected: currentFilter == VoucherStatus.used,
-                onTap: () {
-                  _voucherListBloc.add(
-                    const ChangeHistoryFilterEvent(VoucherStatus.used),
-                  );
-                },
-                colors: colors,
-              ),
-              const SizedBox(width: 8),
-              _buildFilterPill(
-                label: 'Kedaluwarsa',
-                isSelected: currentFilter == VoucherStatus.expired,
-                onTap: () {
-                  _voucherListBloc.add(
-                    const ChangeHistoryFilterEvent(VoucherStatus.expired),
-                  );
-                },
-                colors: colors,
-              ),
-            ],
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _FilterPill(
+                  label: 'Aktif',
+                  isSelected: selectedFilter == VoucherStatus.active,
+                  onTap: () => onFilterChanged(VoucherStatus.active),
+                ),
+                const SizedBox(width: 8),
+                _FilterPill(
+                  label: 'Terpakai',
+                  isSelected: selectedFilter == VoucherStatus.used,
+                  onTap: () => onFilterChanged(VoucherStatus.used),
+                ),
+                const SizedBox(width: 8),
+                _FilterPill(
+                  label: 'Kedaluwarsa',
+                  isSelected: selectedFilter == VoucherStatus.expired,
+                  onTap: () => onFilterChanged(VoucherStatus.expired),
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(
-          child: _buildHistoryContent(context, bucket, currentFilter, colors),
+          child: ValueListenableBuilder<List<VoucherEntity>>(
+            valueListenable:
+                VoucherCatalogDemoStore.instance.localRedeemedNotifier,
+            builder: (context, localRedeemed, _) {
+              final combinedItems = selectedFilter == VoucherStatus.active
+                  ? <VoucherEntity>[...localRedeemed, ...bucket.items]
+                  : bucket.items;
+
+              if (bucket.isInitialLoading && combinedItems.isEmpty) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: ReportCardShimmerList(itemCount: 4),
+                );
+              }
+
+              if (bucket.errorMessage != null && combinedItems.isEmpty) {
+                return VoucherErrorView(
+                  message: bucket.errorMessage!,
+                  onRetry: onRefresh,
+                );
+              }
+
+              return RefreshIndicator(
+                color: colors.primary,
+                onRefresh: onRefresh,
+                child: combinedItems.isEmpty
+                    ? VoucherEmptyView(status: selectedFilter)
+                    : ListView.builder(
+                        controller: scrollController,
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount:
+                            combinedItems.length +
+                            (bucket.isLoadingMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= combinedItems.length) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    colors.primary,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                          final voucher = combinedItems[index];
+                          return VoucherCard(
+                            voucher: voucher,
+                            onTap: () => onVoucherTap(voucher),
+                          );
+                        },
+                      ),
+              );
+            },
+          ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildHistoryContent(
-    BuildContext context,
-    VoucherListBucket bucket,
-    VoucherStatus currentFilter,
-    AppColorScheme colors,
-  ) {
-    if (bucket.isInitialLoading && bucket.items.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: ReportCardShimmerList(itemCount: 4),
-      );
-    }
+class _FilterPill extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
 
-    if (bucket.errorMessage != null && bucket.items.isEmpty) {
-      return VoucherErrorView(
-        message: bucket.errorMessage!,
-        onRetry: () => _voucherListBloc.add(
-          FetchVouchersEvent(status: currentFilter, isRefresh: true),
-        ),
-      );
-    }
+  const _FilterPill({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
 
-    return RefreshIndicator(
-      color: colors.primary,
-      onRefresh: () async {
-        _voucherListBloc.add(
-          FetchVouchersEvent(status: currentFilter, isRefresh: true),
-        );
-      },
-      child: bucket.items.isEmpty
-          ? VoucherEmptyView(status: currentFilter)
-          : ListView.builder(
-              controller: _historyScrollController,
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: bucket.items.length + (bucket.isLoadingMore ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index >= bucket.items.length) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          colors.primary,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                final voucher = bucket.items[index];
-                return VoucherCard(
-                  voucher: voucher,
-                  onTap: () => _showDetail(voucher),
-                );
-              },
-            ),
-    );
-  }
-
-  Widget _buildFilterPill({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-    required AppColorScheme colors,
-  }) {
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? colors.primary : colors.surface,
           borderRadius: BorderRadius.circular(10),
@@ -465,6 +503,7 @@ class _VoucherPageState extends State<VoucherPage>
             color: isSelected ? colors.primary : colors.border,
           ),
         ),
+        alignment: Alignment.center,
         child: Text(
           label,
           style: TextStyle(
@@ -475,9 +514,5 @@ class _VoucherPageState extends State<VoucherPage>
         ),
       ),
     );
-  }
-
-  void _showDetail(VoucherEntity voucher) {
-    VoucherDetailDialog.show(context, voucher: voucher);
   }
 }

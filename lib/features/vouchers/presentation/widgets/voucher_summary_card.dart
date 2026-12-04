@@ -1,32 +1,28 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_points_card.dart';
-import 'package:akar/features/vouchers/domain/entities/voucher_summary_entity.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Kartu ringkasan saldo poin dan tombol penukaran voucher.
+/// Kartu ringkasan saldo poin untuk penukaran voucher katalog.
 class VoucherSummaryCard extends StatelessWidget {
-  final VoucherSummaryEntity summary;
-  final bool isSubmitting;
-  final VoidCallback onRedeemTap;
+  final int currentPoints;
+  final int availableCatalogCount;
+  final int affordableCatalogCount;
 
   const VoucherSummaryCard({
     super.key,
-    required this.summary,
-    required this.isSubmitting,
-    required this.onRedeemTap,
+    required this.currentPoints,
+    required this.availableCatalogCount,
+    required this.affordableCatalogCount,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final formattedPoints = ProfilePointsCard.formatPoints(
-      summary.currentPoints,
-    );
+    final formattedPoints = ProfilePointsCard.formatPoints(currentPoints);
 
-    final statusText = summary.canRedeem
-        ? 'Dapat ditukar: ${summary.redeemableCount} voucher'
-        : 'Kurang ${summary.pointsNeeded} poin untuk tukar voucher';
+    final statusText = affordableCatalogCount > 0
+        ? '$affordableCatalogCount dari $availableCatalogCount voucher katalog dapat ditukar'
+        : 'Kumpulkan poin dari laporan untuk menukar voucher katalog';
 
     return Container(
       width: double.infinity,
@@ -47,7 +43,7 @@ class VoucherSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 width: 44,
@@ -84,89 +80,17 @@ class VoucherSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primaryLight,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${summary.voucherPointCost} Poin = 1 Voucher',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: colors.primaryDark,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             statusText,
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: summary.canRedeem ? colors.success : colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: ElevatedButton(
-              onPressed: (summary.canRedeem && !isSubmitting)
-                  ? onRedeemTap
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                disabledBackgroundColor: colors.surfaceVariant,
-                disabledForegroundColor: colors.textDisabled,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: isSubmitting
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          colors.onPrimary,
-                        ),
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.redeem_rounded, size: 20),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Tukar ${summary.voucherPointCost} Poin',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+              color: affordableCatalogCount > 0
+                  ? colors.success
+                  : colors.textSecondary,
             ),
           ),
         ],

@@ -1,22 +1,30 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
-import 'package:akar/features/vouchers/domain/entities/voucher_summary_entity.dart';
+import 'package:akar/features/vouchers/presentation/models/voucher_catalog_models.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Floating dialog konfirmasi penukaran poin ke kode voucher unik.
+/// Floating dialog konfirmasi penukaran poin ke voucher katalog terpilih.
 class VoucherRedeemDialog extends StatefulWidget {
-  final VoucherSummaryEntity summary;
+  final int currentPoints;
+  final VoucherCatalogItem catalogItem;
 
-  const VoucherRedeemDialog({super.key, required this.summary});
+  const VoucherRedeemDialog({
+    super.key,
+    required this.currentPoints,
+    required this.catalogItem,
+  });
 
   static Future<({bool confirmed, String notes})?> show(
     BuildContext context, {
-    required VoucherSummaryEntity summary,
+    required int currentPoints,
+    required VoucherCatalogItem catalogItem,
   }) {
     return AppDialogs.showCustom<({bool confirmed, String notes})?>(
       context,
-      builder: (dialogContext) => VoucherRedeemDialog(summary: summary),
+      builder: (dialogContext) => VoucherRedeemDialog(
+        currentPoints: currentPoints,
+        catalogItem: catalogItem,
+      ),
     );
   }
 
@@ -42,8 +50,7 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final remainingEstimate =
-        widget.summary.currentPoints - widget.summary.voucherPointCost;
+    final remainingEstimate = widget.currentPoints - widget.catalogItem.pointsCost;
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -59,6 +66,7 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
           const SizedBox(height: 16),
           Text(
             'Tukar Poin ke Voucher',
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
@@ -68,9 +76,13 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Tukarkan 100 poin menjadi 1 kode voucher unik.',
+            widget.catalogItem.title,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: colors.textSecondary),
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: colors.textSecondary,
+            ),
           ),
           const SizedBox(height: 16),
           Container(
@@ -82,20 +94,20 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
             ),
             child: Column(
               children: [
-                _buildRow(
+                _SummaryInfoRow(
                   label: 'Poin saat ini',
-                  value: '${widget.summary.currentPoints} Poin',
+                  value: '${widget.currentPoints} Poin',
                   colors: colors,
                 ),
                 const SizedBox(height: 8),
-                _buildRow(
+                _SummaryInfoRow(
                   label: 'Biaya penukaran',
-                  value: '-${widget.summary.voucherPointCost} Poin',
+                  value: '-${widget.catalogItem.pointsCost} Poin',
                   colors: colors,
                   valueColor: colors.error,
                 ),
                 Divider(height: 16, thickness: 1, color: colors.divider),
-                _buildRow(
+                _SummaryInfoRow(
                   label: 'Estimasi sisa poin',
                   value: '$remainingEstimate Poin',
                   colors: colors,
@@ -140,10 +152,11 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
             children: [
               Expanded(
                 child: SizedBox(
-                  height: 46,
+                  height: 48,
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context, null),
                     style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
                       foregroundColor: colors.textSecondary,
                       side: BorderSide(color: colors.border),
                       shape: RoundedRectangleBorder(
@@ -157,13 +170,14 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
               const SizedBox(width: 12),
               Expanded(
                 child: SizedBox(
-                  height: 46,
+                  height: 48,
                   child: ElevatedButton(
                     onPressed: () {
                       final notes = _notesController.text.trim();
                       Navigator.pop(context, (confirmed: true, notes: notes));
                     },
                     style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
                       backgroundColor: colors.primary,
                       foregroundColor: colors.onPrimary,
                       elevation: 0,
@@ -173,6 +187,8 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
                     ),
                     child: const Text(
                       'Tukar Sekarang',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -184,38 +200,45 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
       ),
     );
   }
+}
 
-  Widget _buildRow({
-    required String label,
-    required String value,
-    required AppColorScheme colors,
-    Color? valueColor,
-    bool isBold = false,
-  }) {
+class _SummaryInfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final AppColorScheme colors;
+  final Color? valueColor;
+  final bool isBold;
+
+  const _SummaryInfoRow({
+    required this.label,
+    required this.value,
+    required this.colors,
+    this.valueColor,
+    this.isBold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
-              color: colors.textSecondary,
+              fontSize: 13,
               fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
+              color: isBold ? colors.textPrimary : colors.textSecondary,
             ),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           value,
-          textAlign: TextAlign.end,
           style: TextStyle(
-            fontSize: 12.5,
-            color:
-                valueColor ??
-                (isBold ? colors.textPrimary : colors.textSecondary),
-            fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
+            fontSize: 13,
+            fontWeight: isBold ? FontWeight.w800 : FontWeight.w700,
+            color: valueColor ?? colors.textPrimary,
           ),
         ),
       ],
