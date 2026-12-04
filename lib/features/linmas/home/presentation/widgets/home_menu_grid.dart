@@ -15,8 +15,8 @@ class HomeMenuGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final extraTextHeight = ((textScale - 1.0).clamp(0.0, 1.0) * 24.0);
-    final tileExtent = 96.0 + extraTextHeight;
+    final extraTextHeight = ((textScale - 1.0).clamp(0.0, 1.0) * 26.0);
+    final tileExtent = 88.0 + extraTextHeight;
 
     final visibleItems = primaryItems.take(7).toList();
     final totalSlots = visibleItems.length + 1;
@@ -26,7 +26,7 @@ class HomeMenuGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
-        crossAxisSpacing: 8,
+        crossAxisSpacing: 10,
         mainAxisSpacing: 10,
         mainAxisExtent: tileExtent,
       ),
@@ -77,36 +77,31 @@ class _HomeMenuGridTile extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: Colors.transparent,
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.border),
+            ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: colors.border),
-                  ),
-                  alignment: Alignment.center,
-                  child: Image.asset(
-                    assetPath,
-                    width: 44,
-                    height: 44,
-                    cacheWidth: 168,
-                    cacheHeight: 168,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      fallbackIcon,
-                      color: fallbackColor,
-                      size: 28,
-                    ),
+                Image.asset(
+                  assetPath,
+                  width: 38,
+                  height: 38,
+                  cacheWidth: 152,
+                  cacheHeight: 152,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Icon(
+                    fallbackIcon,
+                    color: fallbackColor,
+                    size: 28,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -117,7 +112,7 @@ class _HomeMenuGridTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 11,
                       height: 1.15,
                       fontWeight: FontWeight.w600,
                       color: colors.textPrimary,
