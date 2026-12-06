@@ -1,7 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/models/jaga_indonesia_pintar_models.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PipHistoryTab extends StatefulWidget {
@@ -21,129 +22,60 @@ class PipHistoryTab extends StatefulWidget {
 }
 
 class _PipHistoryTabState extends State<PipHistoryTab> {
-  static const String _allYearsOption = 'Semua Tahun Ajaran';
-  String _selectedYear = _allYearsOption;
+  static const String _allYears = 'Semua Tahun Ajaran';
+  String _selectedYear = _allYears;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final disbursements = widget.record.disbursements;
-    final formattedAmount = PipAssistanceRecord.formatRupiah(
-      widget.record.semesterAmountRupiah,
-    );
 
     if (disbursements.isEmpty) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-        child: _PipEmptyHistoryCard(
-          record: widget.record,
-          formattedAmount: formattedAmount,
-          onContinueToForm: widget.onContinueToForm,
-          onViewStatus: widget.onViewStatus,
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        child: _buildEmptyState(colors),
       );
     }
 
     final years = <String>[
-      _allYearsOption,
-      ...{for (final item in disbursements) item.academicYear},
+      _allYears,
+      ...disbursements.map((e) => e.academicYear).toSet(),
     ];
     final effectiveYear = years.contains(_selectedYear)
         ? _selectedYear
-        : _allYearsOption;
-    final filtered = effectiveYear == _allYearsOption
+        : _allYears;
+    final filtered = effectiveYear == _allYears
         ? disbursements
-        : disbursements.where((e) => e.academicYear == effectiveYear).toList();
+        : disbursements
+              .where((e) => e.academicYear == effectiveYear)
+              .toList(growable: false);
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  size: 18,
-                  color: colors.primaryDark,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: effectiveYear,
-                      isExpanded: true,
-                      dropdownColor: colors.surface,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontSize: 14,
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      items: years
-                          .map(
-                            (year) => DropdownMenuItem<String>(
-                              value: year,
-                              child: Text(
-                                year,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedYear = value);
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-            itemCount: filtered.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, index) => _PipDisbursementCard(
-              item: filtered[index],
-            ),
-          ),
-        ),
-      ],
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      itemCount: filtered.length + 1,
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return _buildYearFilterBar(colors, years, effectiveYear);
+        }
+        return _buildDisbursementCard(colors, filtered[index - 1]);
+      },
     );
   }
-}
 
-class _PipEmptyHistoryCard extends StatelessWidget {
-  final PipAssistanceRecord record;
-  final String formattedAmount;
-  final VoidCallback onContinueToForm;
-  final VoidCallback onViewStatus;
-
-  const _PipEmptyHistoryCard({
-    required this.record,
-    required this.formattedAmount,
-    required this.onContinueToForm,
-    required this.onViewStatus,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final needsData = record.stage == PipStage.pendingStudentData;
+  Widget _buildEmptyState(AppColorScheme colors) {
+    final needsData = widget.record.stage == PipStage.pendingStudentData;
+    final amountLabel = PipAssistanceRecord.formatRupiah(
+      widget.record.semesterAmountRupiah,
+    );
 
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -155,17 +87,19 @@ class _PipEmptyHistoryCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: colors.primaryLight,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.history_rounded,
+            child: AkarSvgIcon(
+              AkarIconName.riwayat,
+              style: AkarIconStyle.bulk,
               size: 28,
               color: colors.primaryDark,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             'Belum Ada Riwayat Penyaluran',
             textAlign: TextAlign.center,
@@ -177,8 +111,8 @@ class _PipEmptyHistoryCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             needsData
-                ? 'Lengkapi data anak dan 4 dokumen wajib terlebih dahulu agar proses penerbitan Surat Keputusan dan penyaluran $formattedAmount per semester dapat dimulai.'
-                : 'Riwayat penyaluran dana $formattedAmount per semester akan tercatat otomatis di sini setelah Surat Keputusan (SK) terbit dan pencairan diproses.',
+                ? 'Lengkapi data anak dan dokumen wajib terlebih dahulu agar proses penerbitan Surat Keputusan dan penyaluran $amountLabel per semester dapat dimulai.'
+                : 'Riwayat penyaluran akan tercatat otomatis setelah Surat Keputusan (SK) terbit dan pencairan $amountLabel per semester mulai diproses.',
             textAlign: TextAlign.center,
             style: AppTextStyles.bodySmall.copyWith(
               color: colors.textSecondary,
@@ -191,10 +125,11 @@ class _PipEmptyHistoryCard extends StatelessWidget {
             height: 48,
             child: needsData
                 ? ElevatedButton(
-                    onPressed: onContinueToForm,
+                    onPressed: widget.onContinueToForm,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.primary,
                       foregroundColor: colors.onPrimary,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -205,19 +140,17 @@ class _PipEmptyHistoryCard extends StatelessWidget {
                     ),
                   )
                 : OutlinedButton(
-                    onPressed: onViewStatus,
+                    onPressed: widget.onViewStatus,
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: colors.primaryBorder),
+                      foregroundColor: colors.primaryDark,
+                      side: BorderSide(color: colors.primaryBorder, width: 1.2),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Lihat Progres Status',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: colors.primaryDark,
-                      ),
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
           ),
@@ -225,34 +158,83 @@ class _PipEmptyHistoryCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _PipDisbursementCard extends StatelessWidget {
-  final PipDisbursementItem item;
+  Widget _buildYearFilterBar(
+    AppColorScheme colors,
+    List<String> years,
+    String currentYear,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          AkarSvgIcon(
+            AkarIconName.calendar,
+            style: AkarIconStyle.outline,
+            size: 18,
+            color: colors.primaryDark,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: currentYear,
+                isExpanded: true,
+                icon: AkarSvgIcon(
+                  AkarIconName.chevronDown,
+                  style: AkarIconStyle.outline,
+                  size: 18,
+                  color: colors.textSecondary,
+                ),
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+                items: years
+                    .map(
+                      (y) => DropdownMenuItem<String>(
+                        value: y,
+                        child: Text(
+                          y,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (val) {
+                  if (val != null) setState(() => _selectedYear = val);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  const _PipDisbursementCard({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final formattedAmount = PipAssistanceRecord.formatRupiah(item.amountRupiah);
-
-    final Color badgeFg;
-    final Color badgeBg;
-    switch (item.status) {
-      case PipDisbursementStatus.berhasil:
-        badgeFg = colors.success;
-        badgeBg = colors.successLight;
-      case PipDisbursementStatus.dalamProses:
-        badgeFg = colors.warningDark;
-        badgeBg = colors.warningLight;
-      case PipDisbursementStatus.menunggu:
-        badgeFg = colors.textSecondary;
-        badgeBg = colors.surfaceVariant;
-    }
+  Widget _buildDisbursementCard(
+    AppColorScheme colors,
+    PipDisbursementItem item,
+  ) {
+    final (fg, bg) = switch (item.status) {
+      PipDisbursementStatus.berhasil => (colors.success, colors.successLight),
+      PipDisbursementStatus.dalamProses => (
+        colors.warningDark,
+        colors.warningLight,
+      ),
+      PipDisbursementStatus.menunggu => (
+        colors.textSecondary,
+        colors.surfaceVariant,
+      ),
+    };
 
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -268,15 +250,14 @@ class _PipDisbursementCard extends StatelessWidget {
               children: [
                 Text(
                   '${item.semesterLabel} · ${item.academicYear}',
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.titleMedium.copyWith(
-                    fontSize: 14,
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
                   item.dateLabel,
                   maxLines: 1,
@@ -286,13 +267,14 @@ class _PipDisbursementCard extends StatelessWidget {
                   ),
                 ),
                 if (item.note != null && item.note!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     item.note!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: colors.textMuted,
+                      fontSize: 11.5,
                     ),
                   ),
                 ],
@@ -304,9 +286,8 @@ class _PipDisbursementCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                formattedAmount,
+                PipAssistanceRecord.formatRupiah(item.amountRupiah),
                 style: AppTextStyles.titleMedium.copyWith(
-                  fontSize: 15,
                   color: colors.primaryDark,
                   fontWeight: FontWeight.w800,
                 ),
@@ -314,8 +295,8 @@ class _PipDisbursementCard extends StatelessWidget {
               const SizedBox(height: 6),
               JagaStatusBadge(
                 label: item.status.label,
-                foregroundColor: badgeFg,
-                backgroundColor: badgeBg,
+                foregroundColor: fg,
+                backgroundColor: bg,
               ),
             ],
           ),

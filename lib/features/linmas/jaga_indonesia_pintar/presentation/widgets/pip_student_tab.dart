@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/models/jaga_indonesia_pintar_models.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PipStudentTab extends StatelessWidget {
@@ -25,251 +26,73 @@ class PipStudentTab extends StatelessWidget {
 
     if (student == null) {
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.border),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: colors.primaryLight,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.person_add_alt_1_outlined,
-                  size: 28,
-                  color: colors.primaryDark,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Data Siswa Belum Dilengkapi',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Lengkapi data siswa, sekolah, orang tua/wali, serta 4 dokumen wajib (KK, Kartu Pelajar, SKTM, dan Surat Pernyataan Sekolah) untuk memproses bantuan PIP.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: colors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: onContinueToForm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Lanjutkan Isi Data',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+        child: _buildEmptyState(colors),
       );
     }
 
+    final requiredDocs = record.requiredDocuments;
+    final uploadedCount = student.uploadedCountFor(requiredDocs);
+
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: colors.primaryLight,
-                  child: Text(
-                    student.initials,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: colors.primaryDark,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        student.studentName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.titleMedium.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'NISN: ${student.nisn}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'NIK: ${student.nik}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildIdentityCard(colors, student),
           const SizedBox(height: 14),
-          _InfoGroupCard(
-            title: 'Data Sekolah',
-            rows: [
-              _InfoRowData(
-                icon: Icons.school_outlined,
-                label: 'Sekolah',
-                value: student.schoolName,
-              ),
-              _InfoRowData(
-                icon: Icons.layers_outlined,
-                label: 'Jenjang',
-                value: student.educationLevel,
-              ),
-              _InfoRowData(
-                icon: Icons.class_outlined,
-                label: 'Kelas',
-                value: 'Kelas ${student.gradeClass}',
-              ),
-            ],
-          ),
+          _buildInfoCard(colors, 'Data Sekolah', [
+            (AkarIconName.jagaIndonesiaPintar, 'Sekolah', student.schoolName),
+            (AkarIconName.lainnya, 'Jenjang', student.educationLevel),
+            (AkarIconName.dokumen, 'Kelas', 'Kelas ${student.gradeClass}'),
+          ]),
           const SizedBox(height: 14),
-          _InfoGroupCard(
-            title: 'Data Orang Tua / Wali',
-            rows: [
-              _InfoRowData(
-                icon: Icons.person_outline_rounded,
-                label: 'Nama',
-                value: student.parentName,
-              ),
-              _InfoRowData(
-                icon: Icons.phone_outlined,
-                label: 'No. HP',
-                value: student.parentPhone,
-              ),
-            ],
-          ),
+          _buildInfoCard(colors, 'Data Orang Tua / Wali', [
+            (AkarIconName.dataSiswa, 'Nama', student.parentName),
+            (AkarIconName.phone, 'No. HP', student.parentPhone),
+          ]),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Dokumen Pendukung',
-                        style: AppTextStyles.titleMedium.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    JagaStatusBadge(
-                      label:
-                          '${student.documents.length}/${PipDocumentType.values.length} Lengkap',
-                      foregroundColor: colors.success,
-                      backgroundColor: colors.successLight,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ...PipDocumentType.values.map((docType) {
-                  final path = student.documents[docType];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _UploadedDocumentTile(
-                      docType: docType,
-                      filePath: path,
-                    ),
-                  );
-                }),
-              ],
-            ),
+          _buildDocumentsCard(
+            colors,
+            student,
+            requiredDocs,
+            uploadedCount,
           ),
           if (record.canEditStudent) ...[
             const SizedBox(height: 14),
             SizedBox(
-              width: double.infinity,
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: onEditStudent,
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 18,
-                  color: colors.primaryDark,
-                ),
-                label: Text(
-                  'Perbarui Data Siswa',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: colors.primaryDark,
-                  ),
-                ),
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: colors.primaryBorder),
+                  backgroundColor: colors.surface,
+                  foregroundColor: colors.primaryDark,
+                  side: BorderSide(color: colors.primaryBorder, width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
+                ),
+                icon: AkarSvgIcon(
+                  AkarIconName.edit,
+                  style: AkarIconStyle.outline,
+                  size: 18,
+                  color: colors.primaryDark,
+                ),
+                label: const Text(
+                  'Perbarui Data Siswa',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
           ],
           const SizedBox(height: 14),
           Container(
-            width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: colors.infoLight,
@@ -279,14 +102,19 @@ class PipStudentTab extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: colors.info),
+                AkarSvgIcon(
+                  AkarIconName.info,
+                  style: AkarIconStyle.bulk,
+                  size: 18,
+                  color: colors.info,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     'Pastikan data siswa dan dokumen sudah benar. Jika ada kesalahan data setelah Surat Keputusan terbit, segera hubungi sekolah atau instansi terkait.',
                     style: AppTextStyles.bodySmall.copyWith(
                       color: colors.textPrimary,
-                      height: 1.35,
+                      height: 1.4,
                     ),
                   ),
                 ),
@@ -297,31 +125,146 @@ class PipStudentTab extends StatelessWidget {
       ),
     );
   }
-}
 
-class _InfoRowData {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _InfoRowData({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-}
-
-class _InfoGroupCard extends StatelessWidget {
-  final String title;
-  final List<_InfoRowData> rows;
-
-  const _InfoGroupCard({required this.title, required this.rows});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
+  Widget _buildEmptyState(AppColorScheme colors) {
     return Container(
-      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: AkarSvgIcon(
+              AkarIconName.dataSiswa,
+              style: AkarIconStyle.bulk,
+              size: 28,
+              color: colors.primaryDark,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Data Siswa Belum Dilengkapi',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.titleMedium.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Lengkapi data siswa, sekolah, orang tua/wali, serta dokumen wajib (Foto Anak, KK, Kartu Pelajar, SKTM, dan Surat Pernyataan Sekolah) untuk memproses bantuan PIP.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: colors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton(
+              onPressed: onContinueToForm,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'Lanjutkan Isi Data',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIdentityCard(AppColorScheme colors, PipStudentProfile student) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primaryLight,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              student.initials,
+              style: AppTextStyles.titleLarge.copyWith(
+                color: colors.primaryDark,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  student.studentName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'NISN: ${student.nisn}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                Text(
+                  'NIK: ${student.nik}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoCard(
+    AppColorScheme colors,
+    String title,
+    List<(AkarIconName, String, String)> rows,
+  ) {
+    return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -335,60 +278,114 @@ class _InfoGroupCard extends StatelessWidget {
             title,
             style: AppTextStyles.titleMedium.copyWith(
               color: colors.textPrimary,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 12),
-          ...List.generate(rows.length, (index) {
-            final row = rows[index];
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: index == rows.length - 1 ? 0 : 10,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(row.icon, size: 18, color: colors.primaryDark),
-                  const SizedBox(width: 10),
-                  SizedBox(
-                    width: 72,
-                    child: Text(
-                      row.label,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                      ),
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            Row(
+              children: [
+                AkarSvgIcon(
+                  rows[i].$1,
+                  style: AkarIconStyle.outline,
+                  size: 18,
+                  color: colors.primaryDark,
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 68,
+                  child: Text(
+                    rows[i].$2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: colors.textSecondary,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      row.value,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    rows[i].$3,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: colors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDocumentsCard(
+    AppColorScheme colors,
+    PipStudentProfile student,
+    List<PipDocumentType> requiredDocs,
+    int uploadedCount,
+  ) {
+    final allDone = uploadedCount == requiredDocs.length;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Dokumen Pendukung',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    color: colors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
-            );
-          }),
+              const SizedBox(width: 8),
+              JagaStatusBadge(
+                label: '$uploadedCount/${requiredDocs.length} Lengkap',
+                foregroundColor: allDone ? colors.success : colors.warningDark,
+                backgroundColor: allDone
+                    ? colors.successLight
+                    : colors.warningLight,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < requiredDocs.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            _StudentDocumentRow(
+              doc: requiredDocs[i],
+              filePath: student.documents[requiredDocs[i]],
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _UploadedDocumentTile extends StatelessWidget {
-  final PipDocumentType docType;
+class _StudentDocumentRow extends StatelessWidget {
+  final PipDocumentType doc;
   final String? filePath;
 
-  const _UploadedDocumentTile({
-    required this.docType,
-    required this.filePath,
-  });
+  const _StudentDocumentRow({required this.doc, required this.filePath});
 
   @override
   Widget build(BuildContext context) {
@@ -404,49 +401,17 @@ class _UploadedDocumentTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: hasFile
-                ? Image.file(
-                    File(filePath!),
-                    width: 44,
-                    height: 44,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: 44,
-                      height: 44,
-                      color: colors.primaryLight,
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.description_outlined,
-                        size: 20,
-                        color: colors.primaryDark,
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: 44,
-                    height: 44,
-                    color: colors.errorLight,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.warning_amber_rounded,
-                      size: 20,
-                      color: colors.error,
-                    ),
-                  ),
-          ),
+          _buildThumb(colors, hasFile),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  docType.label,
+                  doc.label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontSize: 13,
+                  style: AppTextStyles.labelMedium.copyWith(
                     color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                   ),
@@ -457,20 +422,59 @@ class _UploadedDocumentTile extends StatelessWidget {
                   style: AppTextStyles.bodySmall.copyWith(
                     color: hasFile ? colors.success : colors.error,
                     fontWeight: FontWeight.w600,
+                    fontSize: 11.5,
                   ),
                 ),
               ],
             ),
           ),
-          Icon(
-            hasFile
-                ? Icons.check_circle_rounded
-                : Icons.error_outline_rounded,
-            size: 20,
+          const SizedBox(width: 8),
+          AkarSvgIcon(
+            hasFile ? AkarIconName.cekStatus : AkarIconName.laporanInsidentil,
+            style: AkarIconStyle.bold,
+            size: 22,
             color: hasFile ? colors.success : colors.error,
+            cutoutColor: colors.onPrimary,
           ),
         ],
       ),
     );
   }
+
+  Widget _buildThumb(AppColorScheme colors, bool hasFile) {
+    if (hasFile) {
+      final file = File(filePath!);
+      if (file.existsSync()) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Image.file(
+            file,
+            width: 44,
+            height: 44,
+            fit: BoxFit.cover,
+            cacheWidth: 140,
+            cacheHeight: 140,
+            errorBuilder: (_, _, _) => _iconBox(colors),
+          ),
+        );
+      }
+    }
+    return _iconBox(colors);
+  }
+
+  Widget _iconBox(AppColorScheme colors) => Container(
+    width: 44,
+    height: 44,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: colors.primaryLight,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: AkarSvgIcon(
+      doc.isPhotoDocument ? AkarIconName.gallery : AkarIconName.dokumen,
+      style: AkarIconStyle.bulk,
+      size: 22,
+      color: colors.primaryDark,
+    ),
+  );
 }

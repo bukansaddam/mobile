@@ -1,7 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/models/jaga_indonesia_pintar_models.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PipStatusTab extends StatelessWidget {
@@ -19,209 +20,38 @@ class PipStatusTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final formattedAmount = PipAssistanceRecord.formatRupiah(
+    final amountLabel = PipAssistanceRecord.formatRupiah(
       record.semesterAmountRupiah,
     );
+    const notice = PipEligibilityNotice.standard;
 
     return SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (record.stage == PipStage.pendingStudentData) ...[
-            _PipNotificationActionCard(
-              formattedAmount: formattedAmount,
-              academicYear: record.academicYear,
-              onContinue: onContinueToForm,
-              onShowTerms: onShowTerms,
-            ),
-            const SizedBox(height: 16),
-          ] else if (record.student != null) ...[
-            _PipActiveStudentBanner(
-              record: record,
-              student: record.student!,
-              formattedAmount: formattedAmount,
-            ),
-            const SizedBox(height: 16),
-          ],
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Progres Penyaluran PIP',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Periode ${record.academicYear} · $formattedAmount / semester',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                _PipTimelineItem(
-                  title: 'Data Siswa',
-                  subtitle: record.stage == PipStage.pendingStudentData
-                      ? 'Lengkapi data anak dan 4 dokumen wajib untuk validasi.'
-                      : 'Valid',
-                  statusBadge: record.stage == PipStage.pendingStudentData
-                      ? 'Perlu Dilengkapi'
-                      : null,
-                  state: record.stage == PipStage.pendingStudentData
-                      ? _StepNodeState.active
-                      : _StepNodeState.completed,
-                  isLast: false,
-                ),
-                _PipTimelineItem(
-                  title: 'Penetapan Penerima (SK)',
-                  subtitle: _decreeSubtitle(record),
-                  statusBadge: record.stage == PipStage.waitingDecree
-                      ? 'Menunggu SK'
-                      : null,
-                  state: _decreeNodeState(record.stage),
-                  isLast: false,
-                ),
-                _PipTimelineItem(
-                  title: 'Penyaluran Dana',
-                  subtitle: _disbursementSubtitle(record, formattedAmount),
-                  statusBadge: record.stage == PipStage.waitingDisbursement
-                      ? 'Dalam Proses'
-                      : null,
-                  state: _disbursementNodeState(record.stage),
-                  isLast: false,
-                ),
-                _PipTimelineItem(
-                  title: 'Selesai',
-                  subtitle: record.stage == PipStage.disbursed
-                      ? 'Dana bantuan $formattedAmount telah disalurkan.'
-                      : 'Menunggu penyaluran dana semester selesai.',
-                  state: record.stage == PipStage.disbursed
-                      ? _StepNodeState.completed
-                      : _StepNodeState.pending,
-                  isLast: true,
-                ),
-              ],
-            ),
-          ),
+          if (record.stage == PipStage.pendingStudentData)
+            _buildNotificationActionCard(colors, notice, amountLabel)
+          else if (record.student != null)
+            _buildActiveStudentBanner(colors, record.student!, amountLabel),
           const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colors.infoLight,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colors.info.withValues(alpha: 0.25)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline_rounded, size: 18, color: colors.info),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Informasi status dapat berubah mengikuti proses validasi data, penerbitan Surat Keputusan, dan penyaluran dana per semester.',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textPrimary,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _buildTimelineCard(colors, amountLabel),
+          const SizedBox(height: 14),
+          _buildDisclaimerBanner(colors),
         ],
       ),
     );
   }
 
-  String _decreeSubtitle(PipAssistanceRecord record) {
-    switch (record.stage) {
-      case PipStage.pendingStudentData:
-        return 'Diterbitkan setelah data siswa dan dokumen dinyatakan valid.';
-      case PipStage.waitingDecree:
-        return 'Data siswa sudah valid. Menunggu Surat Keputusan (SK) penerima keluar.';
-      case PipStage.waitingDisbursement:
-      case PipStage.disbursed:
-        final dateText = record.decreeDateLabel ?? 'Sudah terbit';
-        final number = record.decreeNumber;
-        if (number != null && number.trim().isNotEmpty) {
-          return 'Surat Keputusan: $dateText ($number)';
-        }
-        return 'Surat Keputusan: $dateText';
-    }
-  }
-
-  String _disbursementSubtitle(
-    PipAssistanceRecord record,
-    String formattedAmount,
+  Widget _buildNotificationActionCard(
+    AppColorScheme colors,
+    PipEligibilityNotice notice,
+    String amountLabel,
   ) {
-    switch (record.stage) {
-      case PipStage.pendingStudentData:
-      case PipStage.waitingDecree:
-        return 'Pencairan $formattedAmount per semester setelah SK terbit.';
-      case PipStage.waitingDisbursement:
-        return 'Menunggu pencairan $formattedAmount per semester. ${record.estimatedDisbursementLabel}';
-      case PipStage.disbursed:
-        return 'Penyaluran $formattedAmount per semester berhasil diproses.';
-    }
-  }
-
-  _StepNodeState _decreeNodeState(PipStage stage) {
-    switch (stage) {
-      case PipStage.pendingStudentData:
-        return _StepNodeState.pending;
-      case PipStage.waitingDecree:
-        return _StepNodeState.active;
-      case PipStage.waitingDisbursement:
-      case PipStage.disbursed:
-        return _StepNodeState.completed;
-    }
-  }
-
-  _StepNodeState _disbursementNodeState(PipStage stage) {
-    switch (stage) {
-      case PipStage.pendingStudentData:
-      case PipStage.waitingDecree:
-        return _StepNodeState.pending;
-      case PipStage.waitingDisbursement:
-        return _StepNodeState.active;
-      case PipStage.disbursed:
-        return _StepNodeState.completed;
-    }
-  }
-}
-
-class _PipNotificationActionCard extends StatelessWidget {
-  final String formattedAmount;
-  final String academicYear;
-  final VoidCallback onContinue;
-  final VoidCallback onShowTerms;
-
-  const _PipNotificationActionCard({
-    required this.formattedAmount,
-    required this.academicYear,
-    required this.onContinue,
-    required this.onShowTerms,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    const notice = PipEligibilityNotice.sample;
-
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -229,20 +59,23 @@ class _PipNotificationActionCard extends StatelessWidget {
         border: Border.all(color: colors.primaryBorder, width: 1.4),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.notifications_active_outlined,
+                child: AkarSvgIcon(
+                  AkarIconName.notification,
+                  style: AkarIconStyle.bulk,
+                  size: 22,
                   color: colors.primaryDark,
-                  size: 24,
                 ),
               ),
               const SizedBox(width: 12),
@@ -278,9 +111,8 @@ class _PipNotificationActionCard extends StatelessWidget {
               height: 1.45,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Container(
-            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: colors.surfaceVariant,
@@ -289,18 +121,19 @@ class _PipNotificationActionCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.payments_outlined,
+                AkarSvgIcon(
+                  AkarIconName.pembayaran,
+                  style: AkarIconStyle.bulk,
                   size: 18,
                   color: colors.primaryDark,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '$formattedAmount / semester · Tahun Ajaran $academicYear',
+                    '$amountLabel / semester · Tahun Ajaran ${record.academicYear}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.bodySmall.copyWith(
+                    style: AppTextStyles.labelMedium.copyWith(
                       color: colors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -309,44 +142,52 @@ class _PipNotificationActionCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           SizedBox(
-            width: double.infinity,
             height: 48,
-            child: ElevatedButton.icon(
-              onPressed: onContinue,
-              icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-              label: const Text(
-                'Lanjutkan',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-              ),
+            child: ElevatedButton(
+              onPressed: onContinueToForm,
               style: ElevatedButton.styleFrom(
                 backgroundColor: colors.primary,
                 foregroundColor: colors.onPrimary,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Lanjutkan',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 6),
+                  AkarSvgIcon(
+                    AkarIconName.chevronRight,
+                    style: AkarIconStyle.outline,
+                    size: 18,
+                    color: colors.onPrimary,
+                  ),
+                ],
               ),
             ),
           ),
           const SizedBox(height: 8),
           SizedBox(
-            width: double.infinity,
-            height: 48,
+            height: 46,
             child: OutlinedButton(
               onPressed: onShowTerms,
               style: OutlinedButton.styleFrom(
+                foregroundColor: colors.primaryDark,
                 side: BorderSide(color: colors.border),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text(
+              child: const Text(
                 'Syarat & Ketentuan PIP',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: colors.primaryDark,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -354,26 +195,14 @@ class _PipNotificationActionCard extends StatelessWidget {
       ),
     );
   }
-}
 
-class _PipActiveStudentBanner extends StatelessWidget {
-  final PipAssistanceRecord record;
-  final PipStudentProfile student;
-  final String formattedAmount;
-
-  const _PipActiveStudentBanner({
-    required this.record,
-    required this.student,
-    required this.formattedAmount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
+  Widget _buildActiveStudentBanner(
+    AppColorScheme colors,
+    PipStudentProfile student,
+    String amountLabel,
+  ) {
     final isDone = record.stage == PipStage.disbursed;
-
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colors.surface,
@@ -383,15 +212,19 @@ class _PipActiveStudentBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: colors.primaryLight,
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primaryLight,
+              shape: BoxShape.circle,
+            ),
             child: Text(
               student.initials,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              style: AppTextStyles.titleMedium.copyWith(
                 color: colors.primaryDark,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
@@ -407,7 +240,7 @@ class _PipActiveStudentBanner extends StatelessWidget {
                       ? colors.successLight
                       : colors.primaryLight,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Text(
                   student.studentName,
                   maxLines: 2,
@@ -426,7 +259,6 @@ class _PipActiveStudentBanner extends StatelessWidget {
                     color: colors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 2),
                 Text(
                   '${student.schoolName} · ${student.educationLevel} Kelas ${student.gradeClass}',
                   maxLines: 2,
@@ -435,10 +267,10 @@ class _PipActiveStudentBanner extends StatelessWidget {
                     color: colors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 3),
                 Text(
-                  'Bantuan $formattedAmount / semester',
-                  style: AppTextStyles.bodySmall.copyWith(
+                  'Bantuan $amountLabel / semester',
+                  style: AppTextStyles.labelMedium.copyWith(
                     color: colors.primaryDark,
                     fontWeight: FontWeight.w700,
                   ),
@@ -450,60 +282,209 @@ class _PipActiveStudentBanner extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildTimelineCard(AppColorScheme colors, String amountLabel) {
+    final stageIdx = record.stage.index;
+    final decreeMeta = record.decreeDateLabel != null
+        ? 'Surat Keputusan: ${record.decreeDateLabel}${record.decreeNumber != null ? ' (${record.decreeNumber})' : ''}'
+        : 'Surat Keputusan penerima telah diterbitkan.';
+
+    final items = [
+      _TimelineStepData(
+        title: 'Data Siswa',
+        subtitle: stageIdx == 0
+            ? 'Lengkapi data anak dan dokumen wajib untuk validasi.'
+            : 'Valid',
+        state: stageIdx == 0 ? _StepVisual.active : _StepVisual.completed,
+        badgeLabel: stageIdx == 0 ? 'Perlu Dilengkapi' : null,
+      ),
+      _TimelineStepData(
+        title: 'Penetapan Penerima (SK)',
+        subtitle: stageIdx == 0
+            ? 'Diterbitkan setelah data siswa dan dokumen dinyatakan valid.'
+            : stageIdx == 1
+            ? 'Data siswa sudah valid. Menunggu Surat Keputusan (SK) penerima keluar.'
+            : decreeMeta,
+        state: stageIdx < 1
+            ? _StepVisual.pending
+            : stageIdx == 1
+            ? _StepVisual.active
+            : _StepVisual.completed,
+        badgeLabel: stageIdx == 1 ? 'Menunggu SK' : null,
+      ),
+      _TimelineStepData(
+        title: 'Penyaluran Dana',
+        subtitle: stageIdx < 2
+            ? 'Pencairan $amountLabel per semester setelah SK terbit.'
+            : stageIdx == 2
+            ? 'Menunggu pencairan $amountLabel per semester. ${record.estimatedDisbursementLabel}'
+            : 'Penyaluran $amountLabel per semester berhasil diproses.',
+        state: stageIdx < 2
+            ? _StepVisual.pending
+            : stageIdx == 2
+            ? _StepVisual.active
+            : _StepVisual.completed,
+        badgeLabel: stageIdx == 2 ? 'Dalam Proses' : null,
+      ),
+      _TimelineStepData(
+        title: 'Selesai',
+        subtitle: stageIdx < 3
+            ? 'Menunggu penyaluran dana semester selesai.'
+            : 'Dana bantuan $amountLabel telah disalurkan.',
+        state: stageIdx < 3 ? _StepVisual.pending : _StepVisual.completed,
+      ),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Progres Penyaluran PIP',
+            style: AppTextStyles.titleMedium.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Periode ${record.academicYear} · $amountLabel / semester',
+            style: AppTextStyles.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < items.length; i++)
+            _TimelineStepRow(
+              data: items[i],
+              isLast: i == items.length - 1,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDisclaimerBanner(AppColorScheme colors) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.infoLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.info.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AkarSvgIcon(
+            AkarIconName.info,
+            style: AkarIconStyle.bulk,
+            size: 18,
+            color: colors.info,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Informasi status dapat berubah mengikuti proses validasi data, penerbitan Surat Keputusan, dan penyaluran dana per semester.',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.textPrimary,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-enum _StepNodeState { completed, active, pending }
+enum _StepVisual { completed, active, pending }
 
-class _PipTimelineItem extends StatelessWidget {
+class _TimelineStepData {
   final String title;
   final String subtitle;
-  final String? statusBadge;
-  final _StepNodeState state;
-  final bool isLast;
+  final _StepVisual state;
+  final String? badgeLabel;
 
-  const _PipTimelineItem({
+  const _TimelineStepData({
     required this.title,
     required this.subtitle,
     required this.state,
-    required this.isLast,
-    this.statusBadge,
+    this.badgeLabel,
   });
+}
+
+class _TimelineStepRow extends StatelessWidget {
+  final _TimelineStepData data;
+  final bool isLast;
+
+  const _TimelineStepRow({required this.data, required this.isLast});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final Widget node;
+    final Color lineColor;
+    final Color titleColor;
 
-    final Color nodeFill;
-    final Color nodeBorder;
-    final Widget nodeChild;
-
-    switch (state) {
-      case _StepNodeState.completed:
-        nodeFill = colors.success;
-        nodeBorder = colors.success;
-        nodeChild = Icon(Icons.check_rounded, size: 15, color: colors.onPrimary);
-      case _StepNodeState.active:
-        nodeFill = colors.primaryLight;
-        nodeBorder = colors.primary;
-        nodeChild = Container(
-          width: 10,
-          height: 10,
+    switch (data.state) {
+      case _StepVisual.completed:
+        node = AkarSvgIcon(
+          AkarIconName.cekStatus,
+          style: AkarIconStyle.bold,
+          size: 24,
+          color: colors.success,
+          cutoutColor: colors.onPrimary,
+        );
+        lineColor = colors.success;
+        titleColor = colors.textPrimary;
+      case _StepVisual.active:
+        node = Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colors.primary,
+            color: colors.primaryLight,
             shape: BoxShape.circle,
+            border: Border.all(color: colors.primary, width: 2),
+          ),
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: colors.primary,
+              shape: BoxShape.circle,
+            ),
           ),
         );
-      case _StepNodeState.pending:
-        nodeFill = colors.surfaceVariant;
-        nodeBorder = colors.borderStrong;
-        nodeChild = Container(
-          width: 8,
-          height: 8,
+        lineColor = colors.border;
+        titleColor = colors.textPrimary;
+      case _StepVisual.pending:
+        node = Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: colors.textMuted,
+            color: colors.surfaceVariant,
             shape: BoxShape.circle,
+            border: Border.all(color: colors.borderStrong, width: 2),
+          ),
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: colors.textMuted,
+              shape: BoxShape.circle,
+            ),
           ),
         );
+        lineColor = colors.border;
+        titleColor = colors.textSecondary;
     }
 
     return IntrinsicHeight(
@@ -511,28 +492,16 @@ class _PipTimelineItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 28,
+            width: 26,
             child: Column(
               children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: nodeFill,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: nodeBorder, width: 2),
-                  ),
-                  child: nodeChild,
-                ),
+                node,
                 if (!isLast)
                   Expanded(
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: state == _StepNodeState.completed
-                          ? colors.success
-                          : colors.border,
+                      color: lineColor,
                     ),
                   ),
               ],
@@ -541,31 +510,28 @@ class _PipTimelineItem extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 18),
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    data.title,
                     style: AppTextStyles.titleMedium.copyWith(
-                      fontSize: 14,
-                      color: state == _StepNodeState.pending
-                          ? colors.textSecondary
-                          : colors.textPrimary,
+                      color: titleColor,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  if (statusBadge != null) ...[
+                  if (data.badgeLabel != null) ...[
                     const SizedBox(height: 4),
                     JagaStatusBadge(
-                      label: statusBadge!,
+                      label: data.badgeLabel!,
                       foregroundColor: colors.warningDark,
                       backgroundColor: colors.warningLight,
                     ),
                   ],
                   const SizedBox(height: 4),
                   Text(
-                    subtitle,
+                    data.subtitle,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: colors.textSecondary,
                       height: 1.4,

@@ -1,10 +1,17 @@
+import 'dart:io';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/models/jaga_indonesia_pintar_models.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_review_step.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_section_card.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_step_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,18 +24,26 @@ typedef PipDocumentPickerCallback =
       ImageSource source,
     );
 
+/// Formulir 3 Langkah pengajuan/pembaruan data anak PIP:
+/// 1. Data Siswa (`PipFormSectionCard` gaya Jaga Tanah + Dropdown Jenjang Pendidikan)
+/// 2. Dokumen Wajib (flat tanpa outer card, dinamis mengikuti `requiredDocuments`)
+/// 3. Review Data (`PipFormReviewStep` + `AppDialogs.showConfirmation` sebelum kirim)
 class PipStudentFormPage extends StatefulWidget {
   final PipStudentProfile? initialProfile;
   final String? defaultParentName;
   final String? defaultParentPhone;
+  final List<PipDocumentType> requiredDocuments;
   final PipDocumentPickerCallback? pickDocumentOverride;
+  final Future<void> Function(PipStudentProfile profile, bool isEdit)? onSubmit;
 
   const PipStudentFormPage({
     super.key,
     this.initialProfile,
     this.defaultParentName,
     this.defaultParentPhone,
+    this.requiredDocuments = PipDocumentType.values,
     this.pickDocumentOverride,
+    this.onSubmit,
   });
 
   @override
@@ -55,6 +70,10 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
   bool _isSubmitting = false;
 
   bool get _isEditing => widget.initialProfile != null;
+
+  int get _uploadedCount => widget.requiredDocuments
+      .where((doc) => (_documents[doc]?.trim().isNotEmpty ?? false))
+      .length;
 
   @override
   void initState() {
@@ -84,16 +103,14 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
             defaultParentPhone = authState.user.phoneNumber?.trim() ?? '';
           }
         }
-      } catch (_) {
-        // Abaikan jika AuthBloc tidak tersedia di pohon widget (mis. unit/widget test).
-      }
+      } catch (_) {}
     }
 
     _parentNameController = TextEditingController(text: defaultParentName);
     _parentPhoneController = TextEditingController(text: defaultParentPhone);
 
     _educationLevel = initial?.educationLevel ?? 'SD';
-    final grades = PipAssistanceStore.gradesForLevel(_educationLevel);
+    final grades = PipEducationLevelOption.gradesForLevel(_educationLevel);
     _gradeClass = (initial != null && grades.contains(initial.gradeClass))
         ? initial.gradeClass
         : grades.first;
@@ -112,8 +129,14 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
     super.dispose();
   }
 
+  void _scrollToTop() {
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+  }
+
   void _onLevelChanged(String level) {
-    final grades = PipAssistanceStore.gradesForLevel(level);
+    final grades = PipEducationLevelOption.gradesForLevel(level);
     setState(() {
       _educationLevel = level;
       if (!grades.contains(_gradeClass)) {
@@ -122,48 +145,120 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
     });
   }
 
+  void _goToStep(int targetStep) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _currentStep = targetStep);
+    _scrollToTop();
+  }
+
   void _goToDocumentsStep() {
     FocusManager.instance.primaryFocus?.unfocus();
     if (!(_step1FormKey.currentState?.validate() ?? false)) return;
-    setState(() => _currentStep = 1);
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(0);
-    }
+    _goToStep(1);
   }
 
-  void _backToStudentStep() {
+  void _goToReviewStep() {
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _currentStep = 0);
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(0);
-    }
-  }
-
-  int get _uploadedCount => PipDocumentType.values
-      .where((doc) => (_documents[doc]?.trim().isNotEmpty ?? false))
-      .length;
-
-  void _submit() {
-    if (_isSubmitting) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-
-    final hasAllDocs = _uploadedCount == PipDocumentType.values.length;
+    final hasAllDocs = _uploadedCount == widget.requiredDocuments.length;
     if (!hasAllDocs) {
       setState(() => _showDocumentErrors = true);
       AppToast.showError(
         context,
-        message: 'Lengkapi keempat dokumen wajib terlebih dahulu.',
+        message: 'Lengkapi seluruh dokumen wajib terlebih dahulu.',
       );
       return;
     }
+    _goToStep(2);
+  }
+
+  Future<void> _confirmAndSubmit() async {
+    if (_isSubmitting) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    final colors = context.appColors;
+    final totalDocs = widget.requiredDocuments.length;
+    final studentName = _studentNameController.text.trim();
+    final nisn = _nisnController.text.trim();
+    final schoolName = _schoolNameController.text.trim();
+
+    final confirmed = await AppDialogs.showConfirmation(
+      context,
+      title: _isEditing ? 'Simpan Perubahan Data?' : 'Kirim Data Siswa?',
+      message:
+          'Pastikan identitas anak, data sekolah, dan dokumen wajib sudah sesuai dokumen asli. Data masih dapat diperbarui sebelum Surat Keputusan (SK) terbit.',
+      confirmText: _isEditing ? 'Ya, Simpan' : 'Ya, Kirim',
+      cancelText: 'Periksa Lagi',
+      icon: Icons.send_rounded,
+      customContent: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: colors.surfaceVariant,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: colors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                AkarSvgIcon(
+                  AkarIconName.dataSiswa,
+                  style: AkarIconStyle.bulk,
+                  size: 16,
+                  color: colors.primaryDark,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$studentName · NISN $nisn',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                AkarSvgIcon(
+                  AkarIconName.cekStatus,
+                  style: AkarIconStyle.bold,
+                  size: 16,
+                  color: colors.success,
+                  cutoutColor: colors.onPrimary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$schoolName · $_uploadedCount/$totalDocs Dokumen Lengkap',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!confirmed || !mounted) return;
 
     setState(() => _isSubmitting = true);
-
     final profile = PipStudentProfile(
-      studentName: _studentNameController.text.trim(),
-      nisn: _nisnController.text.trim(),
+      studentName: studentName,
+      nisn: nisn,
       nik: _nikController.text.trim(),
-      schoolName: _schoolNameController.text.trim(),
+      schoolName: schoolName,
       educationLevel: _educationLevel,
       gradeClass: _gradeClass,
       parentName: _parentNameController.text.trim(),
@@ -172,29 +267,144 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
       submittedAt: DateTime.now(),
     );
 
-    if (_isEditing) {
-      PipAssistanceStore.instance.updateStudentProfile(profile);
-      AppToast.showSuccess(
-        context,
-        message: 'Data siswa berhasil diperbarui.',
-      );
-    } else {
-      PipAssistanceStore.instance.submitStudentProfile(profile);
-      AppToast.showSuccess(
-        context,
-        message:
-            'Data siswa valid dan terkirim. Menunggu Surat Keputusan (SK).',
-      );
+    if (widget.onSubmit != null) {
+      await widget.onSubmit!(profile, _isEditing);
     }
 
-    Navigator.of(context).pop(true);
+    if (!mounted) return;
+    Navigator.of(context).pop(profile);
+  }
+
+  Future<void> _pickDocument(PipDocumentType docType) async {
+    final source = await _showPhotoSourceSheet();
+    if (source == null || !mounted) return;
+
+    String? path;
+    if (widget.pickDocumentOverride != null) {
+      path = await widget.pickDocumentOverride!(context, docType, source);
+    } else {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1600,
+      );
+      path = picked?.path;
+    }
+
+    if (!mounted || path == null || path.trim().isEmpty) return;
+    setState(() {
+      _documents[docType] = path!;
+    });
+  }
+
+  Future<ImageSource?> _showPhotoSourceSheet() {
+    final colors = context.appColors;
+    return showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.borderStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Pilih Sumber Foto',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ListTile(
+                leading: AkarSvgIcon(
+                  AkarIconName.camera,
+                  style: AkarIconStyle.bulk,
+                  size: 22,
+                  color: colors.primaryDark,
+                ),
+                title: const Text('Kamera'),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.camera),
+              ),
+              ListTile(
+                leading: AkarSvgIcon(
+                  AkarIconName.gallery,
+                  style: AkarIconStyle.bulk,
+                  size: 22,
+                  color: colors.primaryDark,
+                ),
+                title: const Text('Galeri'),
+                onTap: () => Navigator.of(ctx).pop(ImageSource.gallery),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _jtInputDecoration({
+    required AppColorScheme colors,
+    required String hintText,
+    AkarIconName? prefixIcon,
+  }) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: AppTextStyles.bodyMedium.copyWith(color: colors.textSecondary),
+      counterText: '',
+      prefixIcon: prefixIcon != null
+          ? Padding(
+              padding: const EdgeInsets.all(14),
+              child: AkarSvgIcon(
+                prefixIcon,
+                style: AkarIconStyle.outline,
+                size: 20,
+                color: colors.primaryDark,
+              ),
+            )
+          : null,
+      filled: true,
+      fillColor: colors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.borderStrong),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.borderStrong),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.primaryDark, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: colors.error, width: 1.5),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final grades = PipAssistanceStore.gradesForLevel(_educationLevel);
-
     return Scaffold(
       backgroundColor: colors.background,
       appBar: AppPageBar(
@@ -202,683 +412,702 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
       ),
       body: Column(
         children: [
-          _PipStepHeader(currentStep: _currentStep),
+          PipFormStepIndicator(
+            currentStep: _currentStep,
+            onStepTap: _goToStep,
+          ),
           Expanded(
             child: SingleChildScrollView(
               controller: _scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              child: _currentStep == 0
-                  ? Form(
-                      key: _step1FormKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _FormSectionCard(
-                            title: 'Data Siswa',
-                            icon: Icons.person_outline_rounded,
-                            children: [
-                              _PipTextField(
-                                label: 'Nama Lengkap Siswa',
-                                controller: _studentNameController,
-                                hintText: 'Sesuai Kartu Keluarga atau ijazah',
-                                textCapitalization: TextCapitalization.words,
-                                validator: (value) {
-                                  final v = value?.trim() ?? '';
-                                  if (v.isEmpty) {
-                                    return 'Nama siswa wajib diisi';
-                                  }
-                                  if (v.length < 3) {
-                                    return 'Nama siswa minimal 3 karakter';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 14),
-                              _PipTextField(
-                                label: 'NISN (10 digit)',
-                                controller: _nisnController,
-                                hintText: 'Masukkan 10 digit nomor NISN',
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(10),
-                                ],
-                                validator: (value) {
-                                  final v = value?.trim() ?? '';
-                                  if (v.isEmpty) return 'NISN wajib diisi';
-                                  if (v.length != 10) {
-                                    return 'NISN harus tepat 10 digit angka';
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 14),
-                              _PipTextField(
-                                label: 'NIK Siswa (16 digit)',
-                                controller: _nikController,
-                                hintText: 'Masukkan 16 digit NIK siswa pada KK',
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(16),
-                                ],
-                                validator: (value) {
-                                  final v = value?.trim() ?? '';
-                                  if (v.isEmpty) {
-                                    return 'NIK siswa wajib diisi';
-                                  }
-                                  if (v.length != 16) {
-                                    return 'NIK siswa harus tepat 16 digit angka';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          _FormSectionCard(
-                            title: 'Data Sekolah',
-                            icon: Icons.school_outlined,
-                            children: [
-                              _PipTextField(
-                                label: 'Nama Sekolah',
-                                controller: _schoolNameController,
-                                hintText: 'Masukkan nama lengkap sekolah',
-                                textCapitalization: TextCapitalization.words,
-                                validator: (value) =>
-                                    (value == null || value.trim().isEmpty)
-                                    ? 'Nama sekolah wajib diisi'
-                                    : null,
-                              ),
-                              const SizedBox(height: 14),
-                              Text(
-                                'Jenjang Pendidikan',
-                                style: AppTextStyles.labelLarge.copyWith(
-                                  color: colors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: PipAssistanceStore.educationLevels
-                                    .map((level) {
-                                      final selected =
-                                          _educationLevel == level;
-                                      return ChoiceChip(
-                                        label: Text(level),
-                                        selected: selected,
-                                        onSelected: (_) =>
-                                            _onLevelChanged(level),
-                                      );
-                                    })
-                                    .toList(),
-                              ),
-                              const SizedBox(height: 14),
-                              Text(
-                                'Kelas',
-                                style: AppTextStyles.labelLarge.copyWith(
-                                  color: colors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              DropdownButtonFormField<String>(
-                                initialValue: _gradeClass,
-                                isExpanded: true,
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: colors.surfaceVariant,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(
-                                      color: colors.border,
-                                    ),
-                                  ),
-                                ),
-                                items: grades
-                                    .map(
-                                      (grade) => DropdownMenuItem<String>(
-                                        value: grade,
-                                        child: Text('Kelas $grade'),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (value) {
-                                  if (value != null) {
-                                    setState(() => _gradeClass = value);
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          _FormSectionCard(
-                            title: 'Data Orang Tua / Wali',
-                            icon: Icons.family_restroom_rounded,
-                            children: [
-                              _PipTextField(
-                                label: 'Nama Orang Tua / Wali',
-                                controller: _parentNameController,
-                                hintText: 'Nama petugas atau wali siswa',
-                                textCapitalization: TextCapitalization.words,
-                                validator: (value) =>
-                                    (value == null || value.trim().isEmpty)
-                                    ? 'Nama orang tua / wali wajib diisi'
-                                    : null,
-                              ),
-                              const SizedBox(height: 14),
-                              _PipTextField(
-                                label: 'Nomor HP Aktif',
-                                controller: _parentPhoneController,
-                                hintText: 'Nomor telepon / WhatsApp aktif',
-                                keyboardType: TextInputType.phone,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(15),
-                                ],
-                                validator: (value) {
-                                  final v = value?.trim() ?? '';
-                                  if (v.isEmpty) {
-                                    return 'Nomor HP wajib diisi';
-                                  }
-                                  if (v.length < 9) {
-                                    return 'Nomor HP minimal 9 digit';
-                                  }
-                                  return null;
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: colors.primaryLight,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: colors.primaryBorder),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.description_outlined,
-                                color: colors.primaryDark,
-                                size: 22,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Dokumen Wajib ($_uploadedCount/${PipDocumentType.values.length} terunggah)',
-                                      style: AppTextStyles.titleMedium.copyWith(
-                                        fontSize: 14,
-                                        color: colors.primaryDark,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Seluruh 4 dokumen wajib dilampirkan agar data anak dapat divalidasi.',
-                                      style: AppTextStyles.bodySmall.copyWith(
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        ...PipDocumentType.values.map((docType) {
-                          final currentPath = _documents[docType];
-                          final hasError =
-                              _showDocumentErrors &&
-                              (currentPath == null ||
-                                  currentPath.trim().isEmpty);
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _PipDocumentCard(
-                              docType: docType,
-                              photoPath: currentPath,
-                              showMissingError: hasError,
-                              pickPhotoOverride:
-                                  widget.pickDocumentOverride == null
-                                  ? null
-                                  : (ctx, source) =>
-                                        widget.pickDocumentOverride!(
-                                          ctx,
-                                          docType,
-                                          source,
-                                        ),
-                              onChanged: (path) {
-                                setState(() {
-                                  if (path == null || path.trim().isEmpty) {
-                                    _documents.remove(docType);
-                                  } else {
-                                    _documents[docType] = path;
-                                  }
-                                });
-                              },
-                            ),
-                          );
-                        }),
-                      ],
-                    ),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+              child: switch (_currentStep) {
+                0 => _buildStep1StudentForm(colors),
+                1 => _buildStep2DocumentsForm(colors),
+                _ => PipFormReviewStep(
+                    studentName: _studentNameController.text.trim(),
+                    nisn: _nisnController.text.trim(),
+                    nik: _nikController.text.trim(),
+                    schoolName: _schoolNameController.text.trim(),
+                    educationLevel: _educationLevel,
+                    gradeClass: _gradeClass,
+                    parentName: _parentNameController.text.trim(),
+                    parentPhone: _parentPhoneController.text.trim(),
+                    requiredDocuments: widget.requiredDocuments,
+                    documents: _documents,
+                    onEditStep: _goToStep,
+                  ),
+              },
             ),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            border: Border(top: BorderSide(color: colors.border)),
-          ),
-          child: _currentStep == 0
-              ? SizedBox(
-                  height: 50,
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _goToDocumentsStep,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Lanjut ke Dokumen',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+      bottomNavigationBar: _buildStickyBottomBar(colors),
+    );
+  }
+
+  Widget _buildStep1StudentForm(AppColorScheme colors) {
+    final grades = PipEducationLevelOption.gradesForLevel(_educationLevel);
+    return Form(
+      key: _step1FormKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PipFormSectionCard(
+            title: 'Data Siswa',
+            icon: AkarIconName.dataSiswa,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PipFieldLabel(label: 'Nama Lengkap Siswa'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _studentNameController,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Sesuai Kartu Keluarga atau ijazah',
                   ),
-                )
-              : Row(
+                  validator: (v) {
+                    final s = v?.trim() ?? '';
+                    if (s.isEmpty) return 'Nama siswa wajib diisi';
+                    if (s.length < 3) return 'Nama siswa minimal 3 karakter';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                const PipFieldLabel(label: 'NISN (10 digit)'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _nisnController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Masukkan 10 digit nomor NISN',
+                  ),
+                  validator: (v) {
+                    final s = v?.trim() ?? '';
+                    if (s.isEmpty) return 'NISN wajib diisi';
+                    if (s.length != 10) return 'NISN harus tepat 10 digit angka';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 14),
+                const PipFieldLabel(label: 'NIK Siswa (16 digit)'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _nikController,
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(16),
+                  ],
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Masukkan 16 digit NIK siswa pada KK',
+                  ),
+                  validator: (v) {
+                    final s = v?.trim() ?? '';
+                    if (s.isEmpty) return 'NIK siswa wajib diisi';
+                    if (s.length != 16) {
+                      return 'NIK siswa harus tepat 16 digit angka';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          PipFormSectionCard(
+            title: 'Data Sekolah',
+            icon: AkarIconName.jagaIndonesiaPintar,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PipFieldLabel(label: 'Nama Sekolah'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _schoolNameController,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Masukkan nama lengkap sekolah',
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Nama sekolah wajib diisi'
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                const PipFieldLabel(label: 'Jenjang Pendidikan'),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('pip_education_level_dropdown'),
+                  initialValue: _educationLevel,
+                  isExpanded: true,
+                  icon: AkarSvgIcon(
+                    AkarIconName.chevronDown,
+                    style: AkarIconStyle.outline,
+                    size: 20,
+                    color: colors.primaryDark,
+                  ),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Pilih jenjang pendidikan',
+                  ),
+                  items: PipEducationLevelOption.all
+                      .map(
+                        (opt) => DropdownMenuItem<String>(
+                          value: opt.code,
+                          child: Text(
+                            opt.displayLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) _onLevelChanged(value);
+                  },
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Pilih jenjang: SD, SMP, SMA, atau SMK',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                    fontSize: 11.5,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const PipFieldLabel(label: 'Kelas'),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  key: ValueKey('pip_grade_dropdown_$_educationLevel'),
+                  initialValue: _gradeClass,
+                  isExpanded: true,
+                  icon: AkarSvgIcon(
+                    AkarIconName.chevronDown,
+                    style: AkarIconStyle.outline,
+                    size: 20,
+                    color: colors.primaryDark,
+                  ),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Pilih kelas',
+                  ),
+                  items: grades
+                      .map(
+                        (g) => DropdownMenuItem<String>(
+                          value: g,
+                          child: Text(
+                            'Kelas $g',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) setState(() => _gradeClass = value);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          PipFormSectionCard(
+            title: 'Data Orang Tua / Wali',
+            icon: AkarIconName.groups,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PipFieldLabel(label: 'Nama Orang Tua / Wali'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _parentNameController,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Nama petugas atau wali siswa',
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Nama orang tua / wali wajib diisi'
+                      : null,
+                ),
+                const SizedBox(height: 14),
+                const PipFieldLabel(label: 'Nomor HP Aktif'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _parentPhoneController,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.done,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(15),
+                  ],
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
+                  decoration: _jtInputDecoration(
+                    colors: colors,
+                    hintText: 'Nomor telepon / WhatsApp aktif',
+                    prefixIcon: AkarIconName.phone,
+                  ),
+                  validator: (v) {
+                    final s = v?.trim() ?? '';
+                    if (s.isEmpty) return 'Nomor HP wajib diisi';
+                    if (s.length < 9) return 'Nomor HP minimal 9 digit';
+                    return null;
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStep2DocumentsForm(AppColorScheme colors) {
+    final totalDocs = widget.requiredDocuments.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: colors.primaryLight,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colors.primaryBorder),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colors.primaryBorder),
+                ),
+                child: AkarSvgIcon(
+                  AkarIconName.dokumen,
+                  style: AkarIconStyle.bulk,
+                  size: 20,
+                  color: colors.primaryDark,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 50,
-                        child: OutlinedButton(
-                          onPressed: _backToStudentStep,
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 50),
-                            side: BorderSide(color: colors.borderStrong),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
+                    Row(
+                      children: [
+                        Expanded(
                           child: Text(
-                            'Kembali',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: colors.textPrimary,
+                            'Unggah Dokumen Wajib',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              color: colors.primaryDark,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        JagaStatusBadge(
+                          label: '$_uploadedCount/$totalDocs',
+                          foregroundColor: colors.onPrimary,
+                          backgroundColor: colors.primary,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: SizedBox(
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: _isSubmitting ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(0, 50),
-                            backgroundColor: colors.primary,
-                            foregroundColor: colors.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: Text(
-                            _isEditing
-                                ? 'Simpan Perubahan'
-                                : 'Kirim Data Siswa',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Seluruh dokumen wajib dilampirkan agar dapat lanjut ke tahap review.',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: colors.textPrimary,
+                        height: 1.35,
                       ),
                     ),
                   ],
                 ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PipStepHeader extends StatelessWidget {
-  final int currentStep;
-
-  const _PipStepHeader({required this.currentStep});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(bottom: BorderSide(color: colors.border)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _StepPill(
-              stepNumber: 1,
-              title: 'Data Siswa',
-              isActive: currentStep == 0,
-              isCompleted: currentStep > 0,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: colors.textMuted,
-            ),
-          ),
-          Expanded(
-            child: _StepPill(
-              stepNumber: 2,
-              title: '4 Dokumen Wajib',
-              isActive: currentStep == 1,
-              isCompleted: false,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StepPill extends StatelessWidget {
-  final int stepNumber;
-  final String title;
-  final bool isActive;
-  final bool isCompleted;
-
-  const _StepPill({
-    required this.stepNumber,
-    required this.title,
-    required this.isActive,
-    required this.isCompleted,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final bgColor = isActive || isCompleted
-        ? colors.primaryLight
-        : colors.surfaceVariant;
-    final fgColor = isActive || isCompleted
-        ? colors.primaryDark
-        : colors.textSecondary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isActive ? colors.primary : colors.border,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 22,
-            height: 22,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isActive || isCompleted ? colors.primary : colors.border,
-              shape: BoxShape.circle,
-            ),
-            child: isCompleted
-                ? Icon(Icons.check_rounded, size: 14, color: colors.onPrimary)
-                : Text(
-                    '$stepNumber',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: isActive ? colors.onPrimary : colors.textSecondary,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: fgColor,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FormSectionCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final List<Widget> children;
-
-  const _FormSectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: colors.primaryDark),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class _PipTextField extends StatelessWidget {
-  final String label;
-  final TextEditingController controller;
-  final String hintText;
-  final TextInputType? keyboardType;
-  final TextCapitalization textCapitalization;
-  final List<TextInputFormatter>? inputFormatters;
-  final FormFieldValidator<String>? validator;
-
-  const _PipTextField({
-    required this.label,
-    required this.controller,
-    required this.hintText,
-    this.keyboardType,
-    this.textCapitalization = TextCapitalization.none,
-    this.inputFormatters,
-    this.validator,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyles.labelLarge.copyWith(
-            color: colors.textPrimary,
-            fontWeight: FontWeight.w700,
-          ),
         ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          textCapitalization: textCapitalization,
-          inputFormatters: inputFormatters,
-          validator: validator,
-          decoration: InputDecoration(
-            hintText: hintText,
-            filled: true,
-            fillColor: colors.surfaceVariant,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colors.border),
+        const SizedBox(height: 12),
+        for (final doc in widget.requiredDocuments)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _DocumentUploadCard(
+              doc: doc,
+              filePath: _documents[doc],
+              showError: _showDocumentErrors,
+              onAttach: () => _pickDocument(doc),
+              onRemove: () => setState(() => _documents.remove(doc)),
             ),
           ),
-        ),
       ],
     );
   }
+
+  Widget _buildStickyBottomBar(AppColorScheme colors) {
+    final String primaryLabel;
+    final VoidCallback? primaryAction;
+    if (_currentStep == 0) {
+      primaryLabel = 'Lanjut ke Dokumen';
+      primaryAction = _goToDocumentsStep;
+    } else if (_currentStep == 1) {
+      primaryLabel = 'Lanjut ke Review';
+      primaryAction = _goToReviewStep;
+    } else {
+      primaryLabel = _isEditing ? 'Simpan Perubahan' : 'Kirim Data Siswa';
+      primaryAction = _isSubmitting ? null : _confirmAndSubmit;
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          children: [
+            if (_currentStep > 0) ...[
+              Expanded(
+                flex: 2,
+                child: OutlinedButton(
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _goToStep(_currentStep - 1),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 50),
+                    foregroundColor: colors.textPrimary,
+                    side: BorderSide(color: colors.borderStrong),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    textStyle: AppTextStyles.button,
+                  ),
+                  child: const Text('Kembali'),
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              flex: 3,
+              child: ElevatedButton(
+                onPressed: primaryAction,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 50),
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  disabledBackgroundColor: colors.primary.withValues(
+                    alpha: 0.45,
+                  ),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  textStyle: AppTextStyles.button,
+                ),
+                child: _isSubmitting
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : Text(
+                        primaryLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _PipDocumentCard extends StatelessWidget {
-  final PipDocumentType docType;
-  final String? photoPath;
-  final bool showMissingError;
-  final JagaPhotoPickerCallback? pickPhotoOverride;
-  final ValueChanged<String?> onChanged;
+class _DocumentUploadCard extends StatelessWidget {
+  final PipDocumentType doc;
+  final String? filePath;
+  final bool showError;
+  final VoidCallback onAttach;
+  final VoidCallback onRemove;
 
-  const _PipDocumentCard({
-    required this.docType,
-    required this.photoPath,
-    required this.showMissingError,
-    required this.onChanged,
-    this.pickPhotoOverride,
+  const _DocumentUploadCard({
+    required this.doc,
+    required this.filePath,
+    required this.showError,
+    required this.onAttach,
+    required this.onRemove,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isUploaded = photoPath != null && photoPath!.trim().isNotEmpty;
+    final hasFile = filePath != null && filePath!.trim().isNotEmpty;
+    final isError = !hasFile && showError;
+    final fileName = hasFile
+        ? filePath!.trim().split(RegExp(r'[/\\]')).last
+        : '';
+
+    final Color borderColor;
+    final double borderWidth;
+    if (hasFile) {
+      borderColor = colors.primaryBorder;
+      borderWidth = 1.2;
+    } else if (isError) {
+      borderColor = colors.error;
+      borderWidth = 1.4;
+    } else {
+      borderColor = colors.borderStrong;
+      borderWidth = 1.0;
+    }
 
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: showMissingError
-              ? colors.error
-              : isUploaded
-              ? colors.primaryBorder
-              : colors.border,
-          width: showMissingError ? 1.4 : 1.0,
-        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: borderWidth),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  docType.helperText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.textSecondary,
+          PipFieldLabel(
+            label: doc.label,
+            isRequired: true,
+            trailing: JagaStatusBadge(
+              label: hasFile ? 'Terunggah' : 'Wajib',
+              foregroundColor: hasFile
+                  ? colors.success
+                  : isError
+                  ? colors.errorDark
+                  : colors.warningDark,
+              backgroundColor: hasFile
+                  ? colors.successLight
+                  : isError
+                  ? colors.errorLight
+                  : colors.warningLight,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            doc.helperText,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: colors.textSecondary,
+              fontSize: 11.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (hasFile) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: colors.primaryLight,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colors.primaryBorder),
+              ),
+              child: Row(
+                children: [
+                  _DocumentPreviewThumb(doc: doc, filePath: filePath!),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          fileName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.labelMedium.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Foto terlampir · Siap diverifikasi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: colors.success,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              JagaStatusBadge(
-                label: isUploaded ? 'Terunggah' : 'Wajib',
-                foregroundColor: isUploaded
-                    ? colors.success
-                    : showMissingError
-                    ? colors.errorDark
-                    : colors.warningDark,
-                backgroundColor: isUploaded
-                    ? colors.successLight
-                    : showMissingError
-                    ? colors.errorLight
-                    : colors.warningLight,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          JagaPhotoPickerField(
-            label: docType.label,
-            photoPath: photoPath,
-            pickPhotoOverride: pickPhotoOverride,
-            onPhotoChanged: onChanged,
-          ),
-          if (showMissingError) ...[
-            const SizedBox(height: 6),
-            Text(
-              '${docType.label} wajib dilampirkan.',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: colors.error,
-                fontWeight: FontWeight.w600,
+                ],
               ),
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onAttach,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 40),
+                      foregroundColor: colors.textPrimary,
+                      side: BorderSide(color: colors.borderStrong),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: AkarSvgIcon(
+                      AkarIconName.refresh,
+                      style: AkarIconStyle.outline,
+                      size: 16,
+                      color: colors.textPrimary,
+                    ),
+                    label: const Text(
+                      'Ganti Foto',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onRemove,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 40),
+                      foregroundColor: colors.error,
+                      side: BorderSide(color: colors.errorBorder),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    icon: AkarSvgIcon(
+                      AkarIconName.delete,
+                      style: AkarIconStyle.outline,
+                      size: 16,
+                      color: colors.error,
+                    ),
+                    label: const Text(
+                      'Hapus Foto',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            OutlinedButton.icon(
+              onPressed: onAttach,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 46),
+                backgroundColor: colors.surfaceElevated,
+                foregroundColor: colors.primaryDark,
+                side: BorderSide(
+                  color: isError ? colors.error : colors.borderStrong,
+                  width: 1.2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: AkarSvgIcon(
+                AkarIconName.camera,
+                style: AkarIconStyle.outline,
+                size: 18,
+                color: colors.primaryDark,
+              ),
+              label: const Text(
+                'Lampirkan Foto',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            if (isError) ...[
+              const SizedBox(height: 6),
+              Text(
+                '${doc.label} wajib dilampirkan.',
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: colors.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ],
         ],
       ),
     );
   }
+}
+
+class _DocumentPreviewThumb extends StatelessWidget {
+  final PipDocumentType doc;
+  final String filePath;
+
+  const _DocumentPreviewThumb({required this.doc, required this.filePath});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final file = File(filePath);
+    if (file.existsSync()) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          file,
+          width: 36,
+          height: 36,
+          fit: BoxFit.cover,
+          cacheWidth: 120,
+          cacheHeight: 120,
+          errorBuilder: (_, _, _) => _fallback(colors),
+        ),
+      );
+    }
+    return _fallback(colors);
+  }
+
+  Widget _fallback(AppColorScheme colors) => AkarSvgIcon(
+    doc.isPhotoDocument ? AkarIconName.gallery : AkarIconName.dokumen,
+    style: AkarIconStyle.bulk,
+    size: 22,
+    color: colors.primaryDark,
+  );
 }
