@@ -1,5 +1,6 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,8 +12,7 @@ class HomeMenuItem {
   final String title;
   final String shortTitle;
   final String subtitle;
-  final String assetPath;
-  final IconData fallbackIcon;
+  final AkarIconName svgIcon;
   final Color accentColor;
   final HomeMenuGroup group;
   final VoidCallback onTap;
@@ -22,8 +22,7 @@ class HomeMenuItem {
     required this.title,
     required this.shortTitle,
     required this.subtitle,
-    required this.assetPath,
-    required this.fallbackIcon,
+    required this.svgIcon,
     required this.accentColor,
     required this.group,
     required this.onTap,
@@ -32,10 +31,6 @@ class HomeMenuItem {
 
 class HomeMenuCatalog {
   HomeMenuCatalog._();
-
-  // shortcut: sementara pakai Material icon standar; ubah ke true saat aset ilustrasi menu siap dipakai penuh
-  static const bool useIllustrationAssets = false;
-  static const String moreIconAsset = 'assets/menu_icons/menu_lainnya.webp';
 
   static List<HomeMenuItem> buildAllItems(
     BuildContext context, {
@@ -47,9 +42,8 @@ class HomeMenuCatalog {
         id: 'perbarui_posisi',
         title: 'Perbarui Posisi',
         shortTitle: 'Perbarui Posisi',
-        subtitle: 'Swafoto & Lokasi',
-        assetPath: 'assets/menu_icons/menu_perbarui_posisi.webp',
-        fallbackIcon: Icons.co_present_rounded,
+        subtitle: 'Swafoto & GPS',
+        svgIcon: AkarIconName.perbaruiPosisi,
         accentColor: colors.primary,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -61,9 +55,8 @@ class HomeMenuCatalog {
         id: 'laporan_harian',
         title: 'Laporan Harian',
         shortTitle: 'Laporan Harian',
-        subtitle: 'Catatan & Kegiatan',
-        assetPath: 'assets/menu_icons/menu_laporan_harian.webp',
-        fallbackIcon: Icons.assignment_rounded,
+        subtitle: 'Kegiatan rutin',
+        svgIcon: AkarIconName.laporanHarian,
         accentColor: colors.indigo,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -74,10 +67,9 @@ class HomeMenuCatalog {
       HomeMenuItem(
         id: 'laporan_insidentil',
         title: 'Laporan Insidentil',
-        shortTitle: 'Insidentil',
-        subtitle: 'Kejadian Lapangan',
-        assetPath: 'assets/menu_icons/menu_laporan_insidentil.webp',
-        fallbackIcon: Icons.report_problem_rounded,
+        shortTitle: 'Laporan Insidentil',
+        subtitle: 'Kejadian',
+        svgIcon: AkarIconName.laporanInsidentil,
         accentColor: colors.error,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -89,9 +81,8 @@ class HomeMenuCatalog {
         id: 'demografi',
         title: 'Demografi',
         shortTitle: 'Demografi',
-        subtitle: 'Tokoh Sekitar',
-        assetPath: 'assets/menu_icons/menu_demografi.webp',
-        fallbackIcon: Icons.badge_rounded,
+        subtitle: 'Tokoh sekitar',
+        svgIcon: AkarIconName.demografi,
         accentColor: colors.emerald,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -103,9 +94,8 @@ class HomeMenuCatalog {
         id: 'bank_sampah',
         title: 'Bank Sampah',
         shortTitle: 'Bank Sampah',
-        subtitle: 'Laporan & Setor',
-        assetPath: 'assets/menu_icons/menu_bank_sampah.webp',
-        fallbackIcon: Icons.recycling_rounded,
+        subtitle: 'Setor & lapor',
+        svgIcon: AkarIconName.bankSampah,
         accentColor: colors.info,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -118,8 +108,7 @@ class HomeMenuCatalog {
         title: 'Layanan Pembayaran',
         shortTitle: 'Pembayaran',
         subtitle: 'Tagihan & Transaksi',
-        assetPath: 'assets/menu_icons/menu_pembayaran.webp',
-        fallbackIcon: Icons.account_balance_wallet_rounded,
+        svgIcon: AkarIconName.pembayaran,
         accentColor: colors.primary,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
@@ -132,8 +121,7 @@ class HomeMenuCatalog {
         title: 'Jaga Tanah',
         shortTitle: 'Jaga Tanah',
         subtitle: 'Aset Tanah',
-        assetPath: 'assets/menu_icons/menu_jaga_tanah.webp',
-        fallbackIcon: Icons.landscape_rounded,
+        svgIcon: AkarIconName.jagaTanah,
         accentColor: colors.earth,
         group: HomeMenuGroup.programJaga,
         onTap: () {
@@ -145,9 +133,8 @@ class HomeMenuCatalog {
         id: 'jaga_indonesia_pintar',
         title: 'Jaga Indonesia Pintar',
         shortTitle: 'Jaga Indo Pintar',
-        subtitle: 'Laporan & PIP',
-        assetPath: 'assets/menu_icons/menu_jaga_indonesia_pintar.webp',
-        fallbackIcon: Icons.school_rounded,
+        subtitle: 'Bantuan PIP Anak',
+        svgIcon: AkarIconName.jagaIndonesiaPintar,
         accentColor: colors.indigo,
         group: HomeMenuGroup.programJaga,
         onTap: () {
@@ -160,8 +147,7 @@ class HomeMenuCatalog {
         title: 'Jaga Budidaya Ikan',
         shortTitle: 'Budidaya Ikan',
         subtitle: 'Panen & Kolam',
-        assetPath: 'assets/menu_icons/menu_jaga_budidaya_ikan.webp',
-        fallbackIcon: Icons.set_meal_rounded,
+        svgIcon: AkarIconName.jagaBudidayaIkan,
         accentColor: colors.info,
         group: HomeMenuGroup.programJaga,
         onTap: () {
@@ -177,8 +163,7 @@ class HomeMenuCatalog {
         title: 'Jaga Incinerator',
         shortTitle: 'Incinerator',
         subtitle: 'Kondisi Unit',
-        assetPath: 'assets/menu_icons/menu_jaga_incinerator.webp',
-        fallbackIcon: Icons.local_fire_department_rounded,
+        svgIcon: AkarIconName.jagaIncinerator,
         accentColor: colors.orange,
         group: HomeMenuGroup.programJaga,
         onTap: () {
@@ -194,8 +179,7 @@ class HomeMenuCatalog {
         title: 'Jaga Tani',
         shortTitle: 'Jaga Tani',
         subtitle: 'Bantuan Pupuk',
-        assetPath: 'assets/menu_icons/menu_jaga_tani.webp',
-        fallbackIcon: Icons.agriculture_rounded,
+        svgIcon: AkarIconName.jagaTani,
         accentColor: colors.success,
         group: HomeMenuGroup.programJaga,
         onTap: () {

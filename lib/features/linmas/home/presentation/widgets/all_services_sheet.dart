@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_menu_card.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,7 +112,7 @@ class _ServiceGroupSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final cardExtent = 122.0 + ((textScale - 1.0).clamp(0.0, 1.0) * 28.0);
+    final cardExtent = 132.0 + ((textScale - 1.0).clamp(0.0, 1.0) * 32.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -129,117 +130,28 @@ class _ServiceGroupSection extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
             mainAxisExtent: cardExtent,
           ),
           itemCount: items.length,
-          itemBuilder: (context, index) => _IllustratedServiceCard(
-            item: items[index],
-          ),
+          itemBuilder: (context, index) {
+            final item = items[index];
+            return AkarMenuCard(
+              title: item.title,
+              subtitle: item.subtitle,
+              icon: item.svgIcon,
+              accentColor: item.accentColor,
+              watermarkSize: 70,
+              padding: const EdgeInsets.all(14),
+              onTap: () {
+                Navigator.of(context).pop();
+                item.onTap();
+              },
+            );
+          },
         ),
       ],
-    );
-  }
-}
-
-class _IllustratedServiceCard extends StatelessWidget {
-  final HomeMenuItem item;
-
-  const _IllustratedServiceCard({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Material(
-      color: colors.surfaceVariant,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).pop();
-          item.onTap();
-        },
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              Positioned(
-                right: -12,
-                bottom: -14,
-                child: Container(
-                  width: 78,
-                  height: 78,
-                  decoration: BoxDecoration(
-                    color: item.accentColor.withValues(alpha: 0.14),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: HomeMenuCatalog.useIllustrationAssets ? 8 : 12,
-                bottom: HomeMenuCatalog.useIllustrationAssets ? 8 : 12,
-                child: HomeMenuCatalog.useIllustrationAssets
-                    ? Image.asset(
-                        item.assetPath,
-                        width: 52,
-                        height: 52,
-                        cacheWidth: 156,
-                        cacheHeight: 156,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => Icon(
-                          item.fallbackIcon,
-                          color: item.accentColor,
-                          size: 36,
-                        ),
-                      )
-                    : Icon(
-                        item.fallbackIcon,
-                        color: item.accentColor,
-                        size: 32,
-                      ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 48),
-                      child: Text(
-                        item.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          height: 1.2,
-                          color: colors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

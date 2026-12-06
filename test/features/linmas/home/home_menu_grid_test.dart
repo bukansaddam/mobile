@@ -1,4 +1,6 @@
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_menu_card.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/all_services_sheet.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_grid.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_item.dart';
@@ -16,9 +18,8 @@ void main() {
         id: 'perbarui_posisi',
         title: 'Perbarui Posisi',
         shortTitle: 'Perbarui Posisi',
-        subtitle: 'Swafoto & Lokasi',
-        assetPath: 'assets/menu_icons/menu_perbarui_posisi.webp',
-        fallbackIcon: Icons.co_present_rounded,
+        subtitle: 'Swafoto & GPS',
+        svgIcon: AkarIconName.perbaruiPosisi,
         accentColor: colors.primary,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('perbarui_posisi'),
@@ -27,9 +28,8 @@ void main() {
         id: 'laporan_harian',
         title: 'Laporan Harian',
         shortTitle: 'Laporan Harian',
-        subtitle: 'Catatan & Kegiatan',
-        assetPath: 'assets/menu_icons/menu_laporan_harian.webp',
-        fallbackIcon: Icons.assignment_rounded,
+        subtitle: 'Kegiatan rutin',
+        svgIcon: AkarIconName.laporanHarian,
         accentColor: colors.indigo,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('laporan_harian'),
@@ -37,10 +37,9 @@ void main() {
       HomeMenuItem(
         id: 'laporan_insidentil',
         title: 'Laporan Insidentil',
-        shortTitle: 'Insidentil',
-        subtitle: 'Kejadian Lapangan',
-        assetPath: 'assets/menu_icons/menu_laporan_insidentil.webp',
-        fallbackIcon: Icons.report_problem_rounded,
+        shortTitle: 'Laporan Insidentil',
+        subtitle: 'Kejadian',
+        svgIcon: AkarIconName.laporanInsidentil,
         accentColor: colors.error,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('laporan_insidentil'),
@@ -49,9 +48,8 @@ void main() {
         id: 'demografi',
         title: 'Demografi',
         shortTitle: 'Demografi',
-        subtitle: 'Tokoh Sekitar',
-        assetPath: 'assets/menu_icons/menu_demografi.webp',
-        fallbackIcon: Icons.badge_rounded,
+        subtitle: 'Tokoh sekitar',
+        svgIcon: AkarIconName.demografi,
         accentColor: colors.emerald,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('demografi'),
@@ -60,9 +58,8 @@ void main() {
         id: 'bank_sampah',
         title: 'Bank Sampah',
         shortTitle: 'Bank Sampah',
-        subtitle: 'Laporan & Setor',
-        assetPath: 'assets/menu_icons/menu_bank_sampah.webp',
-        fallbackIcon: Icons.recycling_rounded,
+        subtitle: 'Setor & lapor',
+        svgIcon: AkarIconName.bankSampah,
         accentColor: colors.info,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('bank_sampah'),
@@ -72,8 +69,7 @@ void main() {
         title: 'Layanan Pembayaran',
         shortTitle: 'Pembayaran',
         subtitle: 'Tagihan & Transaksi',
-        assetPath: 'assets/menu_icons/menu_pembayaran.webp',
-        fallbackIcon: Icons.account_balance_wallet_rounded,
+        svgIcon: AkarIconName.pembayaran,
         accentColor: colors.primary,
         group: HomeMenuGroup.dailyOperations,
         onTap: () => tappedIds.add('pembayaran'),
@@ -83,8 +79,7 @@ void main() {
         title: 'Jaga Tanah',
         shortTitle: 'Jaga Tanah',
         subtitle: 'Aset Tanah',
-        assetPath: 'assets/menu_icons/menu_jaga_tanah.webp',
-        fallbackIcon: Icons.landscape_rounded,
+        svgIcon: AkarIconName.jagaTanah,
         accentColor: colors.earth,
         group: HomeMenuGroup.programJaga,
         onTap: () => tappedIds.add('jaga_tanah'),
@@ -93,9 +88,8 @@ void main() {
         id: 'jaga_indonesia_pintar',
         title: 'Jaga Indonesia Pintar',
         shortTitle: 'Jaga Indo Pintar',
-        subtitle: 'Laporan & PIP',
-        assetPath: 'assets/menu_icons/menu_jaga_indonesia_pintar.webp',
-        fallbackIcon: Icons.school_rounded,
+        subtitle: 'Bantuan PIP Anak',
+        svgIcon: AkarIconName.jagaIndonesiaPintar,
         accentColor: colors.indigo,
         group: HomeMenuGroup.programJaga,
         onTap: () => tappedIds.add('jaga_indonesia_pintar'),
@@ -105,8 +99,7 @@ void main() {
         title: 'Jaga Budidaya Ikan',
         shortTitle: 'Budidaya Ikan',
         subtitle: 'Panen & Kolam',
-        assetPath: 'assets/menu_icons/menu_jaga_budidaya_ikan.webp',
-        fallbackIcon: Icons.set_meal_rounded,
+        svgIcon: AkarIconName.jagaBudidayaIkan,
         accentColor: colors.info,
         group: HomeMenuGroup.programJaga,
         onTap: () => tappedIds.add('jaga_budidaya_ikan'),
@@ -116,8 +109,7 @@ void main() {
         title: 'Jaga Incinerator',
         shortTitle: 'Incinerator',
         subtitle: 'Kondisi Unit',
-        assetPath: 'assets/menu_icons/menu_jaga_incinerator.webp',
-        fallbackIcon: Icons.local_fire_department_rounded,
+        svgIcon: AkarIconName.jagaIncinerator,
         accentColor: colors.orange,
         group: HomeMenuGroup.programJaga,
         onTap: () => tappedIds.add('jaga_incinerator'),
@@ -127,8 +119,7 @@ void main() {
         title: 'Jaga Tani',
         shortTitle: 'Jaga Tani',
         subtitle: 'Bantuan Pupuk',
-        assetPath: 'assets/menu_icons/menu_jaga_tani.webp',
-        fallbackIcon: Icons.agriculture_rounded,
+        svgIcon: AkarIconName.jagaTani,
         accentColor: colors.success,
         group: HomeMenuGroup.programJaga,
         onTap: () => tappedIds.add('jaga_tani'),
@@ -142,48 +133,50 @@ void main() {
     required double textScale,
     required List<String> tappedIds,
   }) {
-    return MediaQuery(
-      data: MediaQueryData(
-        size: size,
-        textScaler: TextScaler.linear(textScale),
+    return MaterialApp(
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
+      builder: (context, widget) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          size: size,
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: widget!,
       ),
-      child: MaterialApp(
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeMode,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) {
-              final allItems = buildTestItems(context, tappedIds: tappedIds);
-              final dailyItems = allItems
-                  .where((e) => e.group == HomeMenuGroup.dailyOperations)
-                  .toList();
-              final jagaItems = allItems
-                  .where((e) => e.group == HomeMenuGroup.programJaga)
-                  .toList();
-              final primaryItems = allItems.take(5).toList();
+      home: Scaffold(
+        body: Builder(
+          builder: (context) {
+            final allItems = buildTestItems(context, tappedIds: tappedIds);
+            final dailyItems = allItems
+                .where((e) => e.group == HomeMenuGroup.dailyOperations)
+                .toList();
+            final jagaItems = allItems
+                .where((e) => e.group == HomeMenuGroup.programJaga)
+                .toList();
+            final primaryItems = allItems.take(5).toList();
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: HomeMenuGrid(
-                  primaryItems: primaryItems,
-                  onMoreTap: () => AllServicesSheet.show(
-                    context,
-                    dailyItems: dailyItems,
-                    jagaItems: jagaItems,
-                  ),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: HomeMenuGrid(
+                primaryItems: primaryItems,
+                totalServiceCount: allItems.length,
+                onMoreTap: () => AllServicesSheet.show(
+                  context,
+                  dailyItems: dailyItems,
+                  jagaItems: jagaItems,
                 ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  group('HomeMenuGrid & AllServicesSheet', () {
+  group('HomeMenuGrid & AllServicesSheet (01C Clean White)', () {
     testWidgets(
-      'renders 6 slots (3x2 with 8px spacing) without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
+      'renders 6 Clean White cards (3x2 with 8px spacing) without overflow in Light, Dark, and narrow 320x640 with 1.3x textScale',
       (tester) async {
         final tapped = <String>[];
 
@@ -207,9 +200,12 @@ void main() {
         expect(delegate.crossAxisSpacing, 8);
         expect(delegate.mainAxisSpacing, 8);
 
+        expect(find.byType(AkarMenuCard), findsNWidgets(6));
         expect(find.text('Perbarui Posisi'), findsOneWidget);
+        expect(find.text('Swafoto & GPS'), findsOneWidget);
         expect(find.text('Bank Sampah'), findsOneWidget);
         expect(find.text('Lainnya'), findsOneWidget);
+        expect(find.text('11 layanan'), findsOneWidget);
         expect(find.text('Pembayaran'), findsNothing);
         expect(tester.takeException(), isNull);
 
@@ -222,12 +218,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        expect(find.byType(AkarMenuCard), findsNWidgets(6));
         expect(tester.takeException(), isNull);
       },
     );
 
     testWidgets(
-      'tapping Lainnya opens AllServicesSheet with 2 groups and tapping a card closes sheet and triggers onTap',
+      'tapping Lainnya opens AllServicesSheet with 2 groups of Clean White cards and tapping a card closes sheet and triggers onTap',
       (tester) async {
         final tapped = <String>[];
 
@@ -251,6 +248,8 @@ void main() {
         expect(find.text('Operasional Harian'), findsOneWidget);
         expect(find.text('Layanan Pembayaran'), findsOneWidget);
         expect(find.text('Program Jaga'), findsOneWidget);
+        expect(find.text('Jaga Indonesia Pintar'), findsOneWidget);
+        expect(find.text('Bantuan PIP Anak'), findsOneWidget);
         expect(find.text('Jaga Budidaya Ikan'), findsOneWidget);
         expect(find.text('Jaga Incinerator'), findsOneWidget);
         expect(find.text('Jaga Tani'), findsOneWidget);

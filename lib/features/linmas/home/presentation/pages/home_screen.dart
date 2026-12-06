@@ -227,6 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return HomeMenuGrid(
       primaryItems: allItems.take(5).toList(),
+      totalServiceCount: allItems.length,
       onMoreTap: () => AllServicesSheet.show(
         context,
         dailyItems: dailyItems,
