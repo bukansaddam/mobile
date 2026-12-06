@@ -23,6 +23,7 @@ dependencies:
   flutter_hooks: ^0.21.4
   flutter_local_notifications: ^23.0.4
   flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.2.0
   freezed_annotation: ^3.1.0
   geocoding: ^5.0.1
   geolocator: ^14.1.2
@@ -60,6 +61,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/icons/outline/
+    - assets/icons/bold/
+    - assets/icons/bulk/
     - assets/menu_icons/
     - assets/permissions/
     - assets/sounds/
