@@ -104,6 +104,16 @@ class JagaTanahListScreen extends HookWidget {
     });
   }
 
+  bool _shouldShowFab(JagaTanahListState state) {
+    if (state.status == JagaTanahListStatus.loading && state.items.isEmpty) {
+      return false;
+    }
+    if (state.status == JagaTanahListStatus.failure && state.items.isEmpty) {
+      return false;
+    }
+    return state.filteredItems.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -134,9 +144,10 @@ class JagaTanahListScreen extends HookWidget {
       backgroundColor: colors.background,
       appBar: const AppPageBar(title: 'Jaga Tanah'),
       floatingActionButton: BlocBuilder<JagaTanahListBloc, JagaTanahListState>(
-        buildWhen: (prev, curr) => prev.items.isEmpty != curr.items.isEmpty,
+        buildWhen: (prev, curr) =>
+            _shouldShowFab(prev) != _shouldShowFab(curr),
         builder: (context, state) {
-          if (state.items.isEmpty) {
+          if (!_shouldShowFab(state)) {
             return const SizedBox.shrink();
           }
           return FloatingActionButton.extended(

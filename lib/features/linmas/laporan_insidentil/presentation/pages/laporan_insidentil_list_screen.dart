@@ -109,6 +109,16 @@ class LaporanInsidentilListScreen extends HookWidget {
     });
   }
 
+  bool _shouldShowFab(MyComplaintListState state) {
+    if (state.status == MyComplaintListStatus.loading && state.items.isEmpty) {
+      return false;
+    }
+    if (state.status == MyComplaintListStatus.failure && state.items.isEmpty) {
+      return false;
+    }
+    return state.filteredItems.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -140,9 +150,10 @@ class LaporanInsidentilListScreen extends HookWidget {
       appBar: const AppPageBar(title: 'Laporan Insidentil'),
       floatingActionButton:
           BlocBuilder<MyComplaintListBloc, MyComplaintListState>(
-            buildWhen: (prev, curr) => prev.items.isEmpty != curr.items.isEmpty,
+            buildWhen: (prev, curr) =>
+                _shouldShowFab(prev) != _shouldShowFab(curr),
             builder: (context, state) {
-              if (state.items.isEmpty) {
+              if (!_shouldShowFab(state)) {
                 return const SizedBox.shrink();
               }
               return FloatingActionButton.extended(

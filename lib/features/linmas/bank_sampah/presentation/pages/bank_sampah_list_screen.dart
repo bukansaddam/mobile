@@ -11,6 +11,7 @@ import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
+import 'package:akar/core/widgets/state_views.dart';
 import 'package:akar/features/linmas/bank_sampah/core/constants/bank_sampah_constants.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_location_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
@@ -66,6 +67,10 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
     final state = bloc.state;
     final filteredList = bloc.displayList;
     final hasActiveFilter = bloc.hasActiveFilter;
+    final hasNarrowingFilter =
+        bloc.selectedJenisSampahFilter != null ||
+        bloc.selectedBankSampahFilter != null ||
+        bloc.selectedBankId != null;
 
     return BlocListener<BankSampahBloc, BankSampahState>(
       listener: (context, state) {
@@ -107,23 +112,26 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
             ),
           ],
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {
-            context.pushNamed(AppRouter.tambahBankSampah);
-          },
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
-          elevation: 4,
-          icon: AkarSvgIcon(
-            AkarIconName.add,
-            color: colors.onPrimary,
-            size: 22,
-          ),
-          label: const Text(
-            'Laporan Baru',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-        ),
+        floatingActionButton: filteredList.isEmpty
+            ? null
+            : FloatingActionButton.extended(
+                heroTag: null,
+                onPressed: () {
+                  context.pushNamed(AppRouter.tambahBankSampah);
+                },
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                elevation: 4,
+                icon: AkarSvgIcon(
+                  AkarIconName.add,
+                  color: colors.onPrimary,
+                  size: 20,
+                ),
+                label: Text(
+                  'Catat Setoran',
+                  style: AppTextStyles.button.copyWith(color: colors.onPrimary),
+                ),
+              ),
         body: RefreshIndicator(
           color: colors.primary,
           onRefresh: () async {
@@ -260,142 +268,50 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
               else if (state is BankSampahFailure && filteredList.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AkarSvgIcon(
-                            AkarIconName.error,
-                            style: AkarIconStyle.bulk,
-                            size: 48,
-                            color: colors.error,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            state.message,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              bloc.add(
-                                RefreshBankSampahReportsEvent(
-                                  jenisSampah: bloc.selectedJenisSampahFilter,
-                                  bankId: bloc.selectedBankId,
-                                  bankSampahNama: bloc.selectedBankSampahFilter,
-                                  sortBy: bloc.sortBy,
-                                  sortDirection: bloc.sortDirection,
-                                ),
-                              );
-                            },
-                            icon: AkarSvgIcon(
-                              AkarIconName.refresh,
-                              color: colors.onPrimary,
-                              size: 20,
-                            ),
-                            label: const Text('Coba Lagi'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: ErrorStateView(
+                    title: 'Gagal Memuat Laporan',
+                    message: state.message,
+                    scrollable: false,
+                    onRetry: () {
+                      bloc.add(
+                        RefreshBankSampahReportsEvent(
+                          jenisSampah: bloc.selectedJenisSampahFilter,
+                          bankId: bloc.selectedBankId,
+                          bankSampahNama: bloc.selectedBankSampahFilter,
+                          sortBy: bloc.sortBy,
+                          sortDirection: bloc.sortDirection,
+                        ),
+                      );
+                    },
                   ),
                 )
               else if (filteredList.isEmpty)
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(32.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: colors.primaryLight,
-                            shape: BoxShape.circle,
-                          ),
-                          child: AkarSvgIcon(
-                            AkarIconName.delete,
-                            style: AkarIconStyle.bulk,
-                            size: 48,
-                            color: colors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Belum Ada Laporan Bank Sampah',
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          hasActiveFilter
-                              ? 'Tidak ditemukan laporan yang sesuai dengan filter yang dipilih.'
-                              : 'Catat penimbangan sampah warga untuk memantau data setoran bank sampah.',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 20),
-                        if (hasActiveFilter)
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              bloc.add(const ResetBankSampahFilterEvent());
-                            },
-                            icon: AkarSvgIcon(
-                              AkarIconName.close,
-                              color: colors.primary,
-                              size: 20,
-                            ),
-                            label: const Text('Reset Filter'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: colors.primary,
-                              side: BorderSide(color: colors.primary),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          )
-                        else
-                          ElevatedButton.icon(
-                            onPressed: () {
-                              context.pushNamed(AppRouter.tambahBankSampah);
-                            },
-                            icon: AkarSvgIcon(
-                              AkarIconName.add,
-                              color: colors.onPrimary,
-                              size: 20,
-                            ),
-                            label: const Text('Catat Setoran Baru'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: colors.onPrimary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                  child: EmptyStateView(
+                    scrollable: false,
+                    icon: hasNarrowingFilter
+                        ? AkarIconName.searchOff
+                        : AkarIconName.recycle,
+                    title: hasNarrowingFilter
+                        ? 'Laporan Tidak Ditemukan'
+                        : 'Belum Ada Laporan Bank Sampah',
+                    message: hasNarrowingFilter
+                        ? 'Tidak ditemukan laporan yang sesuai dengan filter yang dipilih.'
+                        : 'Catat penimbangan sampah warga untuk memantau data setoran bank sampah.',
+                    actionTitle: hasNarrowingFilter
+                        ? 'Reset Filter'
+                        : 'Catat Setoran',
+                    actionIcon: hasNarrowingFilter
+                        ? AkarIconName.close
+                        : AkarIconName.add,
+                    onAction: () {
+                      if (hasNarrowingFilter) {
+                        bloc.add(const ResetBankSampahFilterEvent());
+                      } else {
+                        context.pushNamed(AppRouter.tambahBankSampah);
+                      }
+                    },
                   ),
                 )
               else

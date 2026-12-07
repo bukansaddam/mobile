@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
+import 'package:akar/core/widgets/state_views.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_card.dart';
-import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_status_view.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,17 +42,12 @@ class LaporanInsidentilBody extends StatelessWidget {
       return RefreshIndicator(
         color: colors.primary,
         onRefresh: onRefresh,
-        child: LaporanInsidentilStatusView(
-          icon: AkarIconName.cloudOff,
-          iconColor: colors.error,
-          iconBackgroundColor: colors.errorLight,
+        child: ErrorStateView(
           title: 'Gagal Memuat Laporan',
           message:
               state.errorMessage ??
               'Terjadi kendala saat mengambil daftar laporan insidentil.',
-          actionLabel: 'Coba Lagi',
-          actionIcon: AkarIconName.refresh,
-          onAction: onRetry,
+          onRetry: onRetry,
         ),
       );
     }
@@ -80,17 +75,15 @@ class LaporanInsidentilBody extends StatelessWidget {
       return RefreshIndicator(
         color: colors.primary,
         onRefresh: onRefresh,
-        child: LaporanInsidentilStatusView(
+        child: EmptyStateView(
           icon: hasConstraints
               ? AkarIconName.searchOff
               : AkarIconName.warning,
-          iconColor: colors.primaryDark,
-          iconBackgroundColor: colors.primaryLight,
           title: hasConstraints
               ? 'Laporan Tidak Ditemukan'
               : 'Belum Ada Laporan Insidentil',
           message: emptyMessage,
-          actionLabel: actionLabel,
+          actionTitle: actionLabel,
           actionIcon: hasConstraints ? AkarIconName.close : AkarIconName.add,
           onAction: () {
             if (isSearching) onResetSearch();

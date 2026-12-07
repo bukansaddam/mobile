@@ -19,8 +19,8 @@ import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_status_banner.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_timeline_card.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_section_card.dart';
+import 'package:akar/core/widgets/state_views.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_status_view.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -238,17 +238,12 @@ class JagaTanahDetailPage extends StatelessWidget {
           }
 
           if (detail == null && state.status == JagaTanahDetailStatus.failure) {
-            return JagaTanahStatusView(
-              icon: AkarIconName.cloudOff,
-              iconColor: colors.error,
-              iconBackgroundColor: colors.errorLight,
+            return ErrorStateView(
               title: 'Gagal Memuat Detail Laporan',
               message:
                   state.errorMessage ??
                   'Terjadi kendala saat mengambil detail laporan Jaga Tanah.',
-              actionLabel: 'Coba Lagi',
-              actionIcon: AkarIconName.refresh,
-              onAction: () {
+              onRetry: () {
                 if (reportId.trim().isEmpty) return;
                 context.read<JagaTanahDetailBloc>().add(
                   FetchJagaTanahDetailEvent(reportId),
@@ -258,10 +253,8 @@ class JagaTanahDetailPage extends StatelessWidget {
           }
 
           if (detail == null) {
-            return JagaTanahStatusView(
+            return const EmptyStateView(
               icon: AkarIconName.document,
-              iconColor: colors.primaryDark,
-              iconBackgroundColor: colors.primaryLight,
               title: 'Data Laporan Tidak Tersedia',
               message: 'Identitas laporan Jaga Tanah tidak ditemukan.',
             );

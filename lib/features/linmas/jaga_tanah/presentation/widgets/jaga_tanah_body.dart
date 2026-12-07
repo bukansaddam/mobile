@@ -1,9 +1,9 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
+import 'package:akar/core/widgets/state_views.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_card.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_status_view.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,17 +42,12 @@ class JagaTanahBody extends StatelessWidget {
       return RefreshIndicator(
         color: colors.primary,
         onRefresh: onRefresh,
-        child: JagaTanahStatusView(
-          icon: AkarIconName.cloudOff,
-          iconColor: colors.error,
-          iconBackgroundColor: colors.errorLight,
+        child: ErrorStateView(
           title: 'Gagal Memuat Laporan',
           message:
               state.errorMessage ??
               'Terjadi kendala saat mengambil daftar laporan Jaga Tanah.',
-          actionLabel: 'Coba Lagi',
-          actionIcon: AkarIconName.refresh,
-          onAction: onRetry,
+          onRetry: onRetry,
         ),
       );
     }
@@ -80,17 +75,15 @@ class JagaTanahBody extends StatelessWidget {
       return RefreshIndicator(
         color: colors.primary,
         onRefresh: onRefresh,
-        child: JagaTanahStatusView(
+        child: EmptyStateView(
           icon: hasConstraints
               ? AkarIconName.searchOff
               : AkarIconName.landPin,
-          iconColor: colors.primaryDark,
-          iconBackgroundColor: colors.primaryLight,
           title: hasConstraints
               ? 'Laporan Tidak Ditemukan'
               : 'Belum Ada Laporan Jaga Tanah',
           message: emptyMessage,
-          actionLabel: actionLabel,
+          actionTitle: actionLabel,
           actionIcon: hasConstraints ? AkarIconName.close : AkarIconName.add,
           onAction: () {
             if (isSearching) onResetSearch();

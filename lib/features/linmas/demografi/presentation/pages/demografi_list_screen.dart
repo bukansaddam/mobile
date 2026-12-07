@@ -22,6 +22,7 @@ import 'package:akar/features/linmas/demografi/tokoh/domain/entities/tokoh_entit
 import 'package:akar/features/linmas/demografi/tokoh/presentation/bloc/tokoh_bloc/tokoh_bloc.dart';
 import 'package:akar/features/linmas/demografi/tokoh/presentation/widgets/tokoh_detail_sheet.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
+import 'package:akar/core/widgets/state_views.dart';
 
 class DemografiListScreen extends StatefulWidget {
   const DemografiListScreen({super.key});
@@ -980,37 +981,45 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         animation: _tabController,
         builder: (context, _) {
           final activeTab = _tabController.index;
-          final String fabTitle;
-          final AkarIconName fabIcon;
           if (activeTab == 0) {
-            fabTitle = 'Tambah Tokoh';
-            fabIcon = AkarIconName.person;
-          } else if (activeTab == 1) {
-            fabTitle = 'Tambah Institusi';
-            fabIcon = AkarIconName.bank;
-          } else {
-            fabTitle = 'Tambah Organisasi';
-            fabIcon = AkarIconName.groups;
+            return BlocBuilder<TokohBloc, TokohState>(
+              builder: (context, _) {
+                if (context.read<TokohBloc>().displayList.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return _buildDemografiFab(
+                  colors: colors,
+                  label: 'Tambah Tokoh',
+                  onPressed: () => context.pushNamed('tambahTokoh'),
+                );
+              },
+            );
           }
-
-          return FloatingActionButton.extended(
-            onPressed: () {
-              if (activeTab == 0) {
-                context.pushNamed('tambahTokoh');
-              } else if (activeTab == 1) {
-                context.pushNamed('tambahInstitusi');
-              } else {
-                context.pushNamed('tambahOrganisasi');
+          if (activeTab == 1) {
+            return BlocBuilder<InstitusiBloc, InstitusiState>(
+              builder: (context, _) {
+                if (context.read<InstitusiBloc>().displayList.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return _buildDemografiFab(
+                  colors: colors,
+                  label: 'Tambah Institusi',
+                  onPressed: () => context.pushNamed('tambahInstitusi'),
+                );
+              },
+            );
+          }
+          return BlocBuilder<OrganisasiBloc, OrganisasiState>(
+            builder: (context, _) {
+              if (context.read<OrganisasiBloc>().displayList.isEmpty) {
+                return const SizedBox.shrink();
               }
+              return _buildDemografiFab(
+                colors: colors,
+                label: 'Tambah Organisasi',
+                onPressed: () => context.pushNamed('tambahOrganisasi'),
+              );
             },
-            backgroundColor: colors.primary,
-            foregroundColor: colors.onPrimary,
-            elevation: 4,
-            icon: AkarSvgIcon(fabIcon, color: colors.onPrimary, size: 20),
-            label: Text(
-              fabTitle,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-            ),
           );
         },
       ),
@@ -1497,9 +1506,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 child: state is TokohLoading && list.isEmpty
                     ? DemografiShimmerList.tokoh()
                     : state is TokohFailure && list.isEmpty
-                    ? _buildErrorState(
-                        context,
-                        state.message,
+                    ? ErrorStateView(
+                        message: state.message,
                         onRetry: () {
                           tokohBloc.add(
                             RefreshTokohEvent(
@@ -1516,10 +1524,44 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                         },
                       )
                     : list.isEmpty
-                    ? _buildEmptyState(
-                        title: 'Belum Ada Data Tokoh',
-                        message: 'Tekan tombol "Tambah Tokoh" di bawah untuk mendaftarkan tokoh di sekitar Anda.',
+                    ? _buildContextualEmptyState(
+                        entityLabel: 'Tokoh',
                         icon: AkarIconName.person,
+                        emptyMessage:
+                            'Data tokoh masyarakat di wilayah Anda akan tampil di sini.',
+                        searchQuery: tokohBloc.searchQuery,
+                        hasNarrowingFilter:
+                            (tokohBloc.selectedProfesiFilter
+                                    ?.trim()
+                                    .isNotEmpty ??
+                                false) ||
+                            (tokohBloc.selectedAfiliasiFilter
+                                    ?.trim()
+                                    .isNotEmpty ??
+                                false),
+                        onCreate: () => context.pushNamed('tambahTokoh'),
+                        onReset: (isSearching, hasFilter) {
+                          if (isSearching) _clearSearchField();
+                          if (isSearching && hasFilter) {
+                            tokohBloc.add(
+                              const SetTokohFilterEvent(
+                                field: null,
+                                hasField: true,
+                                professions: null,
+                                hasProfessions: true,
+                                label: null,
+                                hasLabel: true,
+                                affiliations: null,
+                                hasAffiliations: true,
+                                search: '',
+                              ),
+                            );
+                          } else if (hasFilter) {
+                            tokohBloc.add(const ResetTokohFilterEvent());
+                          } else if (isSearching) {
+                            tokohBloc.add(const SetTokohFilterEvent.search(''));
+                          }
+                        },
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1621,13 +1663,13 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 child: state is InstitusiLoading && list.isEmpty
                     ? DemografiShimmerList.institusi()
                     : state is InstitusiFailure && list.isEmpty
-                    ? _buildErrorState(
-                        context,
-                        state.message,
+                    ? ErrorStateView(
+                        message: state.message,
                         onRetry: () {
                           institusiBloc.add(
                             RefreshInstitusiEvent(
                               scope: institusiBloc.selectedScopeFilter,
+                              kategori: institusiBloc.selectedKategoriFilter,
                               sort: institusiBloc.selectedSortOption,
                               search:
                                   institusiBloc.searchQuery.trim().isNotEmpty
@@ -1638,10 +1680,34 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                         },
                       )
                     : list.isEmpty
-                    ? _buildEmptyState(
-                        title: 'Belum Ada Data Institusi',
-                        message: 'Tekan tombol "Tambah Institusi" di bawah untuk mendaftarkan institusi baru.',
+                    ? _buildContextualEmptyState(
+                        entityLabel: 'Institusi',
                         icon: AkarIconName.building,
+                        emptyMessage:
+                            'Data institusi di wilayah Anda akan tampil di sini.',
+                        searchQuery: institusiBloc.searchQuery,
+                        hasNarrowingFilter:
+                            (institusiBloc.selectedScopeFilter
+                                    ?.trim()
+                                    .isNotEmpty ??
+                                false) ||
+                            (institusiBloc.selectedKategoriFilter
+                                    ?.trim()
+                                    .isNotEmpty ??
+                                false),
+                        onCreate: () => context.pushNamed('tambahInstitusi'),
+                        onReset: (isSearching, hasFilter) {
+                          if (isSearching) _clearSearchField();
+                          if (hasFilter) {
+                            institusiBloc.add(
+                              const ResetInstitusiFilterEvent(),
+                            );
+                          } else if (isSearching) {
+                            institusiBloc.add(
+                              const SetInstitusiFilterEvent.search(''),
+                            );
+                          }
+                        },
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1743,9 +1809,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 child: state is OrganisasiLoading && list.isEmpty
                     ? DemografiShimmerList.organisasi()
                     : state is OrganisasiFailure && list.isEmpty
-                    ? _buildErrorState(
-                        context,
-                        state.message,
+                    ? ErrorStateView(
+                        message: state.message,
                         onRetry: () {
                           organisasiBloc.add(
                             RefreshOrganisasiEvent(
@@ -1760,10 +1825,30 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                         },
                       )
                     : list.isEmpty
-                    ? _buildEmptyState(
-                        title: 'Belum Ada Data Organisasi',
-                        message: 'Tekan tombol "Tambah Organisasi" di bawah untuk mendaftarkan organisasi baru.',
+                    ? _buildContextualEmptyState(
+                        entityLabel: 'Organisasi',
                         icon: AkarIconName.groups,
+                        emptyMessage:
+                            'Data organisasi di wilayah Anda akan tampil di sini.',
+                        searchQuery: organisasiBloc.searchQuery,
+                        hasNarrowingFilter:
+                            organisasiBloc.selectedBidangFilter
+                                ?.trim()
+                                .isNotEmpty ??
+                            false,
+                        onCreate: () => context.pushNamed('tambahOrganisasi'),
+                        onReset: (isSearching, hasFilter) {
+                          if (isSearching) _clearSearchField();
+                          if (hasFilter) {
+                            organisasiBloc.add(
+                              const ResetOrganisasiFilterEvent(),
+                            );
+                          } else if (isSearching) {
+                            organisasiBloc.add(
+                              const SetOrganisasiFilterEvent.search(''),
+                            );
+                          }
+                        },
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1801,135 +1886,78 @@ class _DemografiListScreenState extends State<DemografiListScreen>
     );
   }
 
-  Widget _buildEmptyState({
-    required String title,
-    required String message,
-    required AkarIconName icon,
+  void _clearSearchField() {
+    _debounceTimer?.cancel();
+    if (_searchController.text.isNotEmpty) {
+      _searchController.clear();
+      setState(() {});
+    }
+  }
+
+  Widget _buildDemografiFab({
+    required AppColorScheme colors,
+    required String label,
+    required VoidCallback onPressed,
   }) {
-    final colors = context.appColors;
-    return Center(
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: colors.surfaceVariant,
-                shape: BoxShape.circle,
-              ),
-              child: AkarSvgIcon(
-                icon,
-                style: AkarIconStyle.bulk,
-                size: 64,
-                color: colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: AppTextStyles.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
+    return FloatingActionButton.extended(
+      heroTag: null,
+      onPressed: onPressed,
+      backgroundColor: colors.primary,
+      foregroundColor: colors.onPrimary,
+      elevation: 4,
+      icon: AkarSvgIcon(AkarIconName.add, color: colors.onPrimary, size: 20),
+      label: Text(
+        label,
+        style: AppTextStyles.button.copyWith(color: colors.onPrimary),
       ),
     );
   }
 
-  Widget _buildErrorState(
-    BuildContext context,
-    String message, {
-    VoidCallback? onRetry,
+  Widget _buildContextualEmptyState({
+    required String entityLabel,
+    required AkarIconName icon,
+    required String emptyMessage,
+    required String searchQuery,
+    required bool hasNarrowingFilter,
+    required VoidCallback onCreate,
+    required void Function(bool isSearching, bool hasFilter) onReset,
   }) {
-    final colors = context.appColors;
-    return Center(
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: colors.errorLight,
-                shape: BoxShape.circle,
-              ),
-              child: AkarSvgIcon(
-                AkarIconName.error,
-                style: AkarIconStyle.bulk,
-                size: 64,
-                color: colors.error,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Gagal Memuat Data',
-              style: AppTextStyles.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: () {
-                if (onRetry != null) {
-                  onRetry();
-                } else {
-                  if (_tabController.index == 0) {
-                    context.read<TokohBloc>().add(const GetTokohEvent());
-                  } else if (_tabController.index == 1) {
-                    context.read<InstitusiBloc>().add(
-                      const GetInstitusiEvent(),
-                    );
-                  } else {
-                    context.read<OrganisasiBloc>().add(
-                      const GetOrganisasiEvent(),
-                    );
-                  }
-                }
-              },
-              icon: AkarSvgIcon(
-                AkarIconName.refresh,
-                color: colors.onPrimary,
-                size: 20,
-              ),
-              label: Text(
-                'Coba Lagi',
-                style: TextStyle(color: colors.onPrimary),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final trimmedQuery = searchQuery.trim();
+    final isSearching = trimmedQuery.isNotEmpty;
+    final hasConstraints = isSearching || hasNarrowingFilter;
+    final entityLower = entityLabel.toLowerCase();
+
+    final String message = isSearching && hasNarrowingFilter
+        ? 'Tidak ada data $entityLower yang cocok dengan "$trimmedQuery" dan filter yang dipilih.'
+        : isSearching
+        ? 'Tidak ada data $entityLower yang cocok dengan "$trimmedQuery".'
+        : hasNarrowingFilter
+        ? 'Tidak ada data $entityLower yang sesuai dengan filter yang dipilih.'
+        : emptyMessage;
+
+    final String actionTitle = isSearching && hasNarrowingFilter
+        ? 'Reset Pencarian & Filter'
+        : isSearching
+        ? 'Reset Pencarian'
+        : hasNarrowingFilter
+        ? 'Reset Filter'
+        : 'Tambah $entityLabel';
+
+    return EmptyStateView(
+      icon: hasConstraints ? AkarIconName.searchOff : icon,
+      title: hasConstraints
+          ? 'Data $entityLabel Tidak Ditemukan'
+          : 'Belum Ada Data $entityLabel',
+      message: message,
+      actionTitle: actionTitle,
+      actionIcon: hasConstraints ? AkarIconName.close : AkarIconName.add,
+      onAction: () {
+        if (hasConstraints) {
+          onReset(isSearching, hasNarrowingFilter);
+        } else {
+          onCreate();
+        }
+      },
     );
   }
 
