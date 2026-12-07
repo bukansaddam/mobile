@@ -4,10 +4,9 @@ import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/state_views.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_card.dart';
-import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_status_view.dart';
-import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_status_view.dart';
 import 'package:akar/features/linmas/panic/presentation/widgets/panic_bottom_panel.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/notification/presentation/widgets/emergency_disaster_dialog.dart';
@@ -96,7 +95,7 @@ void main() {
 
   group('Task 2 Primary CTA & Status Views Alignment', () {
     testWidgets(
-      'NotificationEmptyView, NotificationErrorView, JagaTanahStatusView, and LaporanInsidentilStatusView use AppColors.primary',
+      'NotificationEmptyView, NotificationErrorView, EmptyStateView, and ErrorStateView use AppColors.primary',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -124,13 +123,12 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: JagaTanahStatusView(
+              body: EmptyStateView(
                 icon: AkarIconName.landPin,
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primaryLight,
                 title: 'Kosong',
                 message: 'Belum ada data',
-                actionLabel: 'Buat Laporan',
+                actionTitle: 'Buat Laporan',
+                actionIcon: AkarIconName.add,
                 onAction: () {},
               ),
             ),
@@ -144,14 +142,10 @@ void main() {
         await tester.pumpWidget(
           MaterialApp(
             home: Scaffold(
-              body: LaporanInsidentilStatusView(
-                icon: AkarIconName.warning,
-                iconColor: AppColors.primary,
-                iconBackgroundColor: AppColors.primaryLight,
-                title: 'Kosong',
-                message: 'Belum ada data',
-                actionLabel: 'Coba Lagi',
-                onAction: () {},
+              body: ErrorStateView(
+                title: 'Gagal',
+                message: 'Terjadi kendala',
+                onRetry: () {},
               ),
             ),
           ),

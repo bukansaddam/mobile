@@ -525,10 +525,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 550));
       await tester.pumpAndSettle();
       expect(find.text('Laporan Tidak Ditemukan'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
 
       await tester.tap(find.text('Reset Pencarian'));
       await tester.pumpAndSettle();
       expect(find.text('Okupasi lahan pemda'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
 
       // 6. FAB create navigation refreshes list when returning true
       final callsBeforeFab = repository.fetchCalls;
@@ -675,12 +677,14 @@ void main() {
           total: 1,
         ),
       );
+      expect(find.byType(FloatingActionButton), findsNothing);
       await tester.tap(find.text('Reset Filter'));
       await tester.pumpAndSettle();
 
       expect(repository.lastStatusFilter, isNull);
       expect(repository.lastCategoryFilter, isNull);
       expect(find.text('Okupasi lahan pemda'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.text('2'), findsNothing);
 
       await tester.binding.setSurfaceSize(const Size(800, 1024));
