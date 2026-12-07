@@ -86,7 +86,7 @@
 
 ### 3. Four Standard Screen Archetypes
 1. **Hub / Menu Grid:** `CustomAppBar` (`60dp`) atau `AppPageBar` (`56dp`) + Hero/Status Summary Card (`r=18`) + Grid `AkarMenuCard (01C)` (`2 kolom` atau `3 kolom`, gap `12dp`, `r=22`) + `BottomNav` (`SafeArea`).
-2. **List + Search & Filter:** `AppPageBar` (`56dp`) + `CustomSearchField` (debounce `500ms`) + Filter Chips horizontal + `ListView.builder`/`separated` (dilarang `Column`) + `RefreshIndicator` + kelengkapan state (`Loading`, `Empty`, `Error + Coba Lagi`).
+2. **List + Search & Filter:** `AppPageBar` (`56dp`) + `CustomSearchField` (debounce `500ms`) + Filter Chips horizontal + `ListView.builder`/`separated` (dilarang `Column`) + `RefreshIndicator` + kelengkapan state via `lib/core/widgets/state_views.dart` (`EmptyStateView` & `ErrorStateView`). **Aturan Empty State & FAB:** terapkan 1 aksi primer per state: sembunyikan FAB setiap kali tampilan list kosong (*first-run empty*, *search/filter empty*, *loading* awal, *error* awal) agar fokus aksi berada pada tombol solid primer di tengah layar (`Buat/Tambah ...`, `Reset Pencarian`/`Reset Filter`, atau `Coba Lagi`), dan tampilkan FAB hanya saat daftar berisi data (khusus layar multi-tab, visibilitas FAB mengikuti tab aktif).
 3. **Form + Sticky Footer:** `AppPageBar` (`56dp`) + opsional Stepper Pill + `SingleChildScrollView(onDrag)` berisi **Flat** atau **`SectionCard`** + **Sticky Bottom Bar** (`SafeArea`).
 4. **Detail + Tab / Timeline:** `AppPageBar` (`56dp`) + opsional `TabBar` (`48dp`) + Kartu Ringkasan Status + blok Key-Value / Timeline vertikal + aksi lanjutan di Sticky Bar atau `showModalBottomSheet`.
 
