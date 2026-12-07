@@ -3,7 +3,6 @@ import 'package:akar/core/theme/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Gaya visual ikon yang diekspor dari perpustakaan 3-style FigCraft (`02 · Components`).
 enum AkarIconStyle {
   outline('outline'),
   bold('bold'),
@@ -14,49 +13,137 @@ enum AkarIconStyle {
   const AkarIconStyle(this.folder);
 }
 
-/// Katalog ikon SVG terstandar dari FigCraft (`Icon/*`).
 enum AkarIconName {
   add('add'),
+  analytics('analytics'),
   arrowBack('arrow_back'),
-  bankSampah('bank_sampah'),
+  award('award'),
+  bank('bank'),
+  bolt('bolt'),
+  bottle('bottle'),
+  box('box'),
+  brokenImage('broken_image'),
+  building('building'),
   calendar('calendar'),
   camera('camera'),
-  cekStatus('cek_status'),
+  campaign('campaign'),
+  cancel('cancel'),
   chat('chat'),
+  check('check'),
+  checkCircle('check_circle'),
   chevronDown('chevron_down'),
   chevronRight('chevron_right'),
-  dataSiswa('data_siswa'),
+  chevronUp('chevron_up'),
+  clipboard('clipboard'),
+  clock('clock'),
+  close('close'),
+  cloudOff('cloud_off'),
+  cloudUpload('cloud_upload'),
+  copy('copy'),
+  darkMode('dark_mode'),
   delete('delete'),
-  demografi('demografi'),
-  dokumen('dokumen'),
+  document('document'),
+  download('download'),
   edit('edit'),
+  email('email'),
+  emergency('emergency'),
+  error('error'),
+  eye('eye'),
+  eyeOff('eye_off'),
+  filter('filter'),
+  fish('fish'),
+  flame('flame'),
+  fullscreen('fullscreen'),
   gallery('gallery'),
+  gavel('gavel'),
+  gps('gps'),
+  gpsOff('gps_off'),
+  graduationCap('graduation_cap'),
+  grid('grid'),
   groups('groups'),
+  help('help'),
+  home('home'),
   hourglass('hourglass'),
+  idCard('id_card'),
+  inbox('inbox'),
   info('info'),
-  jagaBudidayaIkan('jaga_budidaya_ikan'),
-  jagaIncinerator('jaga_incinerator'),
-  jagaIndonesiaPintar('jaga_indonesia_pintar'),
-  jagaTanah('jaga_tanah'),
-  jagaTani('jaga_tani'),
-  lainnya('lainnya'),
-  laporanHarian('laporan_harian'),
-  laporanInsidentil('laporan_insidentil'),
+  landPin('land_pin'),
+  lightMode('light_mode'),
+  lock('lock'),
+  login('login'),
+  logout('logout'),
+  map('map'),
+  mapPin('map_pin'),
+  medicalBag('medical_bag'),
+  mic('mic'),
+  navigation('navigation'),
+  newspaper('newspaper'),
   notification('notification'),
-  pembayaran('pembayaran'),
-  perbaruiPosisi('perbarui_posisi'),
+  person('person'),
   phone('phone'),
+  play('play'),
+  plug('plug'),
+  polygon('polygon'),
+  qrCode('qr_code'),
+  radar('radar'),
+  receipt('receipt'),
   refresh('refresh'),
-  riwayat('riwayat'),
+  scale('scale'),
+  scan('scan'),
+  search('search'),
+  searchOff('search_off'),
   send('send'),
-  shield('shield');
+  settings('settings'),
+  shield('shield'),
+  shoppingBag('shopping_bag'),
+  smartphone('smartphone'),
+  sort('sort'),
+  sprout('sprout'),
+  star('star'),
+  sync('sync'),
+  themeAuto('theme_auto'),
+  video('video'),
+  volume('volume'),
+  volumeOff('volume_off'),
+  voucher('voucher'),
+  wallet('wallet'),
+  warning('warning'),
+  waterDrop('water_drop'),
+  wifi('wifi'),
+  wifiOff('wifi_off');
+
+  // shortcut: alias nama fitur lama dipertahankan agar branch belum merge (feat/jaga-indonesia-pintar-api)
+  // tetap compile tanpa conflict; hapus setelah seluruh branch fitur selesai merge ke dev.
+  static const bankSampah = delete;
+  static const bpjs = medicalBag;
+  static const cekStatus = checkCircle;
+  static const dataSiswa = person;
+  static const demografi = idCard;
+  static const dokumen = document;
+  static const jagaBudidayaIkan = fish;
+  static const jagaIncinerator = flame;
+  static const jagaIndonesiaPintar = graduationCap;
+  static const jagaTanah = landPin;
+  static const jagaTani = sprout;
+  static const keamanan = lock;
+  static const lainnya = grid;
+  static const laporanHarian = clipboard;
+  static const laporanInsidentil = warning;
+  static const multifinance = bank;
+  static const paketData = wifi;
+  static const pdam = waterDrop;
+  static const pembayaran = wallet;
+  static const perbaruiPosisi = mapPin;
+  static const pulsa = smartphone;
+  static const riwayat = clock;
+  static const tagihanPln = plug;
+  static const tokenPln = bolt;
 
   final String fileName;
 
   const AkarIconName(this.fileName);
 }
 
-/// Widget ikon SVG reusable yang mendukung Outline, Bold (dengan cutout), dan Bulk (duotone).
 class AkarSvgIcon extends StatelessWidget {
   final AkarIconName name;
   final AkarIconStyle style;
