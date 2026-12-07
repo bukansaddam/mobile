@@ -59,3 +59,53 @@
   - Kanvas utama `background` `#0F172A`, permukaan kartu/sheet `surface` `#1E293B`, isian input `surfaceVariant` `#162032`, permukaan terangkat `surfaceElevated` `#263548`, garis batas/divider `border` `#334155`.
   - Brand primer dinaikkan menjadi `primary` `#22C55E` dengan foreground `onPrimary` `#052E16` (rasio kontras `6.54:1`), serta `textPrimary` `#F8FAFC`, `textSecondary` `#CBD5E1`, dan `textMuted` `#94A3B8` yang menjaga kontras WCAG AA (`>= 4.5:1`) di seluruh pasangan teks, tombol, dan badge semantik.
   - Aksi solid destruktif/SOS memakai `errorSolid` `#DC2626` dengan `onErrorSolid` `#FFFFFF` (`4.83:1`).
+
+## Layout & Form Architecture (Patokan Modul Masa Depan)
+
+### 1. Screen Grid, Viewport & Responsive Rules
+- **Baseline & Stress-Test Viewport:** Desain dirancang pada **`390×844`** dan wajib bebas overflow/clipping pada **`320×640`** dengan **`textScaleFactor: 1.3`**.
+- **Grid & Gutter:** Seluruh margin dan spacing wajib kelipatan **`4px`** (`AppSpacing`: `4, 8, 12, 16, 20, 24, 32`). Gutter tepi horizontal layar standar adalah **`16dp`**.
+- **Anti-Overflow Teks:** Teks dinamis di dalam `Row` wajib dibungkus `Expanded`/`Flexible` serta diberi `maxLines` dan `TextOverflow.ellipsis`. Area sentuh interaktif minimal **`48×48dp`**.
+
+### 2. Form Layout Rules (`Flat` vs `SectionCard`)
+- **Form Flat (Single-Screen, Ringkas, & Upload Dokumen):**
+  - Gunakan untuk form 1 layar atau langkah upload dokumen (contoh: Pengaduan PIP, Step 2 Upload Dokumen).
+  - Field diletakkan langsung di atas `AppColors.background` (`#F4F6F9`) dengan gutter `16dp` dan jarak vertikal antar field **`16dp`** — tanpa pembungkus kartu luar agar tampilan tetap ringan.
+- **Form `SectionCard` (Multi-Step, Data Kompleks, & Review):**
+  - Gunakan untuk form panjang berkelompok atau halaman ringkasan review (contoh: Jaga Tanah, JIP Step 1 & Step 3).
+  - Bungkus tiap grup logis dalam `SectionCard` (`surface`, `r=16`, padding `16dp`, border `1px border`, jarak antar section **`16dp`**).
+  - Indikator langkah multi-step (*Step Pill*): langkah selesai menampilkan **ikon ceklis saja tanpa angka**.
+- **Anatomi Field & Validasi:**
+  - `FormLabel` (tanda `*` merah untuk wajib) → **`6–8dp`** → Field/Dropdown (`height: 48dp`, `r=14`) → **`4–6dp`** → pesan error/helper (`error` `#C62828` atau `textSecondary`) di **bawah** kotak input (nilai input pengguna tidak boleh diganti teks error).
+  - **2-Column Field Split:** Hanya untuk pasangan field sangat pendek (mis. `RT` / `RW`, `Kode Pos`) dengan gap **`12dp`**; jika konten berisiko memotong di `320w @ 1.3x`, kembalikan ke 1 kolom penuh.
+  - **Input Sensitif:** Password, PIN, dan OTP wajib `obscureText: true`, `enableSuggestions: false`, `autocorrect: false`.
+- **Scroll, Keyboard & Sticky Submit Bar:**
+  - Seluruh halaman form wajib scrollable dengan `keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag`.
+  - Tombol submit utama menempel di bawah dalam **Sticky Bottom Bar** (`SafeArea` + `Elevation/StickyBar`, tombol tinggi min `48dp` via `CustomButton` anti-double-click).
+  - Pengiriman data penting wajib melalui `AppDialogs.showConfirmation` (`r=32`, tombol sekunder `Periksa Lagi` + primer `Ya, Kirim`).
+
+### 3. Four Standard Screen Archetypes
+1. **Hub / Menu Grid:** `CustomAppBar` (`60dp`) atau `AppPageBar` (`56dp`) + Hero/Status Summary Card (`r=18`) + Grid `AkarMenuCard (01C)` (`2 kolom` atau `3 kolom`, gap `12dp`, `r=22`) + `BottomNav` (`SafeArea`).
+2. **List + Search & Filter:** `AppPageBar` (`56dp`) + `CustomSearchField` (debounce `500ms`) + Filter Chips horizontal + `ListView.builder`/`separated` (dilarang `Column`) + `RefreshIndicator` + kelengkapan state (`Loading`, `Empty`, `Error + Coba Lagi`).
+3. **Form + Sticky Footer:** `AppPageBar` (`56dp`) + opsional Stepper Pill + `SingleChildScrollView(onDrag)` berisi **Flat** atau **`SectionCard`** + **Sticky Bottom Bar** (`SafeArea`).
+4. **Detail + Tab / Timeline:** `AppPageBar` (`56dp`) + opsional `TabBar` (`48dp`) + Kartu Ringkasan Status + blok Key-Value / Timeline vertikal + aksi lanjutan di Sticky Bar atau `showModalBottomSheet`.
+
+## Menu Card, Icon & FigCraft SSOT Governance (`/Users/saddam/Documents/akar_mobile.figcraft`)
+
+- **Struktur 8 Kategori Resmi FigCraft (SSOT):**
+  - `00 · Cover` (opening page dengan version badge, legend status, & changelog).
+  - **Discovery:** `01 · Research & References`, `02 · User Flow & Wireframe` (termasuk starter Lo-Fi `390×844`).
+  - **Design System:** `03 · Foundations` (`AppColorScheme` Light/Dark, `AppSpacing`, `AppRadius`, 14 Text Styles `AppTextStyles/*`, 4 Effect Styles `Elevation/*`, `03B` Governance Rules, & `03C · Layout & Form Patterns`), `04 · Components` (UI Kit Master Components), dan `04b · Icons (72×3)`.
+  - **UI Design (Sub-Page per Modul):** `↳ Core & Auth`, `↳ Pengajuan Linmas`, `↳ Jaga Indonesia Pintar` (setiap modul wajib memakai `Handoff/SectionHeader` dengan status `Ready for Dev` / `In Review` / `WIP` serta menaruh wire prototype langsung di sub-page modul tanpa menduplikasi layar).
+  - **Prototype & Sandbox:** `05 · Prototype` (Launchpad flow & checklist QA) dan `06 · Archive / Playground` (arsip eksplorasi historis & kanvas eksperimen).
+- **Menu Card Standard (`AkarMenuCard` — Gaya `01C Clean White`):**
+  - Seluruh kartu menu grid (`HomeMenuGrid`, `AllServicesSheet`, hub sub-modul) wajib memakai `AkarMenuCard` (`lib/core/widgets/akar_menu_card.dart`): permukaan `colors.surface`, radius `22dp`, tanpa lingkaran glow dan tanpa dot subtitle, badge solid `34×34dp` radius `10dp` berisi ikon SVG `Bold` putih, judul maks 2 baris + subtitle 1 baris, dan watermark SVG `Bulk` miring `-12°`.
+- **3-Style SVG Icon System (`AkarSvgIcon`):**
+  - Ikon fitur dan UI memakai aset SVG `assets/icons/{outline,bold,bulk}/` yang diekspor dari katalog `04b · Icons (72×3)` via `AkarSvgIcon` (`lib/core/widgets/akar_svg_icon.dart`).
+- **5 Pilar Design System Governance Rules (Patokan Modul Masa Depan):**
+  1. **Token & Dual-Theme:** 100% warna terikat ke `AppColorScheme` (0 hardcoded hex di luar `lib/core/theme/`), wajib Light & Deep Slate Forest Dark, kontras WCAG AA `>= 4.5:1`.
+  2. **Grid, Auto Layout & Scale:** Kelipatan grid `4px`, tap target minimal `48×48dp`, uji overflow pada `320×640` `textScale: 1.3`, font `Roboto` terikat `AppTextStyles`.
+  3. **Component Governance:** Wajib `AkarMenuCard (01C)`, `AppDialogs` (`r=32`), pola form baku (`SectionCard` untuk multi-step/review, `Flat` layout untuk form single-screen), dan `AkarSvgIcon` 3-style.
+  4. **Handoff & State Completeness:** Wajib `SectionHeader + Status Badge`, lengkap state `Loading`, `Empty`, & `Error + Retry`, serta penamaan layer semantik.
+  5. **Copywriting Hygiene:** Hindari menyebut `"AKAR"` pada copy operasional modul (kecuali Splash, Welcome, & AppBar) dan hindari angka/istilah teknis statis (*hardcoded*).
+
