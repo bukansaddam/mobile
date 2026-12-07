@@ -1,8 +1,72 @@
+import 'package:akar/core/errors/exceptions.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_assistance_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_assistance_record_usecase.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/submit_pip_student_profile_usecase.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_assistance_bloc/pip_assistance_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/pip_student_form_page.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_remote_datasource.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/models/pip_assistance_model.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/models/pip_complaint_model.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+class _Stub422Remote implements PipRemoteDatasource {
+  @override
+  Future<PipAssistanceModel> getAssistanceRecord() async =>
+      const PipAssistanceModel(
+        eligibilityStatus: PipEligibilityStatus.eligible,
+        stage: PipStage.waitingDecree,
+        canEditStudent: true,
+        academicYear: '2025/2026',
+        semesterAmountRupiah: 450000,
+        requiredDocuments: PipDocumentType.values,
+        estimatedDisbursementLabel: 'Rp 450.000 per semester',
+        disbursements: [],
+      );
+
+  @override
+  Future<PipAssistanceModel> submitStudentProfile(
+    PipStudentProfile profile, {
+    required bool isEdit,
+    bool declarationAccepted = true,
+  }) async {
+    throw const ValidationException(
+      'Validasi data siswa gagal.',
+      errors: {
+        'nisn': ['NISN sudah terdaftar di periode ini.'],
+      },
+      statusCode: 422,
+    );
+  }
+
+  @override
+  Future<PipComplaintPageModel> getComplaints({
+    PipComplaintStatus? status,
+    int page = 1,
+    int perPage = 20,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PipComplaintTicketModel> getComplaintDetail(String id) =>
+      throw UnimplementedError();
+
+  @override
+  Future<PipComplaintTicketModel> createComplaint({
+    required PipComplaintCategory category,
+    required String title,
+    required String description,
+    required String phoneNumber,
+    String? attachmentPath,
+    String? studentSummary,
+  }) => throw UnimplementedError();
+
+  @override
+  void cancelPending() {}
+}
 
 void main() {
   group('PipStudentFormPage (3 Steps, Jenjang Dropdown, 5 Docs & Confirmation)', () {
@@ -140,6 +204,63 @@ void main() {
         expect(submittedProfile!.educationLevel, 'SMP');
         expect(submittedProfile!.gradeClass, '7');
         expect(submittedProfile!.documents.length, 5);
+      },
+    );
+
+    testWidgets(
+      '422 field error keeps form open, jumps back to Step 0, and displays server error on NISN',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(390, 844));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final repo = PipAssistanceRepositoryImpl(
+          remoteDatasource: _Stub422Remote(),
+        );
+        final bloc = PipAssistanceBloc(
+          getRecord: GetPipAssistanceRecordUsecase(repo),
+          submitProfile: SubmitPipStudentProfileUsecase(repo),
+        )..add(const LoadPipAssistanceEvent());
+        addTearDown(bloc.close);
+
+        final initialProfile = PipStudentProfile(
+          studentName: 'Raka Pratama',
+          nisn: '0123456789',
+          nik: '3204051208140002',
+          schoolName: 'SDN 01',
+          educationLevel: 'SD',
+          gradeClass: '5',
+          parentName: 'Agus Sunandar',
+          parentPhone: '081234567890',
+          documents: {
+            for (final d in PipDocumentType.values) d: '/tmp/${d.apiKey}.webp',
+          },
+          submittedAt: DateTime(2026, 12, 7),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: BlocProvider<PipAssistanceBloc>.value(
+              value: bloc,
+              child: PipStudentFormPage(initialProfile: initialProfile),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Advance Step 0 -> Step 1 -> Step 2 -> Submit
+        await tester.tap(find.text('Lanjut ke Dokumen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lanjut ke Review'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Simpan Perubahan'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ya, Simpan'));
+        await tester.pumpAndSettle();
+
+        // Form stays open, jumped to Step 0, showing inline server error on NISN
+        expect(find.byType(PipStudentFormPage), findsOneWidget);
+        expect(find.text('NISN sudah terdaftar di periode ini.'), findsOneWidget);
       },
     );
   });

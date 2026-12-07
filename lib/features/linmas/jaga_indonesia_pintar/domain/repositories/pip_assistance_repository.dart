@@ -7,5 +7,6 @@ abstract class PipAssistanceRepository {
   Future<Either<Failure, PipAssistanceRecord>> submitStudentProfile(
     PipStudentProfile profile, {
     required bool isEdit,
+    bool declarationAccepted = true,
   });
 }

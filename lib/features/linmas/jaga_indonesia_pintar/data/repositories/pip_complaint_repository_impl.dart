@@ -1,22 +1,55 @@
 import 'package:akar/core/errors/failures.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_local_datasource.dart';
+import 'package:akar/core/utils/error_utils.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_remote_datasource.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/models/pip_complaint_model.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/repositories/pip_complaint_repository.dart';
+import 'package:akar/utils/app_logger.dart';
 
 class PipComplaintRepositoryImpl implements PipComplaintRepository {
-  const PipComplaintRepositoryImpl({
-    required this.localDatasource,
-  });
+  const PipComplaintRepositoryImpl({required this.remoteDatasource});
 
-  final PipLocalDatasource localDatasource;
+  final PipRemoteDatasource remoteDatasource;
 
   @override
-  Future<Either<Failure, List<PipComplaintTicket>>> getComplaints() async {
+  Future<Either<Failure, PipComplaintPage>> getComplaints({
+    PipComplaintStatus? status,
+    int page = 1,
+    int perPage = 20,
+  }) async {
     try {
-      final tickets = await localDatasource.getComplaints();
-      return Right(tickets);
-    } catch (e) {
-      return Left(CacheFailure('Gagal memuat daftar pengaduan PIP: $e'));
+      final model = await remoteDatasource.getComplaints(
+        status: status,
+        page: page,
+        perPage: perPage,
+      );
+      return Right(model.toEntity());
+    } catch (e, s) {
+      AppLogger.e('[PIP_REPO] getComplaints gagal', e, s);
+      return Left(
+        ErrorUtils.toFailure(
+          e,
+          fallbackMessage: 'Gagal memuat daftar pengaduan PIP.',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, PipComplaintTicket>> getComplaintDetail(
+    String id,
+  ) async {
+    try {
+      final model = await remoteDatasource.getComplaintDetail(id);
+      return Right(model.toEntity());
+    } catch (e, s) {
+      AppLogger.e('[PIP_REPO] getComplaintDetail gagal', e, s);
+      return Left(
+        ErrorUtils.toFailure(
+          e,
+          fallbackMessage: 'Gagal memuat detail pengaduan PIP.',
+        ),
+      );
     }
   }
 
@@ -30,7 +63,7 @@ class PipComplaintRepositoryImpl implements PipComplaintRepository {
     String? studentSummary,
   }) async {
     try {
-      final created = await localDatasource.createComplaint(
+      final model = await remoteDatasource.createComplaint(
         category: category,
         title: title,
         description: description,
@@ -38,9 +71,15 @@ class PipComplaintRepositoryImpl implements PipComplaintRepository {
         attachmentPath: attachmentPath,
         studentSummary: studentSummary,
       );
-      return Right(created);
-    } catch (e) {
-      return Left(CacheFailure('Gagal mengirim pengaduan PIP: $e'));
+      return Right(model.toEntity());
+    } catch (e, s) {
+      AppLogger.e('[PIP_REPO] createComplaint gagal', e, s);
+      return Left(
+        ErrorUtils.toFailure(
+          e,
+          fallbackMessage: 'Gagal mengirim pengaduan PIP.',
+        ),
+      );
     }
   }
 }

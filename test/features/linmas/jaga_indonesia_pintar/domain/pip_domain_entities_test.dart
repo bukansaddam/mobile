@@ -21,6 +21,7 @@ class _StubAssistanceRepo implements PipAssistanceRepository {
   Future<Either<Failure, PipAssistanceRecord>> submitStudentProfile(
     PipStudentProfile profile, {
     required bool isEdit,
+    bool declarationAccepted = true,
   }) async {
     submitCalls++;
     record = record.copyWith(
@@ -37,8 +38,32 @@ class _StubComplaintRepo implements PipComplaintRepository {
   final List<PipComplaintTicket> tickets = [];
 
   @override
-  Future<Either<Failure, List<PipComplaintTicket>>> getComplaints() async =>
-      Right(List.unmodifiable(tickets));
+  Future<Either<Failure, PipComplaintPage>> getComplaints({
+    PipComplaintStatus? status,
+    int page = 1,
+    int perPage = 20,
+  }) async => Right(
+    PipComplaintPage(
+      summary: PipComplaintSummary(
+        total: tickets.length,
+        openCount: tickets.where((t) => t.status.isOpen).length,
+        completedCount: tickets
+            .where((t) => t.status == PipComplaintStatus.selesai)
+            .length,
+      ),
+      items: List.unmodifiable(tickets),
+      currentPage: page,
+      lastPage: 1,
+      perPage: perPage,
+      total: tickets.length,
+      hasMore: false,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, PipComplaintTicket>> getComplaintDetail(
+    String id,
+  ) async => Right(tickets.firstWhere((t) => t.id == id || t.ticketCode == id));
 
   @override
   Future<Either<Failure, PipComplaintTicket>> createComplaint({
@@ -163,7 +188,11 @@ void main() {
         submittedAt: DateTime(2025, 5, 10),
       );
 
-      final resLocked = await lockedUsecase(complete, isEdit: true);
+      final resLocked = await lockedUsecase(
+        complete,
+        isEdit: true,
+        canEditStudent: lockedRepo.record.canEditStudent,
+      );
       expect(resLocked.isLeft, isTrue);
       expect(resLocked.left, isA<ValidationFailure>());
       expect(lockedRepo.submitCalls, 0);

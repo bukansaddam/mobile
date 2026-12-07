@@ -4,11 +4,13 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_assistance_bloc/pip_assistance_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_review_step.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_section_card.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_form_step_indicator.dart';
@@ -64,10 +66,24 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
   late String _educationLevel;
   late String _gradeClass;
   late Map<PipDocumentType, String> _documents;
+  late Map<PipDocumentType, String> _documentFileNames;
 
   int _currentStep = 0;
   bool _showDocumentErrors = false;
   bool _isSubmitting = false;
+  PipStudentProfile? _pendingProfile;
+  Map<String, String> _serverFieldErrors = const {};
+
+  static const Set<String> _step0Fields = {
+    'student_name',
+    'nisn',
+    'nik',
+    'school_name',
+    'education_level',
+    'grade_class',
+    'parent_name',
+    'parent_phone',
+  };
 
   bool get _isEditing => widget.initialProfile != null;
 
@@ -115,6 +131,9 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
         ? initial.gradeClass
         : grades.first;
     _documents = Map<PipDocumentType, String>.from(initial?.documents ?? {});
+    _documentFileNames = Map<PipDocumentType, String>.from(
+      initial?.documentFileNames ?? {},
+    );
   }
 
   @override
@@ -171,8 +190,67 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
     _goToStep(2);
   }
 
+  PipAssistanceBloc? _maybeAssistanceBloc(BuildContext context) {
+    try {
+      return context.read<PipAssistanceBloc>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _serverErrorFor(String key) => _serverFieldErrors[key];
+
+  String? _documentServerError(PipDocumentType doc) =>
+      _serverFieldErrors['documents.${doc.apiKey}'] ??
+      _serverFieldErrors['documents[${doc.apiKey}]'] ??
+      _serverFieldErrors[doc.apiKey];
+
+  void _clearServerError(String key) {
+    if (_serverFieldErrors.containsKey(key)) {
+      setState(() {
+        final next = Map<String, String>.from(_serverFieldErrors)..remove(key);
+        _serverFieldErrors = next;
+      });
+    }
+  }
+
+  int? _resolveStepForFieldErrors(Map<String, String> errors) {
+    if (errors.isEmpty) return null;
+    for (final key in errors.keys) {
+      if (_step0Fields.contains(key)) return 0;
+    }
+    for (final key in errors.keys) {
+      if (key.startsWith('documents') ||
+          PipDocumentType.fromApiKey(key) != null) {
+        return 1;
+      }
+    }
+    if (errors.containsKey('declaration_accepted')) return 2;
+    return null;
+  }
+
+  void _handleServerValidationErrors(Map<String, String> errors) {
+    if (errors.isEmpty) return;
+    final targetStep = _resolveStepForFieldErrors(errors);
+    setState(() {
+      _serverFieldErrors = Map<String, String>.from(errors);
+      if (targetStep == 1) _showDocumentErrors = true;
+      if (targetStep != null) _currentStep = targetStep;
+    });
+    if (targetStep == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _step1FormKey.currentState?.validate();
+      });
+    }
+    _scrollToTop();
+  }
+
   Future<void> _confirmAndSubmit() async {
-    if (_isSubmitting) return;
+    final assistanceBloc = _maybeAssistanceBloc(context);
+    final blocSubmitting =
+        assistanceBloc?.state is PipAssistanceLoaded &&
+        (assistanceBloc!.state as PipAssistanceLoaded).isSubmitting;
+    if (_isSubmitting || blocSubmitting) return;
     FocusManager.instance.primaryFocus?.unfocus();
 
     final colors = context.appColors;
@@ -253,7 +331,6 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
 
     if (!confirmed || !mounted) return;
 
-    setState(() => _isSubmitting = true);
     final profile = PipStudentProfile(
       studentName: studentName,
       nisn: nisn,
@@ -264,11 +341,35 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
       parentName: _parentNameController.text.trim(),
       parentPhone: _parentPhoneController.text.trim(),
       documents: Map<PipDocumentType, String>.unmodifiable(_documents),
+      documentFileNames: Map<PipDocumentType, String>.unmodifiable(
+        _documentFileNames,
+      ),
       submittedAt: DateTime.now(),
     );
 
     if (widget.onSubmit != null) {
-      await widget.onSubmit!(profile, _isEditing);
+      setState(() => _isSubmitting = true);
+      try {
+        await widget.onSubmit!(profile, _isEditing);
+        if (!mounted) return;
+        Navigator.of(context).pop(profile);
+      } finally {
+        if (mounted) setState(() => _isSubmitting = false);
+      }
+      return;
+    }
+
+    if (assistanceBloc != null) {
+      _pendingProfile = profile;
+      setState(() => _serverFieldErrors = const {});
+      assistanceBloc.add(
+        SubmitPipStudentProfileEvent(
+          profile: profile,
+          isEdit: _isEditing,
+          declarationAccepted: true,
+        ),
+      );
+      return;
     }
 
     if (!mounted) return;
@@ -295,6 +396,14 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
     if (!mounted || path == null || path.trim().isEmpty) return;
     setState(() {
       _documents[docType] = path!;
+      _documentFileNames[docType] = path.trim().split(RegExp(r'[/\\]')).last;
+      if (_serverFieldErrors.isNotEmpty) {
+        final next = Map<String, String>.from(_serverFieldErrors)
+          ..remove('documents.${docType.apiKey}')
+          ..remove('documents[${docType.apiKey}]')
+          ..remove(docType.apiKey);
+        _serverFieldErrors = next;
+      }
     });
   }
 
@@ -404,6 +513,41 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final assistanceBloc = _maybeAssistanceBloc(context);
+    if (assistanceBloc == null || widget.onSubmit != null) {
+      return _buildScaffold(context, isSubmitting: _isSubmitting);
+    }
+
+    return BlocConsumer<PipAssistanceBloc, PipAssistanceState>(
+      bloc: assistanceBloc,
+      listenWhen: (prev, curr) {
+        if (curr is! PipAssistanceLoaded) return false;
+        final prevCount = prev is PipAssistanceLoaded ? prev.submissionCount : 0;
+        final prevErr = prev is PipAssistanceLoaded ? prev.errorMessage : null;
+        return curr.submissionCount > prevCount ||
+            (curr.errorMessage != null && curr.errorMessage != prevErr);
+      },
+      listener: (context, state) {
+        if (state is! PipAssistanceLoaded) return;
+        if (state.errorMessage != null) {
+          AppToast.showError(context, message: state.errorMessage!);
+          if (state.fieldErrors.isNotEmpty) {
+            _handleServerValidationErrors(state.fieldErrors);
+          }
+          return;
+        }
+        Navigator.of(context).pop(_pendingProfile ?? state.record.student);
+      },
+      builder: (context, state) {
+        final submitting =
+            _isSubmitting ||
+            (state is PipAssistanceLoaded && state.isSubmitting);
+        return _buildScaffold(context, isSubmitting: submitting);
+      },
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context, {required bool isSubmitting}) {
     final colors = context.appColors;
     return Scaffold(
       backgroundColor: colors.background,
@@ -436,6 +580,7 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     parentPhone: _parentPhoneController.text.trim(),
                     requiredDocuments: widget.requiredDocuments,
                     documents: _documents,
+                    documentFileNames: _documentFileNames,
                     onEditStep: _goToStep,
                   ),
               },
@@ -443,7 +588,10 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
           ),
         ],
       ),
-      bottomNavigationBar: _buildStickyBottomBar(colors),
+      bottomNavigationBar: _buildStickyBottomBar(
+        colors,
+        isSubmitting: isSubmitting,
+      ),
     );
   }
 
@@ -472,11 +620,12 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     colors: colors,
                     hintText: 'Sesuai Kartu Keluarga atau ijazah',
                   ),
+                  onChanged: (_) => _clearServerError('student_name'),
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     if (s.isEmpty) return 'Nama siswa wajib diisi';
                     if (s.length < 3) return 'Nama siswa minimal 3 karakter';
-                    return null;
+                    return _serverErrorFor('student_name');
                   },
                 ),
                 const SizedBox(height: 14),
@@ -496,11 +645,12 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     colors: colors,
                     hintText: 'Masukkan 10 digit nomor NISN',
                   ),
+                  onChanged: (_) => _clearServerError('nisn'),
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     if (s.isEmpty) return 'NISN wajib diisi';
                     if (s.length != 10) return 'NISN harus tepat 10 digit angka';
-                    return null;
+                    return _serverErrorFor('nisn');
                   },
                 ),
                 const SizedBox(height: 14),
@@ -520,13 +670,14 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     colors: colors,
                     hintText: 'Masukkan 16 digit NIK siswa pada KK',
                   ),
+                  onChanged: (_) => _clearServerError('nik'),
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     if (s.isEmpty) return 'NIK siswa wajib diisi';
                     if (s.length != 16) {
                       return 'NIK siswa harus tepat 16 digit angka';
                     }
-                    return null;
+                    return _serverErrorFor('nik');
                   },
                 ),
               ],
@@ -551,9 +702,10 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     colors: colors,
                     hintText: 'Masukkan nama lengkap sekolah',
                   ),
+                  onChanged: (_) => _clearServerError('school_name'),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? 'Nama sekolah wajib diisi'
-                      : null,
+                      : _serverErrorFor('school_name'),
                 ),
                 const SizedBox(height: 14),
                 const PipFieldLabel(label: 'Jenjang Pendidikan'),
@@ -651,9 +803,10 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     colors: colors,
                     hintText: 'Nama petugas atau wali siswa',
                   ),
+                  onChanged: (_) => _clearServerError('parent_name'),
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? 'Nama orang tua / wali wajib diisi'
-                      : null,
+                      : _serverErrorFor('parent_name'),
                 ),
                 const SizedBox(height: 14),
                 const PipFieldLabel(label: 'Nomor HP Aktif'),
@@ -673,11 +826,12 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                     hintText: 'Nomor telepon / WhatsApp aktif',
                     prefixIcon: AkarIconName.phone,
                   ),
+                  onChanged: (_) => _clearServerError('parent_phone'),
                   validator: (v) {
                     final s = v?.trim() ?? '';
                     if (s.isEmpty) return 'Nomor HP wajib diisi';
                     if (s.length < 9) return 'Nomor HP minimal 9 digit';
-                    return null;
+                    return _serverErrorFor('parent_phone');
                   },
                 ),
               ],
@@ -766,16 +920,24 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
             child: _DocumentUploadCard(
               doc: doc,
               filePath: _documents[doc],
+              fileNameOverride: _documentFileNames[doc],
+              serverError: _documentServerError(doc),
               showError: _showDocumentErrors,
               onAttach: () => _pickDocument(doc),
-              onRemove: () => setState(() => _documents.remove(doc)),
+              onRemove: () => setState(() {
+                _documents.remove(doc);
+                _documentFileNames.remove(doc);
+              }),
             ),
           ),
       ],
     );
   }
 
-  Widget _buildStickyBottomBar(AppColorScheme colors) {
+  Widget _buildStickyBottomBar(
+    AppColorScheme colors, {
+    required bool isSubmitting,
+  }) {
     final String primaryLabel;
     final VoidCallback? primaryAction;
     if (_currentStep == 0) {
@@ -786,7 +948,7 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
       primaryAction = _goToReviewStep;
     } else {
       primaryLabel = _isEditing ? 'Simpan Perubahan' : 'Kirim Data Siswa';
-      primaryAction = _isSubmitting ? null : _confirmAndSubmit;
+      primaryAction = isSubmitting ? null : _confirmAndSubmit;
     }
 
     return Container(
@@ -809,7 +971,7 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
               Expanded(
                 flex: 2,
                 child: OutlinedButton(
-                  onPressed: _isSubmitting
+                  onPressed: isSubmitting
                       ? null
                       : () => _goToStep(_currentStep - 1),
                   style: OutlinedButton.styleFrom(
@@ -843,7 +1005,7 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
                   ),
                   textStyle: AppTextStyles.button,
                 ),
-                child: _isSubmitting
+                child: isSubmitting
                     ? SizedBox(
                         width: 20,
                         height: 20,
@@ -869,6 +1031,8 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
 class _DocumentUploadCard extends StatelessWidget {
   final PipDocumentType doc;
   final String? filePath;
+  final String? fileNameOverride;
+  final String? serverError;
   final bool showError;
   final VoidCallback onAttach;
   final VoidCallback onRemove;
@@ -876,6 +1040,8 @@ class _DocumentUploadCard extends StatelessWidget {
   const _DocumentUploadCard({
     required this.doc,
     required this.filePath,
+    this.fileNameOverride,
+    this.serverError,
     required this.showError,
     required this.onAttach,
     required this.onRemove,
@@ -885,19 +1051,23 @@ class _DocumentUploadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final hasFile = filePath != null && filePath!.trim().isNotEmpty;
-    final isError = !hasFile && showError;
-    final fileName = hasFile
+    final hasServerError =
+        serverError != null && serverError!.trim().isNotEmpty;
+    final isError = (!hasFile && showError) || hasServerError;
+    final fileName = (fileNameOverride?.trim().isNotEmpty ?? false)
+        ? fileNameOverride!.trim()
+        : hasFile
         ? filePath!.trim().split(RegExp(r'[/\\]')).last
         : '';
 
     final Color borderColor;
     final double borderWidth;
-    if (hasFile) {
-      borderColor = colors.primaryBorder;
-      borderWidth = 1.2;
-    } else if (isError) {
+    if (isError) {
       borderColor = colors.error;
       borderWidth = 1.4;
+    } else if (hasFile) {
+      borderColor = colors.primaryBorder;
+      borderWidth = 1.2;
     } else {
       borderColor = colors.borderStrong;
       borderWidth = 1.0;
@@ -1063,13 +1233,25 @@ class _DocumentUploadCard extends StatelessWidget {
             if (isError) ...[
               const SizedBox(height: 6),
               Text(
-                '${doc.label} wajib dilampirkan.',
+                hasServerError
+                    ? serverError!.trim()
+                    : '${doc.label} wajib dilampirkan.',
                 style: AppTextStyles.bodySmall.copyWith(
                   color: colors.error,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
+          ],
+          if (hasFile && hasServerError) ...[
+            const SizedBox(height: 6),
+            Text(
+              serverError!.trim(),
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),
@@ -1086,7 +1268,18 @@ class _DocumentPreviewThumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final file = File(filePath);
+    final trimmed = filePath.trim();
+    if (PipStudentProfile.isRemoteUrl(trimmed)) {
+      return AppNetworkImage(
+        imageUrl: trimmed,
+        width: 36,
+        height: 36,
+        fit: BoxFit.cover,
+        borderRadius: BorderRadius.circular(8),
+        errorWidget: (_, _, _) => _fallback(colors),
+      );
+    }
+    final file = File(trimmed);
     if (file.existsSync()) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8),

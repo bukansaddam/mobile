@@ -10,14 +10,11 @@ class SubmitPipStudentProfileUsecase {
   Future<Either<Failure, PipAssistanceRecord>> call(
     PipStudentProfile profile, {
     required bool isEdit,
+    List<PipDocumentType> requiredDocuments = PipDocumentType.values,
+    bool canEditStudent = true,
+    bool declarationAccepted = true,
   }) async {
-    final currentResult = await _repository.getAssistanceRecord();
-    if (currentResult.isLeft) {
-      return Left(currentResult.left);
-    }
-
-    final currentRecord = currentResult.right;
-    if (!currentRecord.canEditStudent) {
+    if (!canEditStudent) {
       return const Left(
         ValidationFailure(
           'Data siswa sudah terkunci karena Surat Keputusan (SK) telah terbit.',
@@ -25,12 +22,24 @@ class SubmitPipStudentProfileUsecase {
       );
     }
 
-    if (!profile.hasAllDocuments(currentRecord.requiredDocuments)) {
+    if (!declarationAccepted) {
+      return const Left(
+        ValidationFailure(
+          'Persetujuan pernyataan kebenaran data wajib disetujui.',
+        ),
+      );
+    }
+
+    if (!profile.hasAllDocuments(requiredDocuments)) {
       return const Left(
         ValidationFailure('Lengkapi seluruh dokumen wajib terlebih dahulu.'),
       );
     }
 
-    return _repository.submitStudentProfile(profile, isEdit: isEdit);
+    return _repository.submitStudentProfile(
+      profile,
+      isEdit: isEdit,
+      declarationAccepted: declarationAccepted,
+    );
   }
 }

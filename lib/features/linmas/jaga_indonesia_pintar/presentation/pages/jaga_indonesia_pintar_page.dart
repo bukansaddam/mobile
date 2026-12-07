@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -92,17 +94,15 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
 
     await Navigator.of(context).push<PipStudentProfile>(
       MaterialPageRoute<PipStudentProfile>(
-        builder: (_) => PipStudentFormPage(
-          initialProfile: initialProfile,
-          defaultParentName: parentName,
-          defaultParentPhone: parentPhone,
-          requiredDocuments: record.requiredDocuments,
-          pickDocumentOverride: widget.pickDocumentOverride,
-          onSubmit: (profile, isEdit) async {
-            _assistanceBloc.add(
-              SubmitPipStudentProfileEvent(profile: profile, isEdit: isEdit),
-            );
-          },
+        builder: (_) => BlocProvider<PipAssistanceBloc>.value(
+          value: _assistanceBloc,
+          child: PipStudentFormPage(
+            initialProfile: initialProfile,
+            defaultParentName: parentName,
+            defaultParentPhone: parentPhone,
+            requiredDocuments: record.requiredDocuments,
+            pickDocumentOverride: widget.pickDocumentOverride,
+          ),
         ),
       ),
     );
@@ -118,7 +118,10 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
             builder: (record) => PipStatusTab(
               record: record,
               onContinueToForm: () => _openStudentForm(record),
-              onShowTerms: () => PipTermsBottomSheet.show(pageContext),
+              onShowTerms: () => PipTermsBottomSheet.show(
+                pageContext,
+                notice: record.effectiveNotice,
+              ),
             ),
           ),
         ),
@@ -255,8 +258,18 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
               final record = (state as PipAssistanceLoaded).record;
               return RefreshIndicator(
                 onRefresh: () async {
-                  _assistanceBloc.add(const RefreshPipAssistanceEvent());
-                  _complaintBloc.add(const LoadPipComplaintsEvent());
+                  final assistanceDone = Completer<void>();
+                  final complaintDone = Completer<void>();
+                  _assistanceBloc.add(
+                    RefreshPipAssistanceEvent(completer: assistanceDone),
+                  );
+                  _complaintBloc.add(
+                    LoadPipComplaintsEvent(completer: complaintDone),
+                  );
+                  await Future.wait([
+                    assistanceDone.future,
+                    complaintDone.future,
+                  ]);
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
@@ -273,7 +286,10 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
                               record.stage == PipStage.pendingStudentData) {
                             _openStudentForm(record);
                           } else {
-                            PipTermsBottomSheet.show(context);
+                            PipTermsBottomSheet.show(
+                              context,
+                              notice: record.effectiveNotice,
+                            );
                           }
                         },
                       ),
@@ -312,7 +328,10 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
                         iconColor: colors.primaryDark,
                         title: 'Syarat & Ketentuan PIP',
                         subtitle: 'Ketentuan penerima dan dokumen wajib',
-                        onTap: () => PipTermsBottomSheet.show(context),
+                        onTap: () => PipTermsBottomSheet.show(
+                          context,
+                          notice: record.effectiveNotice,
+                        ),
                       ),
                     ],
                   ),
@@ -659,9 +678,11 @@ class _PipDetailSubPage extends StatelessWidget {
           }
           return RefreshIndicator(
             onRefresh: () async {
+              final done = Completer<void>();
               context.read<PipAssistanceBloc>().add(
-                const RefreshPipAssistanceEvent(),
+                RefreshPipAssistanceEvent(completer: done),
               );
+              await done.future;
             },
             child: builder(state.record),
           );

@@ -1,20 +1,84 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_complaint_bloc/pip_complaint_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Halaman detail tiket Pengaduan & Bantuan PIP (Screen 19):
 /// rincian tiket, tanggapan resmi Tim Layanan PIP, dan timeline 3 tahap penanganan.
-class PipComplaintDetailPage extends StatelessWidget {
+class PipComplaintDetailPage extends StatefulWidget {
   final PipComplaintTicket ticket;
 
   const PipComplaintDetailPage({super.key, required this.ticket});
 
   @override
+  State<PipComplaintDetailPage> createState() => _PipComplaintDetailPageState();
+}
+
+class _PipComplaintDetailPageState extends State<PipComplaintDetailPage> {
+  PipComplaintBloc? _maybeBloc(BuildContext context) {
+    try {
+      return context.read<PipComplaintBloc>();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final id = widget.ticket.id.trim();
+      if (id.isEmpty) return;
+      _maybeBloc(context)?.add(LoadPipComplaintDetailEvent(id));
+    });
+  }
+
+  Future<void> _refreshDetail(PipComplaintBloc bloc) async {
+    final id = widget.ticket.id.trim();
+    if (id.isEmpty) return;
+    final done = Completer<void>();
+    bloc.add(LoadPipComplaintDetailEvent(id, completer: done));
+    await done.future;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bloc = _maybeBloc(context);
+    if (bloc == null) {
+      return _buildScaffold(context, widget.ticket, bloc: null);
+    }
+
+    return BlocBuilder<PipComplaintBloc, PipComplaintState>(
+      bloc: bloc,
+      builder: (context, state) {
+        final liveTicket =
+            state is PipComplaintLoaded &&
+                state.selectedDetail != null &&
+                widget.ticket.id.isNotEmpty &&
+                state.selectedDetail!.id == widget.ticket.id
+            ? state.selectedDetail!
+            : widget.ticket;
+        return _buildScaffold(context, liveTicket, bloc: bloc);
+      },
+    );
+  }
+
+  Widget _buildScaffold(
+    BuildContext context,
+    PipComplaintTicket ticket, {
+    required PipComplaintBloc? bloc,
+  }) {
     final colors = context.appColors;
     final (statusFg, statusBg) = switch (ticket.status) {
       PipComplaintStatus.terkirim => (colors.info, colors.infoLight),
@@ -22,15 +86,14 @@ class PipComplaintDetailPage extends StatelessWidget {
       PipComplaintStatus.selesai => (colors.success, colors.successLight),
     };
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: const AppPageBar(title: 'Detail Pengaduan'),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+    final scrollBody = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -139,51 +202,52 @@ class PipComplaintDetailPage extends StatelessWidget {
                   if (ticket.attachmentPath != null &&
                       ticket.attachmentPath!.trim().isNotEmpty) ...[
                     const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
+                    InkWell(
+                      onTap: () => FullscreenImageViewer.show(
+                        context,
+                        imagePathOrUrl: ticket.attachmentPath!.trim(),
+                        title: ticket.displayAttachmentName,
                       ),
-                      decoration: BoxDecoration(
-                        color: colors.surfaceVariant,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: colors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          AkarSvgIcon(
-                            AkarIconName.dokumen,
-                            style: AkarIconStyle.bulk,
-                            size: 22,
-                            color: colors.primaryDark,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ticket.attachmentPath!
-                                      .split(RegExp(r'[/\\]'))
-                                      .last,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.labelMedium.copyWith(
-                                    color: colors.textPrimary,
-                                    fontWeight: FontWeight.w700,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildAttachmentThumb(colors, ticket),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    ticket.displayAttachmentName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyles.labelMedium.copyWith(
+                                      color: colors.textPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Lampiran bukti pelapor',
-                                  style: AppTextStyles.bodySmall.copyWith(
-                                    color: colors.textSecondary,
-                                    fontSize: 11,
+                                  Text(
+                                    'Lampiran bukti pelapor · Ketuk untuk lihat',
+                                    style: AppTextStyles.bodySmall.copyWith(
+                                      color: colors.textSecondary,
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -293,7 +357,65 @@ class PipComplaintDetailPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
+      );
+
+    return Scaffold(
+      backgroundColor: colors.background,
+      appBar: const AppPageBar(title: 'Detail Pengaduan'),
+      body: bloc != null && widget.ticket.id.trim().isNotEmpty
+          ? RefreshIndicator(
+              onRefresh: () => _refreshDetail(bloc),
+              child: scrollBody,
+            )
+          : scrollBody,
+    );
+  }
+
+  Widget _buildAttachmentThumb(
+    AppColorScheme colors,
+    PipComplaintTicket ticket,
+  ) {
+    final path = ticket.attachmentPath!.trim();
+    if (ticket.hasRemoteAttachment) {
+      return AppNetworkImage(
+        imageUrl: path,
+        width: 40,
+        height: 40,
+        fit: BoxFit.cover,
+        borderRadius: BorderRadius.circular(8),
+        errorWidget: (_, _, _) => AkarSvgIcon(
+          AkarIconName.dokumen,
+          style: AkarIconStyle.bulk,
+          size: 22,
+          color: colors.primaryDark,
+        ),
+      );
+    }
+    final file = File(path);
+    if (file.existsSync()) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(
+          file,
+          width: 40,
+          height: 40,
+          fit: BoxFit.cover,
+          cacheWidth: 120,
+          cacheHeight: 120,
+          errorBuilder: (_, _, _) => AkarSvgIcon(
+            AkarIconName.dokumen,
+            style: AkarIconStyle.bulk,
+            size: 22,
+            color: colors.primaryDark,
+          ),
+        ),
+      );
+    }
+    return AkarSvgIcon(
+      AkarIconName.dokumen,
+      style: AkarIconStyle.bulk,
+      size: 22,
+      color: colors.primaryDark,
     );
   }
 }

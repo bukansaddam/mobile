@@ -23,7 +23,7 @@ class PipStatusTab extends StatelessWidget {
     final amountLabel = PipAssistanceRecord.formatRupiah(
       record.semesterAmountRupiah,
     );
-    const notice = PipEligibilityNotice.standard;
+    final notice = record.effectiveNotice;
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(

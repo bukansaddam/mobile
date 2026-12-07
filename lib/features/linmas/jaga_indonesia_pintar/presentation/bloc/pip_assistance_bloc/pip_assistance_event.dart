@@ -1,10 +1,10 @@
 part of 'pip_assistance_bloc.dart';
 
-abstract class PipAssistanceEvent extends Equatable {
+sealed class PipAssistanceEvent extends Equatable {
   const PipAssistanceEvent();
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => const [];
 }
 
 class LoadPipAssistanceEvent extends PipAssistanceEvent {
@@ -12,18 +12,25 @@ class LoadPipAssistanceEvent extends PipAssistanceEvent {
 }
 
 class RefreshPipAssistanceEvent extends PipAssistanceEvent {
-  const RefreshPipAssistanceEvent();
+  final Completer<void>? completer;
+
+  const RefreshPipAssistanceEvent({this.completer});
+
+  @override
+  List<Object?> get props => [completer];
 }
 
 class SubmitPipStudentProfileEvent extends PipAssistanceEvent {
   final PipStudentProfile profile;
   final bool isEdit;
+  final bool declarationAccepted;
 
   const SubmitPipStudentProfileEvent({
     required this.profile,
     required this.isEdit,
+    this.declarationAccepted = true,
   });
 
   @override
-  List<Object?> get props => [profile, isEdit];
+  List<Object?> get props => [profile, isEdit, declarationAccepted];
 }

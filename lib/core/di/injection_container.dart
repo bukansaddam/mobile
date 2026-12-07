@@ -108,13 +108,14 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/delete_bank_sam
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_locations_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_reports_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_local_datasource.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_remote_datasource.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_assistance_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_complaint_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/repositories/pip_assistance_repository.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/repositories/pip_complaint_repository.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/create_pip_complaint_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_assistance_record_usecase.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaint_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaints_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/submit_pip_student_profile_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_assistance_bloc/pip_assistance_bloc.dart';
@@ -358,8 +359,8 @@ Future<void> init() async {
   sl.registerLazySingleton<JagaTanahRemoteDatasource>(
     () => JagaTanahRemoteDatasourceImpl(masterCache: sl()),
   );
-  sl.registerLazySingleton<PipLocalDatasource>(
-    () => PipLocalDatasourceImpl(),
+  sl.registerLazySingleton<PipRemoteDatasource>(
+    () => PipRemoteDatasourceImpl(),
   );
   sl.registerLazySingleton<NotificationRemoteDatasource>(
     () => NotificationRemoteDatasourceImpl(),
@@ -422,10 +423,10 @@ Future<void> init() async {
     () => JagaTanahRepositoryImpl(remoteDatasource: sl()),
   );
   sl.registerLazySingleton<PipAssistanceRepository>(
-    () => PipAssistanceRepositoryImpl(localDatasource: sl()),
+    () => PipAssistanceRepositoryImpl(remoteDatasource: sl()),
   );
   sl.registerLazySingleton<PipComplaintRepository>(
-    () => PipComplaintRepositoryImpl(localDatasource: sl()),
+    () => PipComplaintRepositoryImpl(remoteDatasource: sl()),
   );
   sl.registerLazySingleton<NotificationRepository>(
     () => NotificationRepositoryImpl(remoteDatasource: sl()),
@@ -564,6 +565,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<GetPipComplaintsUsecase>(
     () => GetPipComplaintsUsecase(sl()),
+  );
+  sl.registerLazySingleton<GetPipComplaintDetailUsecase>(
+    () => GetPipComplaintDetailUsecase(sl()),
   );
   sl.registerLazySingleton<CreatePipComplaintUsecase>(
     () => CreatePipComplaintUsecase(sl()),
@@ -734,7 +738,11 @@ Future<void> init() async {
     () => PipAssistanceBloc(getRecord: sl(), submitProfile: sl()),
   );
   sl.registerFactory<PipComplaintBloc>(
-    () => PipComplaintBloc(getComplaints: sl(), createComplaint: sl()),
+    () => PipComplaintBloc(
+      getComplaints: sl(),
+      getComplaintDetail: sl(),
+      createComplaint: sl(),
+    ),
   );
   sl.registerFactory<LocationPickerBloc>(
     () => LocationPickerBloc(

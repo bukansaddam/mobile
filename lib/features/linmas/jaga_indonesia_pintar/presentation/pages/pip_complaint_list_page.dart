@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -12,7 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Halaman Daftar Tiket Pengaduan & Bantuan PIP (Screens 16 Kosong & 17 Terisi).
-class PipComplaintListPage extends StatelessWidget {
+class PipComplaintListPage extends StatefulWidget {
   final PipStudentProfile? activeStudent;
   final String academicYear;
   final PipEligibilityStatus eligibilityStatus;
@@ -26,10 +28,47 @@ class PipComplaintListPage extends StatelessWidget {
     this.pickPhotoOverride,
   });
 
+  @override
+  State<PipComplaintListPage> createState() => _PipComplaintListPageState();
+}
+
+class _PipComplaintListPageState extends State<PipComplaintListPage> {
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 200) {
+      context.read<PipComplaintBloc>().add(const LoadMorePipComplaintsEvent());
+    }
+  }
+
+  Future<void> _refresh() async {
+    final done = Completer<void>();
+    context.read<PipComplaintBloc>().add(
+      LoadPipComplaintsEvent(completer: done),
+    );
+    await done.future;
+  }
+
   void _openCreateForm(BuildContext context) {
     final bloc = context.read<PipComplaintBloc>();
     final defaultCategory =
-        eligibilityStatus == PipEligibilityStatus.notEligible
+        widget.eligibilityStatus == PipEligibilityStatus.notEligible
         ? PipComplaintCategory.sanggahStatus
         : PipComplaintCategory.danaBelumCair;
 
@@ -38,10 +77,10 @@ class PipComplaintListPage extends StatelessWidget {
         builder: (_) => BlocProvider<PipComplaintBloc>.value(
           value: bloc,
           child: PipComplaintFormPage(
-            activeStudent: activeStudent,
-            academicYear: academicYear,
+            activeStudent: widget.activeStudent,
+            academicYear: widget.academicYear,
             initialCategory: defaultCategory,
-            pickPhotoOverride: pickPhotoOverride,
+            pickPhotoOverride: widget.pickPhotoOverride,
           ),
         ),
       ),
@@ -49,9 +88,13 @@ class PipComplaintListPage extends StatelessWidget {
   }
 
   void _openDetail(BuildContext context, PipComplaintTicket ticket) {
+    final bloc = context.read<PipComplaintBloc>();
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => PipComplaintDetailPage(ticket: ticket),
+        builder: (_) => BlocProvider<PipComplaintBloc>.value(
+          value: bloc,
+          child: PipComplaintDetailPage(ticket: ticket),
+        ),
       ),
     );
   }
@@ -99,13 +142,9 @@ class PipComplaintListPage extends StatelessWidget {
           }
 
           final loaded = state as PipComplaintLoaded;
-          if (loaded.allTickets.isEmpty) {
+          if (loaded.totalCount == 0 && loaded.items.isEmpty) {
             return RefreshIndicator(
-              onRefresh: () async {
-                context.read<PipComplaintBloc>().add(
-                  const LoadPipComplaintsEvent(),
-                );
-              },
+              onRefresh: _refresh,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
@@ -116,27 +155,52 @@ class PipComplaintListPage extends StatelessWidget {
             );
           }
 
+          final hasFooter =
+              loaded.isLoadingMore || loaded.loadMoreError != null;
+          final showFilterEmpty = loaded.items.isEmpty;
+          final itemCount =
+              1 +
+              (showFilterEmpty ? 1 : loaded.items.length) +
+              (hasFooter ? 1 : 0);
+
           return Column(
             children: [
               Expanded(
                 child: RefreshIndicator(
-                  onRefresh: () async {
-                    context.read<PipComplaintBloc>().add(
-                      const LoadPipComplaintsEvent(),
-                    );
-                  },
+                  onRefresh: _refresh,
                   child: ListView.separated(
+                    controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
                     ),
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                    itemCount: loaded.filteredTickets.length + 1,
+                    itemCount: itemCount,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       if (index == 0) {
                         return _buildFilterChips(context, colors, loaded);
                       }
-                      final ticket = loaded.filteredTickets[index - 1];
+                      if (showFilterEmpty && index == 1) {
+                        return Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Text(
+                            'Tidak ada pengaduan pada kategori status ini.',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        );
+                      }
+                      if (hasFooter && index == itemCount - 1) {
+                        return _buildLoadMoreFooter(context, colors, loaded);
+                      }
+                      final ticket = loaded.items[index - 1];
                       return _ComplaintTicketCard(
                         ticket: ticket,
                         onTap: () => _openDetail(context, ticket),
@@ -273,7 +337,7 @@ class PipComplaintListPage extends StatelessWidget {
       child: Row(
         children: [
           _FilterPill(
-            label: 'Semua (${loaded.allTickets.length})',
+            label: 'Semua (${loaded.totalCount})',
             selected: loaded.activeFilter == null,
             onTap: () => bloc.add(const FilterPipComplaintsEvent(null)),
           ),
@@ -292,6 +356,55 @@ class PipComplaintListPage extends StatelessWidget {
             onTap: () => bloc.add(
               const FilterPipComplaintsEvent(PipComplaintStatus.selesai),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadMoreFooter(
+    BuildContext context,
+    AppColorScheme colors,
+    PipComplaintLoaded loaded,
+  ) {
+    if (loaded.isLoadingMore) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: colors.primary,
+            ),
+          ),
+        ),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              loaded.loadMoreError ?? 'Gagal memuat halaman berikutnya.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodySmall.copyWith(color: colors.error),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: () => context.read<PipComplaintBloc>().add(
+              const LoadMorePipComplaintsEvent(),
+            ),
+            child: const Text('Coba Lagi'),
           ),
         ],
       ),

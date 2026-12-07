@@ -1,10 +1,36 @@
 import 'package:akar/core/security/endpoint_security.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiConstants {
   ApiConstants._();
 
-  // Base URL
-  static final String baseUrl = EndpointSecurity.decode(const <int>[
+  static const String _envApiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: '',
+  );
+  static String? _baseUrlOverrideForTest;
+
+  @visibleForTesting
+  static void setBaseUrlOverrideForTest(String? url) {
+    _baseUrlOverrideForTest = url;
+  }
+
+  static String resolveBaseUrl({
+    required String fallback,
+    String? override,
+  }) {
+    final trimmed = override?.trim() ?? '';
+    if (trimmed.isEmpty) return fallback;
+    return trimmed.replaceFirst(RegExp(r'/+$'), '');
+  }
+
+  // Base URL (override via --dart-define=API_BASE_URL=... or --dart-define-from-file=.env.local)
+  static String get baseUrl => resolveBaseUrl(
+    fallback: _defaultBaseUrl,
+    override: _baseUrlOverrideForTest ?? _envApiBaseUrl,
+  );
+
+  static final String _defaultBaseUrl = EndpointSecurity.decode(const <int>[
     50,
     90,
     40,
@@ -1196,4 +1222,62 @@ class ApiConstants {
     105,
     112,
   ]);
+
+  // Jaga Indonesia Pintar (PIP)
+  static final String pipMe = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    49,
+    100,
+    149,
+    224,
+    69,
+    167,
+  ]);
+
+  static final String pipStudent = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    49,
+    100,
+    149,
+    224,
+    91,
+    182,
+    225,
+    59,
+    124,
+    149,
+    245,
+  ]);
+
+  static final String pipComplaints = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    49,
+    100,
+    149,
+    224,
+    75,
+    173,
+    249,
+    47,
+    117,
+    154,
+    232,
+    36,
+    106,
+    63,
+  ]);
+
+  static String pipComplaintDetail(dynamic id) => '$pipComplaints/$id';
 }

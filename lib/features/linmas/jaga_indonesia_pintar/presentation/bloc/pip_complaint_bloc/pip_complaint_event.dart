@@ -1,14 +1,19 @@
 part of 'pip_complaint_bloc.dart';
 
-abstract class PipComplaintEvent extends Equatable {
+sealed class PipComplaintEvent extends Equatable {
   const PipComplaintEvent();
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => const [];
 }
 
 class LoadPipComplaintsEvent extends PipComplaintEvent {
-  const LoadPipComplaintsEvent();
+  final Completer<void>? completer;
+
+  const LoadPipComplaintsEvent({this.completer});
+
+  @override
+  List<Object?> get props => [completer];
 }
 
 class FilterPipComplaintsEvent extends PipComplaintEvent {
@@ -18,6 +23,20 @@ class FilterPipComplaintsEvent extends PipComplaintEvent {
 
   @override
   List<Object?> get props => [filter];
+}
+
+class LoadMorePipComplaintsEvent extends PipComplaintEvent {
+  const LoadMorePipComplaintsEvent();
+}
+
+class LoadPipComplaintDetailEvent extends PipComplaintEvent {
+  final String id;
+  final Completer<void>? completer;
+
+  const LoadPipComplaintDetailEvent(this.id, {this.completer});
+
+  @override
+  List<Object?> get props => [id, completer];
 }
 
 class CreatePipComplaintEvent extends PipComplaintEvent {

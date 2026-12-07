@@ -1,16 +1,95 @@
 import 'package:akar/core/theme/app_theme.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_local_datasource.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_complaint_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/create_pip_complaint_usecase.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaint_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaints_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_complaint_bloc/pip_complaint_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/pip_complaint_detail_page.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/pip_complaint_list_page.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_remote_datasource.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/models/pip_assistance_model.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/data/models/pip_complaint_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+class _StubComplaintRemote implements PipRemoteDatasource {
+  final List<PipComplaintTicketModel> _tickets = [];
+
+  @override
+  Future<PipAssistanceModel> getAssistanceRecord() => throw UnimplementedError();
+
+  @override
+  Future<PipAssistanceModel> submitStudentProfile(
+    PipStudentProfile profile, {
+    required bool isEdit,
+    bool declarationAccepted = true,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PipComplaintPageModel> getComplaints({
+    PipComplaintStatus? status,
+    int page = 1,
+    int perPage = 20,
+  }) async => PipComplaintPageModel(
+    summary: PipComplaintSummaryModel(
+      total: _tickets.length,
+      openCount: _tickets.where((t) => t.status.isOpen).length,
+      completedCount: _tickets
+          .where((t) => t.status == PipComplaintStatus.selesai)
+          .length,
+    ),
+    items: List.unmodifiable(_tickets),
+    currentPage: page,
+    lastPage: 1,
+    perPage: perPage,
+    total: _tickets.length,
+    hasMore: false,
+  );
+
+  @override
+  Future<PipComplaintTicketModel> getComplaintDetail(String id) async =>
+      _tickets.firstWhere((t) => t.id == id);
+
+  @override
+  Future<PipComplaintTicketModel> createComplaint({
+    required PipComplaintCategory category,
+    required String title,
+    required String description,
+    required String phoneNumber,
+    String? attachmentPath,
+    String? studentSummary,
+  }) async {
+    final t = PipComplaintTicketModel(
+      id: '1',
+      ticketCode: '#PIP-2026-001',
+      category: category,
+      title: title,
+      description: description,
+      phoneNumber: phoneNumber,
+      status: PipComplaintStatus.terkirim,
+      createdAtLabel: 'Hari ini · 10:00 WIB',
+      attachmentUrl: attachmentPath,
+      studentSummary: studentSummary,
+      timeline: const [
+        PipComplaintTimelineStepModel(
+          title: 'Pengaduan Terkirim',
+          subtitle: 'Tiket diterima.',
+          timeLabel: '10:00',
+          isCompleted: true,
+          isActive: false,
+        ),
+      ],
+    );
+    _tickets.insert(0, t);
+    return t;
+  }
+
+  @override
+  void cancelPending() {}
+}
 
 void main() {
   group('Pengaduan & Bantuan PIP Flow (Empty -> Form -> List -> Detail)', () {
@@ -20,12 +99,13 @@ void main() {
         await tester.binding.setSurfaceSize(const Size(390, 844));
         addTearDown(() => tester.binding.setSurfaceSize(null));
 
-        final localDatasource = PipLocalDatasourceImpl();
+        final remoteDatasource = _StubComplaintRemote();
         final repo = PipComplaintRepositoryImpl(
-          localDatasource: localDatasource,
+          remoteDatasource: remoteDatasource,
         );
         final complaintBloc = PipComplaintBloc(
           getComplaints: GetPipComplaintsUsecase(repo),
+          getComplaintDetail: GetPipComplaintDetailUsecase(repo),
           createComplaint: CreatePipComplaintUsecase(repo),
         )..add(const LoadPipComplaintsEvent());
         addTearDown(() async => complaintBloc.close());

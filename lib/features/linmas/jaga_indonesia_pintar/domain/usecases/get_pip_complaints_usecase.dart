@@ -7,7 +7,15 @@ class GetPipComplaintsUsecase {
 
   const GetPipComplaintsUsecase(this._repository);
 
-  Future<Either<Failure, List<PipComplaintTicket>>> call() {
-    return _repository.getComplaints();
+  Future<Either<Failure, PipComplaintPage>> call({
+    PipComplaintStatus? status,
+    int page = 1,
+    int perPage = 20,
+  }) {
+    return _repository.getComplaints(
+      status: status,
+      page: page,
+      perPage: perPage,
+    );
   }
 }

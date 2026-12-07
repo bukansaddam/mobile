@@ -18,36 +18,53 @@ enum PipStage {
 /// Jenis dokumen pendukung wajib PIP (konfigurasi bawaan 5 dokumen, diawali Foto Anak).
 enum PipDocumentType {
   fotoAnak(
+    apiKey: 'foto_anak',
     label: 'Foto Anak / Siswa',
     helperText: 'Pas foto terbaru anak / siswa terlihat jelas',
     isPhotoDocument: true,
   ),
   kartuKeluarga(
+    apiKey: 'kartu_keluarga',
     label: 'Kartu Keluarga (KK)',
     helperText: 'Pastikan nama anak dan orang tua terlihat jelas',
   ),
   kartuPelajar(
+    apiKey: 'kartu_pelajar',
     label: 'Kartu Pelajar',
     helperText: 'Kartu identitas siswa aktif dari sekolah',
   ),
   sktm(
+    apiKey: 'sktm',
     label: 'Surat Keterangan Tidak Mampu (SKTM)',
     helperText: 'Diterbitkan oleh kelurahan atau desa setempat',
   ),
   suratPernyataanSekolah(
+    apiKey: 'surat_pernyataan_sekolah',
     label: 'Surat Pernyataan dari Sekolah',
     helperText: 'Surat pernyataan siswa aktif bertanda tangan sekolah',
   );
 
+  final String apiKey;
   final String label;
   final String helperText;
   final bool isPhotoDocument;
 
   const PipDocumentType({
+    required this.apiKey,
     required this.label,
     required this.helperText,
     this.isPhotoDocument = false,
   });
+
+  static PipDocumentType? fromApiKey(String key) {
+    final normalized = key.trim().toLowerCase();
+    for (final value in PipDocumentType.values) {
+      if (value.apiKey == normalized || value.name.toLowerCase() == normalized) {
+        return value;
+      }
+    }
+    return null;
+  }
 }
 
 enum PipDisbursementStatus {
@@ -147,6 +164,7 @@ class PipStudentProfile extends Equatable {
   final String parentName;
   final String parentPhone;
   final Map<PipDocumentType, String> documents;
+  final Map<PipDocumentType, String> documentFileNames;
   final DateTime submittedAt;
 
   const PipStudentProfile({
@@ -159,8 +177,28 @@ class PipStudentProfile extends Equatable {
     required this.parentName,
     required this.parentPhone,
     required this.documents,
+    this.documentFileNames = const {},
     required this.submittedAt,
   });
+
+  static bool isRemoteUrl(String? value) {
+    final trimmed = value?.trim().toLowerCase() ?? '';
+    return trimmed.startsWith('http://') || trimmed.startsWith('https://');
+  }
+
+  String displayFileNameFor(PipDocumentType doc) {
+    final explicit = documentFileNames[doc]?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
+    final raw = documents[doc]?.trim() ?? '';
+    if (raw.isEmpty) return 'Belum diunggah';
+    final uri = Uri.tryParse(raw);
+    if (uri != null && uri.pathSegments.isNotEmpty) {
+      final last = uri.pathSegments.last.trim();
+      if (last.isNotEmpty) return last;
+    }
+    final segments = raw.split(RegExp(r'[/\\]'));
+    return segments.isNotEmpty ? segments.last : raw;
+  }
 
   int uploadedCountFor(List<PipDocumentType> requiredDocs) => requiredDocs
       .where((doc) => (documents[doc]?.trim().isNotEmpty ?? false))
@@ -195,6 +233,7 @@ class PipStudentProfile extends Equatable {
     parentName,
     parentPhone,
     documents,
+    documentFileNames,
     submittedAt,
   ];
 }
@@ -235,9 +274,11 @@ class PipAssistanceRecord extends Equatable {
 
   final PipEligibilityStatus eligibilityStatus;
   final PipStage stage;
+  final bool? canEditStudentOverride;
   final String academicYear;
   final int semesterAmountRupiah;
   final List<PipDocumentType> requiredDocuments;
+  final PipEligibilityNotice? notice;
   final String? decreeNumber;
   final String? decreeDateLabel;
   final String estimatedDisbursementLabel;
@@ -247,9 +288,11 @@ class PipAssistanceRecord extends Equatable {
   const PipAssistanceRecord({
     this.eligibilityStatus = PipEligibilityStatus.eligible,
     required this.stage,
+    this.canEditStudentOverride,
     required this.academicYear,
     this.semesterAmountRupiah = defaultSemesterAmountRupiah,
     this.requiredDocuments = PipDocumentType.values,
+    this.notice,
     this.decreeNumber,
     this.decreeDateLabel,
     this.estimatedDisbursementLabel = 'Menunggu penerbitan Surat Keputusan',
@@ -260,8 +303,13 @@ class PipAssistanceRecord extends Equatable {
   bool get isEligible => eligibilityStatus == PipEligibilityStatus.eligible;
 
   bool get canEditStudent =>
-      isEligible &&
-      (stage == PipStage.pendingStudentData || stage == PipStage.waitingDecree);
+      canEditStudentOverride ??
+      (isEligible &&
+          (stage == PipStage.pendingStudentData ||
+              stage == PipStage.waitingDecree));
+
+  PipEligibilityNotice get effectiveNotice =>
+      notice ?? PipEligibilityNotice.standard;
 
   int get completedStageNumber {
     switch (stage) {
@@ -292,9 +340,11 @@ class PipAssistanceRecord extends Equatable {
   PipAssistanceRecord copyWith({
     PipEligibilityStatus? eligibilityStatus,
     PipStage? stage,
+    bool? canEditStudentOverride,
     String? academicYear,
     int? semesterAmountRupiah,
     List<PipDocumentType>? requiredDocuments,
+    PipEligibilityNotice? notice,
     String? decreeNumber,
     String? decreeDateLabel,
     String? estimatedDisbursementLabel,
@@ -304,9 +354,12 @@ class PipAssistanceRecord extends Equatable {
     return PipAssistanceRecord(
       eligibilityStatus: eligibilityStatus ?? this.eligibilityStatus,
       stage: stage ?? this.stage,
+      canEditStudentOverride:
+          canEditStudentOverride ?? this.canEditStudentOverride,
       academicYear: academicYear ?? this.academicYear,
       semesterAmountRupiah: semesterAmountRupiah ?? this.semesterAmountRupiah,
       requiredDocuments: requiredDocuments ?? this.requiredDocuments,
+      notice: notice ?? this.notice,
       decreeNumber: decreeNumber ?? this.decreeNumber,
       decreeDateLabel: decreeDateLabel ?? this.decreeDateLabel,
       estimatedDisbursementLabel:
@@ -333,9 +386,11 @@ class PipAssistanceRecord extends Equatable {
   List<Object?> get props => [
     eligibilityStatus,
     stage,
+    canEditStudentOverride,
     academicYear,
     semesterAmountRupiah,
     requiredDocuments,
+    notice,
     decreeNumber,
     decreeDateLabel,
     estimatedDisbursementLabel,
