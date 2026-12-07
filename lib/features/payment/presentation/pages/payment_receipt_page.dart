@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,8 +43,9 @@ class PaymentReceiptPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.receipt_long_outlined,
+                AkarSvgIcon(
+                  AkarIconName.receipt,
+                  style: AkarIconStyle.bulk,
                   size: 48,
                   color: colors.textHint,
                 ),
@@ -102,13 +104,16 @@ class PaymentReceiptPage extends StatelessWidget {
                     Container(
                       width: 56,
                       height: 56,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: statusPalette.background,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
+                      child: AkarSvgIcon(
                         statusPalette.icon,
+                        style: AkarIconStyle.bold,
                         color: statusPalette.foreground,
+                        cutoutColor: statusPalette.background,
                         size: 30,
                       ),
                     ),
@@ -241,28 +246,28 @@ class PaymentReceiptPage extends StatelessWidget {
     );
   }
 
-  ({Color background, Color foreground, IconData icon, String headline})
+  ({Color background, Color foreground, AkarIconName icon, String headline})
   _statusPalette(PaymentTransactionStatus status, AppColorScheme colors) {
     switch (status) {
       case PaymentTransactionStatus.sukses:
         return (
           background: colors.successLight,
           foreground: colors.success,
-          icon: Icons.check_rounded,
+          icon: AkarIconName.check,
           headline: 'Transaksi Berhasil',
         );
       case PaymentTransactionStatus.diproses:
         return (
           background: colors.warningLight,
           foreground: colors.warningDark,
-          icon: Icons.schedule_rounded,
+          icon: AkarIconName.clock,
           headline: 'Transaksi Diproses',
         );
       case PaymentTransactionStatus.gagal:
         return (
           background: colors.errorLight,
           foreground: colors.error,
-          icon: Icons.close_rounded,
+          icon: AkarIconName.close,
           headline: 'Transaksi Gagal',
         );
     }

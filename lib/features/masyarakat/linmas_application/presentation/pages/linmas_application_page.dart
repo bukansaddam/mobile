@@ -1,6 +1,7 @@
 import 'package:akar/core/services/firebase_notification_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -153,7 +154,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
             actions: showHelpButton
                 ? [
                     AppBarCircleButton(
-                      icon: Icons.help_outline_rounded,
+                      icon: AkarIconName.help,
                       iconColor: colors.primaryDark,
                       tooltip: 'Info dan Manfaat Aslinmas',
                       onPressed: () => context
@@ -340,12 +341,14 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
               Container(
                 width: 56,
                 height: 56,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.errorLight,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.error_outline_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.error,
+                  style: AkarIconStyle.bulk,
                   color: colors.error,
                   size: 28,
                 ),
@@ -377,7 +380,11 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                   onPressed: () => context.read<LinmasApplicationBloc>().add(
                     FetchLinmasApplicationEvent(userId: userId),
                   ),
-                  icon: Icon(Icons.refresh_rounded, color: colors.onPrimary),
+                  icon: AkarSvgIcon(
+                    AkarIconName.refresh,
+                    color: colors.onPrimary,
+                    size: 20,
+                  ),
                   label: Text(
                     'COBA LAGI',
                     style: TextStyle(
@@ -424,13 +431,16 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                 Container(
                   width: 48,
                   height: 48,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: colors.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    Icons.verified_user_rounded,
+                  child: AkarSvgIcon(
+                    AkarIconName.shield,
+                    style: AkarIconStyle.bold,
                     color: colors.primaryDark,
+                    cutoutColor: colors.surface,
                     size: 24,
                   ),
                 ),
@@ -478,13 +488,16 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                     Container(
                       width: 44,
                       height: 44,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: colors.warningLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.workspace_premium_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.award,
+                        style: AkarIconStyle.bold,
                         color: colors.warningDark,
+                        cutoutColor: colors.warningLight,
                         size: 24,
                       ),
                     ),
@@ -549,7 +562,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
             child: Column(
               children: [
                 _CapabilityRow(
-                  icon: Icons.assignment_outlined,
+                  icon: AkarIconName.clipboard,
                   iconColor: colors.primaryDark,
                   iconBg: colors.primaryLight,
                   title: 'Penugasan dan Program Desa',
@@ -558,7 +571,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                 ),
                 Divider(height: 1, color: colors.divider),
                 _CapabilityRow(
-                  icon: Icons.campaign_outlined,
+                  icon: AkarIconName.campaign,
                   iconColor: colors.error,
                   iconBg: colors.errorLight,
                   title: 'Koordinasi Darurat (SOS)',
@@ -567,7 +580,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                 ),
                 Divider(height: 1, color: colors.divider),
                 _CapabilityRow(
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: AkarIconName.checkCircle,
                   iconColor: colors.info,
                   iconBg: colors.infoLight,
                   title: 'Tanpa Daftar Ulang Akun',
@@ -850,8 +863,8 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
+                AkarSvgIcon(
+                  AkarIconName.info,
                   color: colors.textSecondary,
                   size: 18,
                 ),
@@ -882,7 +895,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
     final Color heroBg;
     final Color heroBorder;
     final Color heroFg;
-    final IconData heroIcon;
+    final AkarIconName heroIcon;
     final String heroTitle;
     final String heroDesc;
 
@@ -890,7 +903,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
       heroBg = colors.successLight;
       heroBorder = colors.primaryBorder;
       heroFg = colors.primaryDark;
-      heroIcon = Icons.verified_user_rounded;
+      heroIcon = AkarIconName.shield;
       heroTitle = 'Selamat, Pengajuan Disetujui!';
       heroDesc =
           'Akun Anda telah disetujui admin desa dan siap diaktifkan sebagai petugas Aslinmas.';
@@ -898,7 +911,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
       heroBg = colors.errorLight;
       heroBorder = colors.errorBorder;
       heroFg = colors.errorDark;
-      heroIcon = Icons.error_outline_rounded;
+      heroIcon = AkarIconName.error;
       heroTitle = 'Pengajuan Belum Disetujui';
       heroDesc =
           'Periksa alasan dari admin di bawah ini. Anda dapat menyesuaikan data lalu mengajukan ulang.';
@@ -906,7 +919,7 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
       heroBg = colors.warningLight;
       heroBorder = colors.warningBorder;
       heroFg = colors.warningDark;
-      heroIcon = Icons.schedule_rounded;
+      heroIcon = AkarIconName.clock;
       heroTitle = 'Menunggu Verifikasi Admin';
       heroDesc =
           'Pengajuan Anda sedang ditinjau oleh admin desa. Anda akan menerima notifikasi saat keputusan keluar.';
@@ -936,11 +949,17 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                   Container(
                     width: 56,
                     height: 56,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: colors.surface,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(heroIcon, color: heroFg, size: 28),
+                    child: AkarSvgIcon(
+                      heroIcon,
+                      style: AkarIconStyle.bulk,
+                      color: heroFg,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -1100,8 +1119,8 @@ class _LinmasApplicationPageState extends State<LinmasApplicationPage> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.refresh_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.refresh,
                       color: colors.textSecondary,
                       size: 20,
                     ),
@@ -1198,7 +1217,7 @@ class _StickyCtaBar extends StatelessWidget {
 }
 
 class _CapabilityRow extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
   final Color iconColor;
   final Color iconBg;
   final String title;
@@ -1223,11 +1242,12 @@ class _CapabilityRow extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: iconBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, color: iconColor, size: 20),
+            child: AkarSvgIcon(icon, color: iconColor, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1335,9 +1355,10 @@ class _RegionDropdownTile extends StatelessWidget {
                       color: colors.primary,
                     ),
                   )
-                : Icon(
-                    Icons.keyboard_arrow_down_rounded,
+                : AkarSvgIcon(
+                    AkarIconName.chevronDown,
                     color: isFocused ? colors.primary : colors.textMuted,
+                    size: 22,
                   ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum AppBrandLogoVariant {
@@ -41,7 +42,6 @@ enum AppBrandLogoVariant {
   final String semanticLabel;
 }
 
-/// Displays the transparent brand lockup responsively.
 class AppBrandLogo extends StatelessWidget {
   final double maxWidth;
   final double fallbackIconSize;
@@ -91,8 +91,9 @@ class AppBrandLogo extends StatelessWidget {
           filterQuality: FilterQuality.high,
           semanticLabel: variant.semanticLabel,
           errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.shield_rounded,
+            return AkarSvgIcon(
+              AkarIconName.shield,
+              style: AkarIconStyle.bulk,
               size: fallbackIconSize,
               color: context.appColors.primary,
             );

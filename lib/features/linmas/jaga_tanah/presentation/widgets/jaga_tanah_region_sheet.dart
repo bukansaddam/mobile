@@ -1,6 +1,7 @@
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_region_matcher.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,6 @@ typedef JagaTanahRegionLoader =
       bool forceRefresh,
     });
 
-/// Bottom sheet pemilih wilayah administratif berjenjang dengan pencarian lokal.
 class JagaTanahRegionSheet extends StatefulWidget {
   final String title;
   final String searchHint;
@@ -115,7 +115,7 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
 
   Widget _buildStatusState(
     AppColorScheme colors, {
-    required IconData icon,
+    required AkarIconName icon,
     required Color iconColor,
     required String message,
     required String actionLabel,
@@ -127,7 +127,12 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: iconColor),
+            AkarSvgIcon(
+              icon,
+              style: AkarIconStyle.bulk,
+              size: 36,
+              color: iconColor,
+            ),
             const SizedBox(height: 10),
             Text(
               message,
@@ -188,7 +193,7 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
     if (_errorMessage != null) {
       return _buildStatusState(
         colors,
-        icon: Icons.error_outline_rounded,
+        icon: AkarIconName.error,
         iconColor: colors.error,
         message: _errorMessage!,
         actionLabel: 'Coba Lagi',
@@ -199,7 +204,7 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
     if (_allItems.isEmpty) {
       return _buildStatusState(
         colors,
-        icon: Icons.location_off_outlined,
+        icon: AkarIconName.gpsOff,
         iconColor: colors.textSecondary,
         message: 'Data wilayah belum tersedia.',
         actionLabel: 'Muat Ulang',
@@ -212,7 +217,7 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
       final trimmedQuery = _query.trim();
       return _buildStatusState(
         colors,
-        icon: Icons.search_off_rounded,
+        icon: AkarIconName.searchOff,
         iconColor: colors.textSecondary,
         message: 'Tidak ditemukan untuk "$trimmedQuery".',
         actionLabel: 'Reset Pencarian',
@@ -238,7 +243,13 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
             ),
           ),
           trailing: isSelected
-              ? Icon(Icons.check_circle_rounded, color: colors.primaryDark)
+              ? AkarSvgIcon(
+                  AkarIconName.checkCircle,
+                  style: AkarIconStyle.bold,
+                  color: colors.primaryDark,
+                  cutoutColor: colors.surface,
+                  size: 24,
+                )
               : null,
           tileColor: isSelected
               ? colors.primaryLight.withValues(alpha: 0.45)
@@ -301,9 +312,10 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
                         minWidth: 48,
                         minHeight: 48,
                       ),
-                      icon: Icon(
-                        Icons.close_rounded,
+                      icon: AkarSvgIcon(
+                        AkarIconName.close,
                         color: colors.textPrimary,
+                        size: 24,
                       ),
                     ),
                   ],
@@ -323,9 +335,13 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
                       color: colors.textSecondary,
                     ),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: colors.textSecondary,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: AkarSvgIcon(
+                        AkarIconName.search,
+                        color: colors.textSecondary,
+                        size: 20,
+                      ),
                     ),
                     suffixIcon: _query.isNotEmpty
                         ? IconButton(
@@ -335,9 +351,10 @@ class _JagaTanahRegionSheetState extends State<JagaTanahRegionSheet> {
                               minWidth: 48,
                               minHeight: 48,
                             ),
-                            icon: Icon(
-                              Icons.close_rounded,
+                            icon: AkarSvgIcon(
+                              AkarIconName.close,
                               color: colors.textSecondary,
+                              size: 20,
                             ),
                           )
                         : null,

@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/di/injection_container.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -375,13 +376,18 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
             const SizedBox(height: 8),
             ListTile(
-              leading: Icon(Icons.photo_camera_outlined, color: colors.primary),
+              leading: AkarSvgIcon(
+                AkarIconName.camera,
+                size: 22,
+                color: colors.primary,
+              ),
               title: const Text('Ambil dari Kamera'),
               onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
             ),
             ListTile(
-              leading: Icon(
-                Icons.photo_library_outlined,
+              leading: AkarSvgIcon(
+                AkarIconName.gallery,
+                size: 22,
                 color: colors.primary,
               ),
               title: const Text('Ambil dari Galeri'),
@@ -570,7 +576,7 @@ class _RegisterScreenState extends State<RegisterScreen>
           'pemindaian e-KTP?',
       confirmText: 'Isi Otomatis',
       cancelText: 'Isi Manual',
-      icon: Icons.document_scanner_outlined,
+      icon: AkarIconName.scan,
     );
     if (!mounted || !apply) return;
 
@@ -1143,10 +1149,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                               readOnly: true,
                               onTap: _pickBirthDate,
                               decoration: _input('Pilih tanggal').copyWith(
-                                suffixIcon: Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 18,
-                                  color: colors.textHint,
+                                suffixIcon: Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: AkarSvgIcon(
+                                    AkarIconName.calendar,
+                                    size: 18,
+                                    color: colors.textHint,
+                                  ),
                                 ),
                               ),
                               validator: (_) =>
@@ -1272,10 +1281,10 @@ class _RegisterScreenState extends State<RegisterScreen>
                     obscureText: _isPasswordObscured,
                     decoration: _input('Minimal 8 karakter').copyWith(
                       suffixIcon: IconButton(
-                        icon: Icon(
+                        icon: AkarSvgIcon(
                           _isPasswordObscured
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           size: 20,
                           color: colors.textHint,
                         ),
@@ -1305,10 +1314,10 @@ class _RegisterScreenState extends State<RegisterScreen>
                     obscureText: _isPasswordConfirmationObscured,
                     decoration: _input('Ulangi kata sandi').copyWith(
                       suffixIcon: IconButton(
-                        icon: Icon(
+                        icon: AkarSvgIcon(
                           _isPasswordConfirmationObscured
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           size: 20,
                           color: colors.textHint,
                         ),
@@ -1402,8 +1411,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.chat_outlined,
+                        AkarSvgIcon(
+                          AkarIconName.chat,
                           size: 18,
                           color: colors.primary,
                         ),
@@ -1448,8 +1457,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(
-                          Icons.timer_outlined,
+                        AkarSvgIcon(
+                          AkarIconName.clock,
                           size: 14,
                           color: colors.textMuted,
                         ),
@@ -1467,8 +1476,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(
-                          Icons.error_outline,
+                        AkarSvgIcon(
+                          AkarIconName.error,
                           size: 14,
                           color: colors.error,
                         ),
@@ -1490,8 +1499,8 @@ class _RegisterScreenState extends State<RegisterScreen>
                         ? Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.access_time_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.clock,
                                 size: 14,
                                 color: colors.textMuted,
                               ),
@@ -1519,7 +1528,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                                       color: colors.primary,
                                     ),
                                   )
-                                : const Icon(Icons.refresh_rounded, size: 16),
+                                : AkarSvgIcon(
+                                    AkarIconName.refresh,
+                                    size: 16,
+                                    color: colors.primary,
+                                  ),
                             label: Text(
                               _isSendingOtp
                                   ? 'Mengirim ulang...'
@@ -1552,7 +1565,13 @@ class _RegisterScreenState extends State<RegisterScreen>
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: colors.surfaceElevated,
-            child: Icon(Icons.broken_image_outlined, color: colors.textMuted),
+            child: Center(
+              child: AkarSvgIcon(
+                AkarIconName.brokenImage,
+                size: 28,
+                color: colors.textMuted,
+              ),
+            ),
           ),
         ),
       ),
@@ -1562,7 +1581,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildIdentitySummary() {
     final colors = context.appColors;
     return _buildSummaryCard(
-      headerIcon: Icons.badge_outlined,
+      headerIcon: AkarIconName.idCard,
       headerColor: colors.success,
       header: 'DATA IDENTITAS e-KTP',
       editLabel: 'Ubah Data',
@@ -1585,7 +1604,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget _buildAccountSummary() {
     final colors = context.appColors;
     return _buildSummaryCard(
-      headerIcon: Icons.person_outline_rounded,
+      headerIcon: AkarIconName.person,
       headerColor: colors.info,
       header: 'INFORMASI AKUN & KONTAK',
       editLabel: 'Ubah Akun',
@@ -1604,7 +1623,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Widget _buildSummaryCard({
-    required IconData headerIcon,
+    required AkarIconName headerIcon,
     required Color headerColor,
     required String header,
     required String editLabel,
@@ -1624,7 +1643,7 @@ class _RegisterScreenState extends State<RegisterScreen>
         children: [
           Row(
             children: [
-              Icon(headerIcon, size: 14, color: headerColor),
+              AkarSvgIcon(headerIcon, size: 14, color: headerColor),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -1691,7 +1710,11 @@ class _RegisterScreenState extends State<RegisterScreen>
       ),
       child: Row(
         children: [
-          Icon(Icons.lock_outline_rounded, size: 15, color: colors.primaryDark),
+          AkarSvgIcon(
+            AkarIconName.lock,
+            size: 15,
+            color: colors.primaryDark,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

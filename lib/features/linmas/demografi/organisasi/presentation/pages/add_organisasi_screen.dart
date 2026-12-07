@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/demografi/core/constants/demografi_constants.dart';
@@ -133,8 +134,8 @@ class _AddOrganisasiScreenState extends State<AddOrganisasiScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.info_outline_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.info,
                               color: colors.primary,
                               size: 22,
                             ),

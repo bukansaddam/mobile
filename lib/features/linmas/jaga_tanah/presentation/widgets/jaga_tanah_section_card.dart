@@ -1,11 +1,11 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu seksi langkah form Jaga Tanahku yang selaras dengan kartu step Laporan Harian.
 class JagaTanahSectionCard extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final AkarIconName icon;
   final Color? accentColor;
   final Color? badgeColor;
   final Widget child;
@@ -51,7 +51,7 @@ class JagaTanahSectionCard extends StatelessWidget {
                   color: effectiveBadge,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: effectiveAccent, size: 20),
+                child: AkarSvgIcon(icon, color: effectiveAccent, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(

@@ -4,6 +4,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/services/firebase_notification_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -41,9 +42,11 @@ class DisasterAlertBanner extends StatelessWidget {
               ),
               Row(
                 children: [
-                  Icon(
-                    Icons.notifications_active_rounded,
+                  AkarSvgIcon(
+                    AkarIconName.notification,
+                    style: AkarIconStyle.bold,
                     color: sheetColors.error,
+                    cutoutColor: sheetColors.surface,
                     size: 24,
                   ),
                   const SizedBox(width: 10),
@@ -203,7 +206,13 @@ class DisasterAlertBanner extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.play_circle_fill_rounded, color: colors.error, size: 28),
+            AkarSvgIcon(
+              AkarIconName.play,
+              style: AkarIconStyle.bold,
+              color: colors.error,
+              cutoutColor: colors.errorLight,
+              size: 28,
+            ),
           ],
         ),
       ),
@@ -244,7 +253,11 @@ class DisasterAlertBanner extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: colors.error, width: 1.5),
             ),
-            child: Icon(Icons.shield_outlined, color: colors.error, size: 22),
+            child: AkarSvgIcon(
+              AkarIconName.shield,
+              color: colors.error,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -301,7 +314,6 @@ class DisasterAlertBanner extends StatelessWidget {
 
 typedef DisasterSimulateCountdownDialog = CountdownTestDialog;
 
-/// Dialog Pop-Up Hitung Mundur Interaktif untuk Uji Notifikasi Luar Aplikasi
 class CountdownTestDialog extends StatefulWidget {
   const CountdownTestDialog({super.key});
 
@@ -376,8 +388,9 @@ class _CountdownTestDialogState extends State<CountdownTestDialog> {
               color: colors.errorLight,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.phonelink_ring_rounded,
+            child: AkarSvgIcon(
+              AkarIconName.emergency,
+              style: AkarIconStyle.bulk,
               color: colors.error,
               size: 36,
             ),
@@ -405,7 +418,6 @@ class _CountdownTestDialogState extends State<CountdownTestDialog> {
           ),
           const SizedBox(height: 20),
 
-          // Animated Circular Countdown Gauge
           Stack(
             alignment: Alignment.center,
             children: [
@@ -453,7 +465,11 @@ class _CountdownTestDialogState extends State<CountdownTestDialog> {
                 _timer?.cancel();
                 Navigator.of(context).pop();
               },
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              icon: AkarSvgIcon(
+                AkarIconName.arrowBack,
+                color: colors.onErrorSolid,
+                size: 18,
+              ),
               label: const Text(
                 'SIAP, SAYA MINIMIZE SEKARANG',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),

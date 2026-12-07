@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_points_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu ringkasan saldo poin untuk penukaran voucher katalog.
 class VoucherSummaryCard extends StatelessWidget {
   final int currentPoints;
   final int availableCatalogCount;
@@ -48,11 +48,18 @@ class VoucherSummaryCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.warningLight,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.stars_rounded, color: colors.earth, size: 26),
+                child: AkarSvgIcon(
+                  AkarIconName.star,
+                  style: AkarIconStyle.bold,
+                  color: colors.earth,
+                  cutoutColor: colors.warningLight,
+                  size: 26,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

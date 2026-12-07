@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
 import 'package:akar/features/linmas/activation/presentation/extensions/activation_activity_ui_extension.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,9 +77,10 @@ class ActivationDetailModal extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(
-                      Icons.close_rounded,
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
                       color: colors.textSecondary,
+                      size: 22,
                     ),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
@@ -104,8 +106,8 @@ class ActivationDetailModal extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.description_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.document,
                             size: 18,
                             color: colors.primary,
                           ),
@@ -148,8 +150,8 @@ class ActivationDetailModal extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.note_alt_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.edit,
                             size: 18,
                             color: colors.warning,
                           ),

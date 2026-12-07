@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/linmas/announcement/domain/entities/announcement_entity.dart';
@@ -20,7 +21,7 @@ Widget _buildImageWidget(
       width: width,
       height: height,
       fit: fit,
-      errorIcon: Icons.campaign_outlined,
+      errorIcon: AkarIconName.campaign,
       backgroundColor: colors.primaryLight,
     );
   }
@@ -40,8 +41,8 @@ Widget _buildImageWidget(
       height: height,
       color: colors.primaryLight,
       child: Center(
-        child: Icon(
-          Icons.campaign_outlined,
+        child: AkarSvgIcon(
+          AkarIconName.campaign,
           size: iconSize,
           color: colors.primary,
         ),
@@ -124,7 +125,11 @@ class _AnnouncementDetailModalState extends State<AnnouncementDetailModal> {
               alignment: Alignment.centerRight,
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.close_rounded, color: colors.textMuted),
+                icon: AkarSvgIcon(
+                  AkarIconName.close,
+                  color: colors.textMuted,
+                  size: 22,
+                ),
                 tooltip: 'Tutup',
               ),
             ),
@@ -219,8 +224,8 @@ class _AnnouncementDetailModalState extends State<AnnouncementDetailModal> {
                                 color: mediaBadgeBg.withValues(alpha: 0.5),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
-                                Icons.fullscreen_rounded,
+                              child: const AkarSvgIcon(
+                                AkarIconName.fullscreen,
                                 color: mediaBadgeFg,
                                 size: 18,
                               ),
@@ -269,8 +274,8 @@ class _AnnouncementDetailModalState extends State<AnnouncementDetailModal> {
 
                   Row(
                     children: [
-                      Icon(
-                        Icons.access_time_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.clock,
                         size: 15,
                         color: colors.textSecondary,
                       ),
@@ -285,8 +290,8 @@ class _AnnouncementDetailModalState extends State<AnnouncementDetailModal> {
                       ),
                       if (item.author.isNotEmpty) ...[
                         const SizedBox(width: 12),
-                        Icon(
-                          Icons.person_outline_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.person,
                           size: 15,
                           color: colors.textSecondary,
                         ),
@@ -383,9 +388,11 @@ class AnnouncementListModal extends StatelessWidget {
                   color: colors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.campaign_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.campaign,
+                  style: AkarIconStyle.bold,
                   color: colors.primary,
+                  cutoutColor: colors.primaryLight,
                   size: 22,
                 ),
               ),
@@ -417,7 +424,11 @@ class AnnouncementListModal extends StatelessWidget {
               const Spacer(),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.close_rounded, color: colors.textMuted),
+                icon: AkarSvgIcon(
+                  AkarIconName.close,
+                  color: colors.textMuted,
+                  size: 22,
+                ),
                 tooltip: 'Tutup',
               ),
             ],
@@ -467,12 +478,13 @@ class AnnouncementListModal extends StatelessWidget {
                                 : Container(
                                     width: 70,
                                     height: 70,
+                                    alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: colors.primaryLight,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: Icon(
-                                      Icons.campaign_outlined,
+                                    child: AkarSvgIcon(
+                                      AkarIconName.campaign,
                                       color: colors.primary,
                                       size: 32,
                                     ),
@@ -484,8 +496,8 @@ class AnnouncementListModal extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(
-                                        Icons.access_time_rounded,
+                                      AkarSvgIcon(
+                                        AkarIconName.clock,
                                         size: 11,
                                         color: colors.textSecondary,
                                       ),

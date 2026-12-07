@@ -3,11 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_entity.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_status.dart';
 
-/// Kartu tampilan satu voucher dalam daftar.
 class VoucherCard extends StatelessWidget {
   final VoucherEntity voucher;
   final VoidCallback onTap;
@@ -81,9 +81,11 @@ class VoucherCard extends StatelessWidget {
                         color: colors.primaryLight,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.confirmation_number_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.voucher,
+                        style: AkarIconStyle.bold,
                         color: colors.primary,
+                        cutoutColor: colors.primaryLight,
                         size: 20,
                       ),
                     ),
@@ -183,7 +185,11 @@ class VoucherCard extends StatelessWidget {
                                 message: 'Kode voucher disalin',
                               );
                             },
-                            icon: const Icon(Icons.copy_rounded, size: 16),
+                            icon: AkarSvgIcon(
+                              AkarIconName.copy,
+                              size: 16,
+                              color: colors.primary,
+                            ),
                             label: const Text('Salin Kode'),
                             style: TextButton.styleFrom(
                               foregroundColor: colors.primary,

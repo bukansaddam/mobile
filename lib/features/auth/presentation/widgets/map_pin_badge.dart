@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/presentation/widgets/map_pin_data.dart';
 
 class MapPinBadge extends StatelessWidget {
@@ -50,10 +51,14 @@ class MapPinBadge extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(
-          pin.icon,
-          size: 18,
-          color: Colors.white, // media-overlay
+        child: Center(
+          child: AkarSvgIcon(
+            pin.icon,
+            style: AkarIconStyle.bold,
+            size: 18,
+            color: Colors.white, // media-overlay
+            cutoutColor: pin.color,
+          ),
         ),
       ),
     );

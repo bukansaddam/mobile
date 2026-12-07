@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JagaTanahSearchBar extends StatelessWidget {
@@ -31,7 +32,14 @@ class JagaTanahSearchBar extends StatelessWidget {
         hintStyle: AppTextStyles.bodyMedium.copyWith(
           color: colors.textSecondary,
         ),
-        prefixIcon: Icon(Icons.search_rounded, color: colors.textSecondary),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.all(14),
+          child: AkarSvgIcon(
+            AkarIconName.search,
+            color: colors.textSecondary,
+            size: 20,
+          ),
+        ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {
@@ -42,8 +50,8 @@ class JagaTanahSearchBar extends StatelessWidget {
               onPressed: onClear,
               tooltip: 'Hapus pencarian',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(
-                Icons.close_rounded,
+              icon: AkarSvgIcon(
+                AkarIconName.close,
                 color: colors.textSecondary,
                 size: 20,
               ),

@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/member_chat/presentation/models/member_chat_models.dart';
@@ -70,8 +71,8 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
                     width: 30,
                     height: 30,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.forum_outlined,
+                    errorBuilder: (context, error, stackTrace) => AkarSvgIcon(
+                      AkarIconName.chat,
                       size: 22,
                       color: colors.primaryDark,
                     ),
@@ -93,7 +94,7 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
               actions: [
                 AppBarCircleButton(
                   onPressed: () => AppRouter.toMemberChatNew(context),
-                  icon: Icons.add_comment_outlined,
+                  icon: AkarIconName.chat,
                   tooltip: 'Percakapan baru',
                 ),
               ],
@@ -105,7 +106,13 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
               onPressed: () => AppRouter.toMemberChatNew(context),
               backgroundColor: colors.primary,
               foregroundColor: colors.onPrimary,
-              child: const Icon(Icons.add_comment_outlined),
+              child: AkarSvgIcon(
+                AkarIconName.chat,
+                style: AkarIconStyle.bold,
+                color: colors.onPrimary,
+                cutoutColor: colors.primary,
+                size: 22,
+              ),
             )
           : null,
       body: SafeArea(
@@ -133,10 +140,13 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
                     horizontal: 14,
                     vertical: 12,
                   ),
-                  prefixIcon: Icon(
-                    Icons.search_rounded,
-                    color: colors.textHint,
-                    size: 22,
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: AkarSvgIcon(
+                      AkarIconName.search,
+                      color: colors.textHint,
+                      size: 20,
+                    ),
                   ),
                   suffixIcon: _query.isNotEmpty
                       ? IconButton(
@@ -145,8 +155,8 @@ class _MemberChatListPageState extends State<MemberChatListPage> {
                             _searchController.clear();
                             setState(() => _query = '');
                           },
-                          icon: Icon(
-                            Icons.close_rounded,
+                          icon: AkarSvgIcon(
+                            AkarIconName.close,
                             color: colors.textMuted,
                             size: 20,
                           ),
@@ -427,8 +437,9 @@ class _EmptyChatListView extends StatelessWidget {
               width: 72,
               height: 72,
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => Icon(
-                Icons.forum_outlined,
+              errorBuilder: (context, error, stackTrace) => AkarSvgIcon(
+                AkarIconName.chat,
+                style: AkarIconStyle.bulk,
                 size: 48,
                 color: colors.textHint,
               ),

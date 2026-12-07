@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_dropdown_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,7 +105,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
               label: 'Provinsi',
               hintText: 'Pilih provinsi',
               selectedValue: selectedProvince?.name,
-              prefixIcon: Icons.map_outlined,
+              prefixIcon: AkarIconName.map,
               isLoading: isSyncingRegions && selectedProvince == null,
               errorText: _regionError(
                 JagaTanahRegionLevel.province,
@@ -117,7 +118,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
               label: 'Kabupaten/Kota',
               hintText: 'Pilih kabupaten/kota',
               selectedValue: selectedRegency?.name,
-              prefixIcon: Icons.location_city_outlined,
+              prefixIcon: AkarIconName.building,
               isMuted: selectedProvince == null,
               isLoading:
                   isSyncingRegions &&
@@ -134,7 +135,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
               label: 'Kecamatan',
               hintText: 'Pilih kecamatan',
               selectedValue: selectedDistrict?.name,
-              prefixIcon: Icons.apartment_outlined,
+              prefixIcon: AkarIconName.building,
               isMuted: selectedRegency == null,
               isLoading:
                   isSyncingRegions &&
@@ -151,7 +152,7 @@ class DataUpdateDomicileStep extends StatelessWidget {
               label: 'Desa/Kelurahan',
               hintText: 'Pilih desa/kelurahan',
               selectedValue: selectedVillage?.name,
-              prefixIcon: Icons.home_work_outlined,
+              prefixIcon: AkarIconName.home,
               isMuted: selectedDistrict == null,
               isLoading:
                   isSyncingRegions &&
@@ -229,10 +230,8 @@ class _GpsDetectionCard extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(
-                  hasValidCoordinates
-                      ? Icons.gps_fixed_rounded
-                      : Icons.location_searching_rounded,
+                child: AkarSvgIcon(
+                  hasValidCoordinates ? AkarIconName.gps : AkarIconName.radar,
                   size: 18,
                   color: iconColor,
                 ),
@@ -288,7 +287,11 @@ class _GpsDetectionCard extends StatelessWidget {
                         color: colors.primaryDark,
                       ),
                     )
-                  : const Icon(Icons.my_location_rounded, size: 18),
+                  : AkarSvgIcon(
+                      AkarIconName.gps,
+                      size: 18,
+                      color: colors.primaryDark,
+                    ),
               label: Text(
                 isBusy ? 'Mendeteksi Lokasi...' : 'Perbarui dari GPS',
                 maxLines: 1,
@@ -321,8 +324,8 @@ class _RegionSyncNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
+          AkarSvgIcon(
+            AkarIconName.info,
             size: 16,
             color: colors.warningDark,
           ),

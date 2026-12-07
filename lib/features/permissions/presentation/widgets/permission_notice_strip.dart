@@ -1,17 +1,17 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _PermissionNoticeVariant { info, warning }
 
-/// Lightweight flat notice strip for disclosure notes and permission warnings.
 class PermissionNoticeStrip extends StatelessWidget {
   final String message;
-  final IconData icon;
+  final AkarIconName icon;
   final _PermissionNoticeVariant _variant;
 
   const PermissionNoticeStrip.info({super.key, required this.message})
-    : icon = Icons.info_outline_rounded,
+    : icon = AkarIconName.info,
       _variant = _PermissionNoticeVariant.info;
 
   const PermissionNoticeStrip.warning({
@@ -44,7 +44,7 @@ class PermissionNoticeStrip extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 1),
-            child: Icon(icon, size: 18, color: iconColor),
+            child: AkarSvgIcon(icon, size: 18, color: iconColor),
           ),
           const SizedBox(width: 10),
           Expanded(

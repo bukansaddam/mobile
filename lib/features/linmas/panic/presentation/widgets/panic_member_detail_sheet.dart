@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 import 'package:akar/features/linmas/panic/domain/entities/panic_entity.dart';
 
@@ -95,7 +96,11 @@ class PanicMemberDetailSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.close_rounded, color: colors.textMuted),
+                  icon: AkarSvgIcon(
+                    AkarIconName.close,
+                    color: colors.textMuted,
+                    size: 22,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -114,9 +119,11 @@ class PanicMemberDetailSheet extends StatelessWidget {
                   CircleAvatar(
                     radius: 26,
                     backgroundColor: themeColor,
-                    child: Icon(
-                      isLeader ? Icons.stars_rounded : Icons.shield_rounded,
+                    child: AkarSvgIcon(
+                      isLeader ? AkarIconName.star : AkarIconName.shield,
+                      style: AkarIconStyle.bold,
                       color: onThemeColor,
+                      cutoutColor: themeColor,
                       size: 28,
                     ),
                   ),
@@ -160,8 +167,8 @@ class PanicMemberDetailSheet extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    Icons.near_me_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.navigation,
                                     size: 11,
                                     color: themeColor,
                                   ),
@@ -244,8 +251,8 @@ class PanicMemberDetailSheet extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.phone_in_talk_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.phone,
                       color: colors.primary,
                       size: 20,
                     ),
@@ -282,7 +289,11 @@ class PanicMemberDetailSheet extends StatelessWidget {
                 height: 48,
                 child: ElevatedButton.icon(
                   onPressed: () => _makePhoneCall(member.phone),
-                  icon: const Icon(Icons.call_rounded, size: 18),
+                  icon: AkarSvgIcon(
+                    AkarIconName.phone,
+                    size: 18,
+                    color: colors.onPrimary,
+                  ),
                   label: const Text(
                     'Panggil Sekarang',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),

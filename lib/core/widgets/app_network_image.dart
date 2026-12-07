@@ -1,12 +1,11 @@
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Reusable and optimized network image component with persistent caching,
-/// memory downsampling, and graceful loading/error states.
 class AppNetworkImage extends StatelessWidget {
   static bool _isTrustedApiHost(Uri uri, Uri base) {
     final host = uri.host.toLowerCase();
@@ -59,7 +58,7 @@ class AppNetworkImage extends StatelessWidget {
   final Map<String, String>? httpHeaders;
   final Widget Function(BuildContext, String)? placeholder;
   final Widget Function(BuildContext, String, dynamic)? errorWidget;
-  final IconData errorIcon;
+  final AkarIconName errorIcon;
   final Color? backgroundColor;
 
   const AppNetworkImage({
@@ -74,7 +73,7 @@ class AppNetworkImage extends StatelessWidget {
     this.httpHeaders,
     this.placeholder,
     this.errorWidget,
-    this.errorIcon = Icons.broken_image_outlined,
+    this.errorIcon = AkarIconName.brokenImage,
     this.backgroundColor,
   });
 
@@ -178,8 +177,9 @@ class AppNetworkImage extends StatelessWidget {
         borderRadius: borderRadius,
       ),
       child: Center(
-        child: Icon(
+        child: AkarSvgIcon(
           errorIcon,
+          style: AkarIconStyle.outline,
           size: (width != null && height != null)
               ? (width! < height! ? width! * 0.45 : height! * 0.45).clamp(
                   16.0,

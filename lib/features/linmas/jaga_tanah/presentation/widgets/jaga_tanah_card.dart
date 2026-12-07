@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/report_point_badge.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,18 +12,15 @@ class JagaTanahCard extends StatelessWidget {
 
   const JagaTanahCard({super.key, required this.item, required this.onTap});
 
-  static IconData _categoryIcon(String category) {
+  static AkarIconName _categoryIcon(String category) {
     final lower = category.toLowerCase();
     if (lower.contains('pemda') ||
         lower.contains('provinsi') ||
         lower.contains('kabupaten') ||
         lower.contains('kecamatan')) {
-      return Icons.account_balance_rounded;
+      return AkarIconName.bank;
     }
-    if (lower.contains('desa')) {
-      return Icons.terrain_rounded;
-    }
-    return Icons.landscape_rounded;
+    return AkarIconName.landPin;
   }
 
   static ({Color bg, Color fg}) _statusPalette(
@@ -96,11 +94,12 @@ class JagaTanahCard extends StatelessWidget {
                     Container(
                       width: 42,
                       height: 42,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
+                      child: AkarSvgIcon(
                         _categoryIcon(item.category),
                         color: colors.earth,
                         size: 22,

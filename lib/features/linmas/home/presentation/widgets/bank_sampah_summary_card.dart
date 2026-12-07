@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -132,16 +133,18 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
                                   width: 44,
                                   height: 44,
                                   fit: BoxFit.cover,
-                                  errorIcon: Icons.person_rounded,
+                                  errorIcon: AkarIconName.person,
                                   backgroundColor: colors.primaryLight,
                                 )
                               : Container(
                                   color: colors.primaryLight,
                                   alignment: Alignment.center,
-                                  child: Icon(
-                                    Icons.person_rounded,
+                                  child: AkarSvgIcon(
+                                    AkarIconName.person,
+                                    style: AkarIconStyle.bold,
                                     size: 24,
                                     color: colors.primaryDark,
+                                    cutoutColor: colors.primaryLight,
                                   ),
                                 ),
                         ),
@@ -166,8 +169,8 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.phone_android_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.smartphone,
                                 size: 13,
                                 color: onCardSecondary,
                               ),
@@ -230,10 +233,10 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(4.0),
-                        child: Icon(
+                        child: AkarSvgIcon(
                           _isBalanceHidden
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           size: 20,
                           color: onCardMuted,
                         ),
@@ -246,8 +249,8 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
 
                 Row(
                   children: [
-                    Icon(
-                      Icons.recycling_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.sync,
                       size: 14,
                       color: colors.warningBorder,
                     ),
@@ -299,8 +302,8 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
                               color: onCardPrimary,
                             ),
                           ),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
+                          const AkarSvgIcon(
+                            AkarIconName.chevronRight,
                             size: 16,
                             color: onCardPrimary,
                           ),

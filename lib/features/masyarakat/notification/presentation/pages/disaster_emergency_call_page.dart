@@ -7,6 +7,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/services/audio_alarm_service.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/utils/app_logger.dart';
 
 typedef DisasterEmergencyCallPage = DisasterEmergencyWarningPage;
@@ -213,9 +214,10 @@ class _DisasterEmergencyWarningPageState
                         color: sheetColors.successLight,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.chat_bubble_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.chat,
                         color: sheetColors.success,
+                        size: 24,
                       ),
                     ),
                     title: Text(
@@ -244,9 +246,10 @@ class _DisasterEmergencyWarningPageState
                         color: sheetColors.infoLight,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.phone_in_talk_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.phone,
                         color: sheetColors.info,
+                        size: 24,
                       ),
                     ),
                     title: Text(
@@ -297,7 +300,6 @@ class _DisasterEmergencyWarningPageState
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Background pulsing emergency radial gradient
             AnimatedBuilder(
               animation: _pulseController,
               builder: (context, child) {
@@ -330,7 +332,6 @@ class _DisasterEmergencyWarningPageState
                   children: [
                     const SizedBox(height: 10),
 
-                    // Top Badge: PANGGILAN DARURAT SOS ANGGOTA
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
@@ -360,14 +361,12 @@ class _DisasterEmergencyWarningPageState
 
                     const Spacer(flex: 1),
 
-                    // Central Avatar with Pulsing Radar Rings
                     AnimatedBuilder(
                       animation: _pulseController,
                       builder: (context, child) {
                         return Stack(
                           alignment: Alignment.center,
                           children: [
-                            // Outer ripple wave
                             Transform.scale(
                               scale: _waveAnimation.value,
                               child: Container(
@@ -385,7 +384,6 @@ class _DisasterEmergencyWarningPageState
                                 ),
                               ),
                             ),
-                            // Middle glowing ring
                             Container(
                               width: 130,
                               height: 130,
@@ -398,12 +396,12 @@ class _DisasterEmergencyWarningPageState
                                 ),
                               ),
                             ),
-                            // Inner core avatar
                             ScaleTransition(
                               scale: _scaleAnimation,
                               child: Container(
                                 width: 100,
                                 height: 100,
+                                alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: colors.errorSolid,
@@ -415,9 +413,11 @@ class _DisasterEmergencyWarningPageState
                                     ),
                                   ],
                                 ),
-                                child: Icon(
-                                  Icons.person_pin_circle_rounded,
+                                child: AkarSvgIcon(
+                                  AkarIconName.mapPin,
+                                  style: AkarIconStyle.bold,
                                   color: colors.onErrorSolid,
+                                  cutoutColor: colors.errorSolid,
                                   size: 54,
                                 ),
                               ),
@@ -429,7 +429,6 @@ class _DisasterEmergencyWarningPageState
 
                     const SizedBox(height: 20),
 
-                    // Caller Name
                     Text(
                       callerName.isNotEmpty ? callerName : 'Anggota / Petugas',
                       textAlign: TextAlign.center,
@@ -444,7 +443,6 @@ class _DisasterEmergencyWarningPageState
 
                     const SizedBox(height: 6),
 
-                    // Role / Status Tag
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -471,7 +469,6 @@ class _DisasterEmergencyWarningPageState
 
                     const Spacer(flex: 1),
 
-                    // Emergency Information Card (Location & Note)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
@@ -494,8 +491,8 @@ class _DisasterEmergencyWarningPageState
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.location_on_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.mapPin,
                                 color: colors.errorSolid,
                                 size: 20,
                               ),
@@ -528,7 +525,6 @@ class _DisasterEmergencyWarningPageState
 
                     const SizedBox(height: 14),
 
-                    // Siren Alarm Status Bar
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -547,10 +543,10 @@ class _DisasterEmergencyWarningPageState
                       ),
                       child: Row(
                         children: [
-                          Icon(
+                          AkarSvgIcon(
                             _isRinging
-                                ? Icons.notifications_active_rounded
-                                : Icons.notifications_off_rounded,
+                                ? AkarIconName.volume
+                                : AkarIconName.volumeOff,
                             color: _isRinging
                                 ? colors.errorSolid
                                 : const Color(0xFF94A3B8), // media-overlay
@@ -573,10 +569,10 @@ class _DisasterEmergencyWarningPageState
                           ),
                           TextButton.icon(
                             onPressed: _toggleMute,
-                            icon: Icon(
+                            icon: AkarSvgIcon(
                               _isRinging
-                                  ? Icons.volume_off_rounded
-                                  : Icons.volume_up_rounded,
+                                  ? AkarIconName.volumeOff
+                                  : AkarIconName.volume,
                               size: 16,
                               color: Colors.white, // media-overlay
                             ),
@@ -604,23 +600,20 @@ class _DisasterEmergencyWarningPageState
 
                     const Spacer(flex: 1),
 
-                    // Action Buttons (Incoming Call Style)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        // Button 1: Tolak / Matikan (Merah)
                         _buildCallActionButton(
-                          icon: Icons.call_end_rounded,
+                          icon: AkarIconName.close,
                           label: 'Tolak',
                           color: colors.errorSolid,
                           iconColor: colors.onErrorSolid,
                           onTap: _dismissCall,
                         ),
 
-                        // Button 2: Hubungi (WhatsApp / Telpon) - if phone available
                         if (phone != null && phone.isNotEmpty)
                           _buildCallActionButton(
-                            icon: Icons.chat_bubble_rounded,
+                            icon: AkarIconName.chat,
                             label: 'Hubungi',
                             color: colors.info,
                             iconColor: colors.isDark
@@ -629,9 +622,8 @@ class _DisasterEmergencyWarningPageState
                             onTap: _showContactOptions,
                           ),
 
-                        // Button 3: Terima & Buka Lokasi (Hijau)
                         _buildCallActionButton(
-                          icon: Icons.navigation_rounded,
+                          icon: AkarIconName.navigation,
                           label: 'Terima & Rute',
                           color: colors.primary,
                           iconColor: colors.onPrimary,
@@ -652,7 +644,7 @@ class _DisasterEmergencyWarningPageState
   }
 
   Widget _buildCallActionButton({
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required Color color,
     required Color iconColor,
@@ -666,6 +658,7 @@ class _DisasterEmergencyWarningPageState
           child: Container(
             width: 68,
             height: 68,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: color,
@@ -677,7 +670,7 @@ class _DisasterEmergencyWarningPageState
                 ),
               ],
             ),
-            child: Icon(icon, color: iconColor, size: 30),
+            child: AkarSvgIcon(icon, color: iconColor, size: 28),
           ),
         ),
         const SizedBox(height: 8),

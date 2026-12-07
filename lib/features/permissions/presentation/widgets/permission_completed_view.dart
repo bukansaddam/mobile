@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Cardless seamless completion state shown briefly once all permissions pass.
 class PermissionCompletedView extends StatelessWidget {
   const PermissionCompletedView({super.key});
 
@@ -13,7 +13,12 @@ class PermissionCompletedView extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.check_circle_rounded, size: 56, color: colors.success),
+        AkarSvgIcon(
+          AkarIconName.checkCircle,
+          style: AkarIconStyle.bulk,
+          size: 56,
+          color: colors.success,
+        ),
         const SizedBox(height: 16),
         Text(
           'Semua Izin Lengkap',

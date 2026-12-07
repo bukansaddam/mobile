@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -145,7 +146,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 16),
                   _buildModalActionTile(
                     colors: sheetColors,
-                    icon: Icons.camera_alt_outlined,
+                    icon: AkarIconName.camera,
                     iconColor: sheetColors.primary,
                     iconBgColor: sheetColors.primaryLight,
                     title: 'Ambil dari Kamera',
@@ -157,7 +158,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 6),
                   _buildModalActionTile(
                     colors: sheetColors,
-                    icon: Icons.photo_library_outlined,
+                    icon: AkarIconName.gallery,
                     iconColor: sheetColors.primary,
                     iconBgColor: sheetColors.primaryLight,
                     title: 'Pilih dari Galeri',
@@ -170,7 +171,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 6),
                     _buildModalActionTile(
                       colors: sheetColors,
-                      icon: Icons.delete_outline_rounded,
+                      icon: AkarIconName.delete,
                       iconColor: sheetColors.error,
                       iconBgColor: sheetColors.errorLight,
                       title: 'Hapus Foto Baru',
@@ -194,7 +195,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Widget _buildModalActionTile({
     required AppColorScheme colors,
-    required IconData icon,
+    required AkarIconName icon,
     required Color iconColor,
     required Color iconBgColor,
     required String title,
@@ -213,11 +214,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: iconBgColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
+                child: AkarSvgIcon(icon, color: iconColor, size: 22),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -230,8 +232,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
+              AkarSvgIcon(
+                AkarIconName.chevronRight,
                 color: colors.textHint,
                 size: 20,
               ),
@@ -398,7 +400,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _buildSectionContainer(
                       colors: colors,
                       title: 'Data Pribadi',
-                      icon: Icons.person_outline_rounded,
+                      icon: AkarIconName.person,
                       children: [
                         _buildFieldLabel(
                           colors,
@@ -415,7 +417,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _inputDecoration(
                             colors: colors,
                             hint: 'Masukkan nama lengkap',
-                            icon: Icons.person_outline_rounded,
+                            icon: AkarIconName.person,
                           ),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) {
@@ -440,7 +442,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _inputDecoration(
                             colors: colors,
                             hint: 'Masukkan username',
-                            icon: Icons.alternate_email_rounded,
+                            icon: AkarIconName.person,
                           ),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) {
@@ -466,7 +468,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _inputDecoration(
                             colors: colors,
                             hint: 'contoh@email.com',
-                            icon: Icons.email_outlined,
+                            icon: AkarIconName.email,
                           ),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) {
@@ -495,7 +497,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _inputDecoration(
                             colors: colors,
                             hint: '08xxxxxxxxxx',
-                            icon: Icons.phone_outlined,
+                            icon: AkarIconName.phone,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -516,7 +518,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           decoration: _inputDecoration(
                             colors: colors,
                             hint: '16 digit NIK',
-                            icon: Icons.badge_outlined,
+                            icon: AkarIconName.idCard,
                           ).copyWith(counterText: ''),
                           validator: (val) {
                             if (val != null &&
@@ -545,12 +547,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   _inputDecoration(
                                     colors: colors,
                                     hint: 'Pilih tanggal lahir (YYYY-MM-DD)',
-                                    icon: Icons.calendar_today_outlined,
+                                    icon: AkarIconName.calendar,
                                   ).copyWith(
-                                    suffixIcon: Icon(
-                                      Icons.date_range_rounded,
-                                      color: colors.primary,
-                                      size: 20,
+                                    suffixIcon: Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: AkarSvgIcon(
+                                        AkarIconName.calendar,
+                                        color: colors.primary,
+                                        size: 20,
+                                      ),
                                     ),
                                   ),
                             ),
@@ -720,6 +725,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: Container(
                 width: 36,
                 height: 36,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primary,
                   shape: BoxShape.circle,
@@ -732,9 +738,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.camera_alt_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.camera,
+                  style: AkarIconStyle.bold,
                   color: colors.onPrimary,
+                  cutoutColor: colors.primary,
                   size: 18,
                 ),
               ),
@@ -764,7 +772,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildSectionContainer({
     required AppColorScheme colors,
     required String title,
-    required IconData icon,
+    required AkarIconName icon,
     required List<Widget> children,
   }) {
     return Container(
@@ -793,7 +801,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: colors.primary, size: 18),
+                child: AkarSvgIcon(icon, color: colors.primary, size: 18),
               ),
               const SizedBox(width: 10),
               Text(
@@ -853,8 +861,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 color: colors.primaryLight,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(
-                Icons.lock_outline_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.lock,
                 color: colors.primary,
                 size: 18,
               ),
@@ -882,8 +890,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.info_outline_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.info,
                       size: 18,
                       color: colors.textMuted,
                     ),
@@ -912,13 +920,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _inputDecoration(
                       colors: colors,
                       hint: 'Masukkan kata sandi saat ini',
-                      icon: Icons.lock_clock_outlined,
+                      icon: AkarIconName.lock,
                     ).copyWith(
                       suffixIcon: IconButton(
-                        icon: Icon(
+                        icon: AkarSvgIcon(
                           _obscureCurrentPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           color: colors.textHint,
                           size: 20,
                         ),
@@ -942,13 +950,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _inputDecoration(
                       colors: colors,
                       hint: 'Minimal 8 karakter',
-                      icon: Icons.key_outlined,
+                      icon: AkarIconName.lock,
                     ).copyWith(
                       suffixIcon: IconButton(
-                        icon: Icon(
+                        icon: AkarSvgIcon(
                           _obscureNewPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           color: colors.textHint,
                           size: 20,
                         ),
@@ -978,13 +986,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _inputDecoration(
                       colors: colors,
                       hint: 'Ulangi kata sandi baru',
-                      icon: Icons.check_circle_outline_rounded,
+                      icon: AkarIconName.checkCircle,
                     ).copyWith(
                       suffixIcon: IconButton(
-                        icon: Icon(
+                        icon: AkarSvgIcon(
                           _obscureConfirmPassword
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
+                              ? AkarIconName.eyeOff
+                              : AkarIconName.eye,
                           color: colors.textHint,
                           size: 20,
                         ),
@@ -1037,12 +1045,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   InputDecoration _inputDecoration({
     required AppColorScheme colors,
     required String hint,
-    required IconData icon,
+    required AkarIconName icon,
   }) {
     return InputDecoration(
       hintText: hint,
       hintStyle: TextStyle(color: colors.textHint, fontSize: 13.5),
-      prefixIcon: Icon(icon, color: colors.textMuted, size: 20),
+      prefixIcon: Padding(
+        padding: const EdgeInsets.all(14),
+        child: AkarSvgIcon(icon, color: colors.textMuted, size: 20),
+      ),
       filled: true,
       fillColor: colors.surfaceVariant,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

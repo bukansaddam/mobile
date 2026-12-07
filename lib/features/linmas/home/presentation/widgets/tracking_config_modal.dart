@@ -1,6 +1,7 @@
 import 'package:akar/core/services/app_update_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/app_update_dialog.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
@@ -53,9 +54,10 @@ class TrackingConfigModal {
                       children: [
                         Row(
                           children: [
-                            Icon(
-                              Icons.satellite_alt_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.radar,
                               color: colors.primary,
+                              size: 22,
                             ),
                             const SizedBox(width: 10),
                             Text(
@@ -69,7 +71,11 @@ class TrackingConfigModal {
                         ),
                         IconButton(
                           onPressed: () => Navigator.pop(modalContext),
-                          icon: const Icon(Icons.close),
+                          icon: AkarSvgIcon(
+                            AkarIconName.close,
+                            color: colors.textSecondary,
+                            size: 22,
+                          ),
                         ),
                       ],
                     ),
@@ -195,14 +201,16 @@ class TrackingConfigModal {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(
+                              AkarSvgIcon(
                                 trackingState.lastSuccess
-                                    ? Icons.check_circle_rounded
-                                    : Icons.error_rounded,
+                                    ? AkarIconName.checkCircle
+                                    : AkarIconName.error,
+                                style: AkarIconStyle.bold,
                                 size: 16,
                                 color: trackingState.lastSuccess
                                     ? colors.success
                                     : colors.error,
+                                cutoutColor: colors.surfaceElevated,
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -223,8 +231,8 @@ class TrackingConfigModal {
                             const SizedBox(height: 6),
                             Row(
                               children: [
-                                Icon(
-                                  Icons.access_time_rounded,
+                                AkarSvgIcon(
+                                  AkarIconName.clock,
                                   size: 14,
                                   color: colors.textSecondary,
                                 ),
@@ -275,7 +283,11 @@ class TrackingConfigModal {
                                   color: colors.onPrimary,
                                 ),
                               )
-                            : const Icon(Icons.send_rounded),
+                            : AkarSvgIcon(
+                                AkarIconName.send,
+                                size: 18,
+                                color: colors.onPrimary,
+                              ),
                         label: Text(
                           trackingState.isSending ? 'Mengirim...' : 'Kirim',
                         ),
@@ -311,7 +323,11 @@ class TrackingConfigModal {
                             message: 'Seluruh status survey (Baseline & Bulanan) berhasil di-reset untuk pengujian.',
                           );
                         },
-                        icon: const Icon(Icons.restart_alt_rounded),
+                        icon: AkarSvgIcon(
+                          AkarIconName.refresh,
+                          size: 18,
+                          color: colors.error,
+                        ),
                         label: const Text(
                           'Reset Status Survey (Baseline & Bulanan)',
                         ),

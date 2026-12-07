@@ -6,6 +6,7 @@ import 'package:akar/core/offline/widgets/offline_status_banner.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
@@ -95,7 +96,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
           title: 'Laporan Bank Sampah',
           actions: [
             AppBarCircleButton(
-              icon: Icons.tune_rounded,
+              icon: AkarIconName.filter,
               isActive: hasActiveFilter,
               tooltip: 'Filter & Urutkan',
               onPressed: () => _showFilterBottomSheet(context),
@@ -109,7 +110,11 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
           backgroundColor: colors.primary,
           foregroundColor: colors.onPrimary,
           elevation: 4,
-          icon: const Icon(Icons.add_rounded, size: 22),
+          icon: AkarSvgIcon(
+            AkarIconName.add,
+            color: colors.onPrimary,
+            size: 22,
+          ),
           label: const Text(
             'Laporan Baru',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -155,8 +160,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                               icon:
                                   bloc.sortDirection ==
                                       BankSampahSortDirection.desc
-                                  ? Icons.south_rounded
-                                  : Icons.north_rounded,
+                                  ? AkarIconName.chevronDown
+                                  : AkarIconName.chevronUp,
                               onTap: () => _showFilterBottomSheet(context),
                               onRemove: () => bloc.add(
                                 const SetBankSampahFilterEvent.sort(
@@ -173,8 +178,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                             _buildAppliedTag(
                               label: 'Jenis: ${bloc.selectedJenisSampahFilter}',
                               icon: bloc.selectedJenisSampahFilter == 'Organik'
-                                  ? Icons.eco_rounded
-                                  : Icons.recycling_rounded,
+                                  ? AkarIconName.sprout
+                                  : AkarIconName.delete,
                               onTap: () => _showFilterBottomSheet(context),
                               onRemove: () => bloc.add(
                                 const SetBankSampahFilterEvent.jenis(null),
@@ -189,7 +194,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                               const SizedBox(width: 8),
                             _buildAppliedTag(
                               label: 'Lokasi: ${bloc.selectedBankSampahFilter}',
-                              icon: Icons.account_balance_rounded,
+                              icon: AkarIconName.bank,
                               onTap: () => _showFilterBottomSheet(context),
                               onRemove: () => bloc.add(
                                 const SetBankSampahFilterEvent.bank(
@@ -257,8 +262,9 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.error_outline_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.error,
+                            style: AkarIconStyle.bulk,
                             size: 48,
                             color: colors.error,
                           ),
@@ -283,7 +289,11 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                                 ),
                               );
                             },
-                            icon: const Icon(Icons.refresh_rounded),
+                            icon: AkarSvgIcon(
+                              AkarIconName.refresh,
+                              color: colors.onPrimary,
+                              size: 20,
+                            ),
                             label: const Text('Coba Lagi'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colors.primary,
@@ -312,8 +322,9 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                             color: colors.primaryLight,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            Icons.restore_from_trash_rounded,
+                          child: AkarSvgIcon(
+                            AkarIconName.delete,
+                            style: AkarIconStyle.bulk,
                             size: 48,
                             color: colors.primary,
                           ),
@@ -342,7 +353,11 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                             onPressed: () {
                               bloc.add(const ResetBankSampahFilterEvent());
                             },
-                            icon: const Icon(Icons.filter_alt_off_rounded),
+                            icon: AkarSvgIcon(
+                              AkarIconName.close,
+                              color: colors.primary,
+                              size: 20,
+                            ),
                             label: const Text('Reset Filter'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: colors.primary,
@@ -357,7 +372,11 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                             onPressed: () {
                               context.pushNamed(AppRouter.tambahBankSampah);
                             },
-                            icon: const Icon(Icons.add_rounded),
+                            icon: AkarSvgIcon(
+                              AkarIconName.add,
+                              color: colors.onPrimary,
+                              size: 20,
+                            ),
                             label: const Text('Catat Setoran Baru'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colors.primary,
@@ -661,8 +680,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                                 final isSelected =
                                     bloc.selectedJenisSampahFilter == jenis;
                                 final icon = jenis.toLowerCase() == 'organik'
-                                    ? Icons.eco_rounded
-                                    : Icons.recycling_rounded;
+                                    ? AkarIconName.sprout
+                                    : AkarIconName.delete;
                                 return _buildFilterChip(
                                   label: jenis,
                                   icon: icon,
@@ -760,8 +779,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                                           : colors.surfaceVariant,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: Icon(
-                                      Icons.account_balance_rounded,
+                                    child: AkarSvgIcon(
+                                      AkarIconName.bank,
                                       color:
                                           bloc.selectedBankSampahFilter != null
                                           ? colors.primary
@@ -819,8 +838,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                                           color: colors.surfaceVariant,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: Icon(
-                                          Icons.close_rounded,
+                                        child: AkarSvgIcon(
+                                          AkarIconName.close,
                                           color: colors.textSecondary,
                                           size: 14,
                                         ),
@@ -828,8 +847,8 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
                                     ),
                                     const SizedBox(width: 6),
                                   ],
-                                  Icon(
-                                    Icons.search_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.search,
                                     color: colors.textHint,
                                     size: 20,
                                   ),
@@ -907,7 +926,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
 
   Widget _buildFilterChip({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     Color? color,
     required bool isSelected,
     required VoidCallback onTap,
@@ -933,7 +952,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(
+              AkarSvgIcon(
                 icon,
                 size: 16,
                 color: isSelected ? activeColor : colors.textSecondary,
@@ -956,7 +975,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
 
   Widget _buildAppliedTag({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     Color? color,
     VoidCallback? onRemove,
     VoidCallback? onTap,
@@ -977,7 +996,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: fgColor),
+              AkarSvgIcon(icon, size: 14, color: fgColor),
               const SizedBox(width: 4),
             ],
             Text(
@@ -990,7 +1009,7 @@ class _BankSampahListScreenState extends State<BankSampahListScreen> {
             ),
             if (onRemove != null) ...[
               const SizedBox(width: 4),
-              Icon(Icons.close_rounded, size: 14, color: fgColor),
+              AkarSvgIcon(AkarIconName.close, size: 14, color: fgColor),
             ],
           ],
         ),

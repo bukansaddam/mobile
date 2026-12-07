@@ -1,15 +1,16 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LaporanInsidentilStatusView extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
   final Color iconColor;
   final Color iconBackgroundColor;
   final String title;
   final String message;
   final String? actionLabel;
-  final IconData? actionIcon;
+  final AkarIconName? actionIcon;
   final VoidCallback? onAction;
 
   const LaporanInsidentilStatusView({
@@ -48,7 +49,12 @@ class LaporanInsidentilStatusView extends StatelessWidget {
                         color: iconBackgroundColor,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, size: 40, color: iconColor),
+                      child: AkarSvgIcon(
+                        icon,
+                        style: AkarIconStyle.bulk,
+                        size: 40,
+                        color: iconColor,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -70,7 +76,11 @@ class LaporanInsidentilStatusView extends StatelessWidget {
                       const SizedBox(height: 20),
                       ElevatedButton.icon(
                         onPressed: onAction,
-                        icon: Icon(actionIcon ?? Icons.refresh_rounded),
+                        icon: AkarSvgIcon(
+                          actionIcon ?? AkarIconName.refresh,
+                          size: 18,
+                          color: colors.onPrimary,
+                        ),
                         label: Text(actionLabel!),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: colors.primary,

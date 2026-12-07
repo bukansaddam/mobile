@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
@@ -153,7 +154,7 @@ class JagaTanahDetailPage extends StatelessWidget {
 
           if (detail == null && state.status == JagaTanahDetailStatus.failure) {
             return JagaTanahStatusView(
-              icon: Icons.cloud_off_rounded,
+              icon: AkarIconName.cloudOff,
               iconColor: colors.error,
               iconBackgroundColor: colors.errorLight,
               title: 'Gagal Memuat Detail Laporan',
@@ -161,7 +162,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                   state.errorMessage ??
                   'Terjadi kendala saat mengambil detail laporan Jaga Tanah.',
               actionLabel: 'Coba Lagi',
-              actionIcon: Icons.refresh_rounded,
+              actionIcon: AkarIconName.refresh,
               onAction: () {
                 if (reportId.trim().isEmpty) return;
                 context.read<JagaTanahDetailBloc>().add(
@@ -173,7 +174,7 @@ class JagaTanahDetailPage extends StatelessWidget {
 
           if (detail == null) {
             return JagaTanahStatusView(
-              icon: Icons.description_outlined,
+              icon: AkarIconName.document,
               iconColor: colors.primaryDark,
               iconBackgroundColor: colors.primaryLight,
               title: 'Data Laporan Tidak Tersedia',
@@ -211,7 +212,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     JagaTanahSectionCard(
                       title: 'Informasi Laporan',
-                      icon: Icons.article_outlined,
+                      icon: AkarIconName.document,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -245,7 +246,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     JagaTanahSectionCard(
                       title: 'Lokasi & Data Spasial',
-                      icon: Icons.location_on_rounded,
+                      icon: AkarIconName.mapPin,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -329,7 +330,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     JagaTanahSectionCard(
                       title: 'Kondisi Penggunaan & Pemanfaatan',
-                      icon: Icons.eco_rounded,
+                      icon: AkarIconName.sprout,
                       accentColor: colors.earth,
                       badgeColor: colors.warningLight,
                       child: Column(
@@ -366,7 +367,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     JagaTanahSectionCard(
                       title: 'Informasi Hak & Penguasaan',
-                      icon: Icons.description_rounded,
+                      icon: AkarIconName.document,
                       accentColor: colors.secondary,
                       badgeColor: colors.surfaceElevated,
                       child: Column(
@@ -392,7 +393,7 @@ class JagaTanahDetailPage extends StatelessWidget {
                       const SizedBox(height: 14),
                       JagaTanahSectionCard(
                         title: 'Verifikasi & Tindak Lanjut',
-                        icon: Icons.assignment_turned_in_outlined,
+                        icon: AkarIconName.clipboard,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

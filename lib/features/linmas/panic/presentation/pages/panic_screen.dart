@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/panic/core/constants/panic_constants.dart';
@@ -232,7 +233,7 @@ class _PanicScreenState extends State<PanicScreen> {
             title: 'Pusat Bantuan & SOS',
             actions: [
               AppBarCircleButton(
-                icon: Icons.my_location_rounded,
+                icon: AkarIconName.gps,
                 iconColor: colors.primaryDark,
                 tooltip: 'Pusatkan Lokasi Saya',
                 onPressed: () => _recenterMap(userLat, userLng),

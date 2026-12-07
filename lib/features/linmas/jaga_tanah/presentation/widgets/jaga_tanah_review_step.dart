@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_form_draft.dart';
@@ -11,7 +12,6 @@ import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Langkah review seluruh isian form Jaga Tanahku sebelum laporan dikirim.
 class JagaTanahReviewStep extends StatelessWidget {
   final JagaTanahFormDraft draft;
   final ValueChanged<int> onEditStep;
@@ -101,7 +101,7 @@ class JagaTanahReviewStep extends StatelessWidget {
       children: [
         JagaTanahSectionCard(
           title: 'Review Data Laporan',
-          icon: Icons.fact_check_rounded,
+          icon: AkarIconName.checkCircle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -220,9 +220,11 @@ class JagaTanahReviewStep extends StatelessWidget {
                                           mainAxisAlignment:
                                               MainAxisAlignment.center,
                                           children: [
-                                            const Icon(
-                                              Icons.play_circle_fill_rounded,
+                                            const AkarSvgIcon(
+                                              AkarIconName.play,
+                                              style: AkarIconStyle.bold,
                                               color: videoOverlayFg,
+                                              cutoutColor: videoOverlayBg,
                                               size: 24,
                                             ),
                                             const SizedBox(height: 2),
@@ -244,9 +246,12 @@ class JagaTanahReviewStep extends StatelessWidget {
                                       fit: BoxFit.cover,
                                       cacheWidth: 200,
                                       cacheHeight: 200,
-                                      errorBuilder: (_, _, _) => Icon(
-                                        Icons.image_outlined,
-                                        color: colors.textSecondary,
+                                      errorBuilder: (_, _, _) => Center(
+                                        child: AkarSvgIcon(
+                                          AkarIconName.gallery,
+                                          color: colors.textSecondary,
+                                          size: 24,
+                                        ),
                                       ),
                                     ),
                             ),
@@ -273,8 +278,8 @@ class JagaTanahReviewStep extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.verified_user_outlined,
+              AkarSvgIcon(
+                AkarIconName.shield,
                 color: colors.primaryDark,
                 size: 20,
               ),

@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_entity.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_status.dart';
 
-/// Floating dialog detail rincian voucher dan kode salin besar.
 class VoucherDetailDialog extends StatelessWidget {
   final VoucherEntity voucher;
   final bool isNewlyRedeemed;
@@ -75,8 +75,8 @@ class VoucherDetailDialog extends StatelessWidget {
         children: [
           RosetteBadge(
             icon: isNewlyRedeemed
-                ? Icons.check_rounded
-                : Icons.confirmation_number_rounded,
+                ? AkarIconName.check
+                : AkarIconName.voucher,
             badgeColor: isNewlyRedeemed
                 ? colors.successLight
                 : colors.primaryLight,
@@ -238,7 +238,11 @@ class VoucherDetailDialog extends StatelessWidget {
                         message: 'Kode voucher disalin',
                       );
                     },
-                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    icon: AkarSvgIcon(
+                      AkarIconName.copy,
+                      size: 18,
+                      color: colors.onPrimary,
+                    ),
                     label: const Text('Salin Kode'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colors.primary,

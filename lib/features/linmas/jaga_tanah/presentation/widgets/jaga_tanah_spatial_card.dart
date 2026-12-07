@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +13,6 @@ typedef JagaTanahMapPreviewBuilder = Widget Function(
   LatLng center,
 );
 
-/// Kartu pratinjau peta untuk memilih atau menampilkan titik lokasi dan polygon bidang tanah.
 class JagaTanahSpatialCard extends StatefulWidget {
   final double? latitude;
   final double? longitude;
@@ -229,8 +229,9 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.add_location_alt_outlined,
+                          AkarSvgIcon(
+                            AkarIconName.mapPin,
+                            style: AkarIconStyle.bulk,
                             color: colors.primaryDark,
                             size: 34,
                           ),
@@ -330,8 +331,8 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
                     minWidth: 44,
                     minHeight: 44,
                   ),
-                  icon: Icon(
-                    Icons.fullscreen_rounded,
+                  icon: AkarSvgIcon(
+                    AkarIconName.fullscreen,
                     color: colors.textPrimary,
                     size: 22,
                   ),
@@ -381,8 +382,8 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.pentagon_outlined,
+                    AkarSvgIcon(
+                      AkarIconName.polygon,
                       size: 16,
                       color: colors.primaryDark,
                     ),
@@ -425,10 +426,11 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
-            icon: Icon(
+            icon: AkarSvgIcon(
               widget.polygonPoints.isNotEmpty
-                  ? Icons.edit_location_alt_outlined
-                  : Icons.add_location_alt_outlined,
+                  ? AkarIconName.edit
+                  : AkarIconName.mapPin,
+              color: colors.primaryDark,
               size: 18,
             ),
             label: Text(

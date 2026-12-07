@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,9 +151,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: Icon(
-                                Icons.close_rounded,
+                              icon: AkarSvgIcon(
+                                AkarIconName.close,
                                 color: colors.textSecondary,
+                                size: 24,
                               ),
                               onPressed: () => Navigator.pop(modalContext),
                             ),
@@ -339,9 +341,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: Icon(
-                                Icons.close_rounded,
+                              icon: AkarSvgIcon(
+                                AkarIconName.close,
                                 color: colors.textSecondary,
+                                size: 24,
                               ),
                               onPressed: () => Navigator.pop(modalContext),
                             ),
@@ -584,8 +587,8 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        Icons.add_circle_outline_rounded,
+                                      AkarSvgIcon(
+                                        AkarIconName.add,
                                         size: 18,
                                         color: colors.primary,
                                       ),
@@ -631,15 +634,20 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                             hintStyle: AppTextStyles.bodyMedium.copyWith(
                               color: colors.textHint,
                             ),
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: colors.primary,
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: AkarSvgIcon(
+                                AkarIconName.search,
+                                color: colors.primary,
+                                size: 20,
+                              ),
                             ),
                             suffixIcon: searchController.text.isNotEmpty
                                 ? IconButton(
-                                    icon: Icon(
-                                      Icons.clear_rounded,
+                                    icon: AkarSvgIcon(
+                                      AkarIconName.close,
                                       color: colors.textHint,
+                                      size: 20,
                                     ),
                                     onPressed: () {
                                       searchController.clear();
@@ -672,8 +680,9 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        Icons.search_off_rounded,
+                                      AkarSvgIcon(
+                                        AkarIconName.searchOff,
+                                        style: AkarIconStyle.bulk,
                                         size: 48,
                                         color: colors.textHint,
                                       ),
@@ -695,8 +704,9 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                             Navigator.pop(bottomSheetContext);
                                             onAddNew(searchText);
                                           },
-                                          icon: const Icon(
-                                            Icons.add_rounded,
+                                          icon: AkarSvgIcon(
+                                            AkarIconName.add,
+                                            color: colors.onPrimary,
                                             size: 18,
                                           ),
                                           label: Text(
@@ -730,9 +740,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                 itemBuilder: (context, index) {
                                   if (showAddOptionAtTop && index == 0) {
                                     return ListTile(
-                                      leading: Icon(
-                                        Icons.add_circle_outline_rounded,
+                                      leading: AkarSvgIcon(
+                                        AkarIconName.add,
                                         color: colors.primary,
+                                        size: 22,
                                       ),
                                       title: Text(
                                         'Tambah "$searchText" Baru',
@@ -773,9 +784,12 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                       ),
                                     ),
                                     trailing: isSelected
-                                        ? Icon(
-                                            Icons.check_circle_rounded,
+                                        ? AkarSvgIcon(
+                                            AkarIconName.checkCircle,
+                                            style: AkarIconStyle.bold,
                                             color: colors.primary,
+                                            cutoutColor: colors.surface,
+                                            size: 22,
                                           )
                                         : null,
                                     onTap: () {
@@ -938,8 +952,8 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.info_outline_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.info,
                               color: colors.primary,
                               size: 22,
                             ),
@@ -1109,9 +1123,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              Icon(
-                                Icons.arrow_drop_down_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.chevronDown,
                                 color: colors.textSecondary,
+                                size: 20,
                               ),
                             ],
                           ),
@@ -1221,9 +1236,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              Icon(
-                                Icons.arrow_drop_down_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.chevronDown,
                                 color: colors.textSecondary,
+                                size: 20,
                               ),
                             ],
                           ),
@@ -1290,9 +1306,10 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              Icon(
-                                Icons.arrow_drop_down_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.chevronDown,
                                 color: colors.textSecondary,
+                                size: 20,
                               ),
                             ],
                           ),

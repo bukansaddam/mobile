@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,8 +53,8 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                   color: colors.emerald.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.bar_chart_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.analytics,
                   color: colors.emerald,
                   size: 22,
                 ),
@@ -96,7 +97,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                     count: totalTasks,
                     title: 'Daftar Tugas',
                     subtitle: 'Kegiatan aktif',
-                    icon: Icons.assignment_outlined,
+                    icon: AkarIconName.clipboard,
                     color: colors.primary,
                     onTap: () => onStatusCardTap?.call(null),
                   ),
@@ -108,7 +109,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                     count: totalAgendas,
                     title: 'Agenda',
                     subtitle: 'Sedang jalan',
-                    icon: Icons.event_note_rounded,
+                    icon: AkarIconName.calendar,
                     color: colors.warning,
                     onTap: () =>
                         onStatusCardTap?.call(ActivationStatus.sedangBerjalan),
@@ -121,7 +122,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                     count: totalReports,
                     title: 'Laporan',
                     subtitle: 'Selesai',
-                    icon: Icons.insert_drive_file_outlined,
+                    icon: AkarIconName.document,
                     color: colors.success,
                     onTap: () =>
                         onStatusCardTap?.call(ActivationStatus.selesai),
@@ -147,7 +148,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                   value: totalTasks,
                   percentage: totalTasks / safeMax,
                   color: colors.primary,
-                  icon: Icons.assignment_outlined,
+                  icon: AkarIconName.clipboard,
                   onTap: () => onStatusCardTap?.call(null),
                 ),
                 const SizedBox(height: 14),
@@ -157,7 +158,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                   value: totalAgendas,
                   percentage: totalAgendas / safeMax,
                   color: colors.warning,
-                  icon: Icons.event_note_rounded,
+                  icon: AkarIconName.calendar,
                   onTap: () =>
                       onStatusCardTap?.call(ActivationStatus.sedangBerjalan),
                 ),
@@ -168,7 +169,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                   value: totalReports,
                   percentage: totalReports / safeMax,
                   color: colors.success,
-                  icon: Icons.insert_drive_file_outlined,
+                  icon: AkarIconName.document,
                   onTap: () => onStatusCardTap?.call(ActivationStatus.selesai),
                 ),
               ],
@@ -184,7 +185,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
     required int count,
     required String title,
     required String subtitle,
-    required IconData icon,
+    required AkarIconName icon,
     required Color color,
     VoidCallback? onTap,
   }) {
@@ -213,7 +214,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
                       color: color.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(icon, color: color, size: 16),
+                    child: AkarSvgIcon(icon, color: color, size: 16),
                   ),
                   Text(
                     '$count',
@@ -265,7 +266,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
     required int value,
     required double percentage,
     required Color color,
-    required IconData icon,
+    required AkarIconName icon,
     VoidCallback? onTap,
   }) {
     return InkWell(
@@ -281,7 +282,7 @@ class AnalisisSummaryChartCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(icon, size: 16, color: color),
+                    AkarSvgIcon(icon, size: 16, color: color),
                     const SizedBox(width: 8),
                     Text(
                       label,

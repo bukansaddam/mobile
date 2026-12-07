@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/dashboard/domain/entities/member_dashboard_entity.dart';
 import 'package:akar/features/survey/domain/entities/survey_entity.dart';
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.dart';
@@ -78,8 +79,6 @@ class _SurveyCardBannerState extends State<SurveyCardBanner> {
         _isSubmitted = isSubmitted;
         _isDismissed = isDismissed;
 
-        // Jangan tampilkan card jika survey tidak tersedia (is_available == false)
-        // atau survey sudah diisi (is_filled == true / isSubmitted == true)
         if (!isAvailable || isSubmitted || isDismissed) {
           return const SizedBox.shrink();
         }
@@ -144,8 +143,8 @@ class _SurveyCardBannerState extends State<SurveyCardBanner> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.calendar_today_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.calendar,
                               size: 12,
                               color: isDark
                                   ? colors.warningDark

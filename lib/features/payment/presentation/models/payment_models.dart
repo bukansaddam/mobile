@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ class PaymentServiceConfig {
   final String id;
   final String label;
   final PaymentServiceFlow flow;
-  final IconData icon;
+  final AkarIconName icon;
   final String targetLabel;
   final String targetHint;
   final int minDigits;
@@ -158,7 +159,7 @@ class PaymentMethodOption {
   final PaymentMethodType type;
   final String title;
   final String subtitle;
-  final IconData icon;
+  final AkarIconName icon;
 
   const PaymentMethodOption({
     required this.type,
@@ -209,7 +210,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'pulsa',
     label: 'Pulsa',
     flow: PaymentServiceFlow.prepaid,
-    icon: Icons.smartphone_rounded,
+    icon: AkarIconName.smartphone,
     targetLabel: 'Nomor HP',
     targetHint: 'Contoh: 081234567890',
     minDigits: 10,
@@ -264,7 +265,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'paket-data',
     label: 'Paket Data',
     flow: PaymentServiceFlow.prepaid,
-    icon: Icons.wifi_rounded,
+    icon: AkarIconName.wifi,
     targetLabel: 'Nomor HP',
     targetHint: 'Contoh: 081234567890',
     minDigits: 10,
@@ -305,7 +306,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'token-pln',
     label: 'Token PLN',
     flow: PaymentServiceFlow.prepaid,
-    icon: Icons.bolt_rounded,
+    icon: AkarIconName.bolt,
     targetLabel: 'Nomor Meter / ID Pelanggan',
     targetHint: 'Contoh: 14234567890',
     minDigits: 11,
@@ -346,7 +347,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'bpjs',
     label: 'BPJS',
     flow: PaymentServiceFlow.postpaid,
-    icon: Icons.favorite_border_rounded,
+    icon: AkarIconName.medicalBag,
     targetLabel: 'Nomor Virtual Account BPJS',
     targetHint: 'Contoh: 8888801234567890',
     minDigits: 11,
@@ -359,7 +360,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'tagihan-pln',
     label: 'Tagihan PLN',
     flow: PaymentServiceFlow.postpaid,
-    icon: Icons.description_outlined,
+    icon: AkarIconName.plug,
     targetLabel: 'ID Pelanggan PLN',
     targetHint: 'Contoh: 538710293847',
     minDigits: 11,
@@ -370,7 +371,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'pdam',
     label: 'PDAM',
     flow: PaymentServiceFlow.postpaid,
-    icon: Icons.water_drop_outlined,
+    icon: AkarIconName.waterDrop,
     targetLabel: 'Nomor Pelanggan PDAM',
     targetHint: 'Contoh: 0102394812',
     minDigits: 8,
@@ -388,7 +389,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'e-wallet',
     label: 'E-Wallet',
     flow: PaymentServiceFlow.eWallet,
-    icon: Icons.account_balance_wallet_outlined,
+    icon: AkarIconName.wallet,
     targetLabel: 'Nomor HP Terdaftar',
     targetHint: 'Contoh: 081234567890',
     minDigits: 10,
@@ -427,7 +428,7 @@ const List<PaymentServiceConfig> kPaymentServices = [
     id: 'multifinance',
     label: 'Multifinance',
     flow: PaymentServiceFlow.postpaid,
-    icon: Icons.trending_up_rounded,
+    icon: AkarIconName.bank,
     targetLabel: 'Nomor Kontrak',
     targetHint: 'Contoh: 901234567890',
     minDigits: 8,
@@ -442,19 +443,19 @@ const List<PaymentMethodOption> kPaymentMethods = [
     type: PaymentMethodType.qris,
     title: 'QRIS',
     subtitle: 'Bayar instan melalui aplikasi bank atau dompet digital',
-    icon: Icons.qr_code_2_rounded,
+    icon: AkarIconName.qrCode,
   ),
   PaymentMethodOption(
     type: PaymentMethodType.virtualAccount,
     title: 'Virtual Account Bank',
     subtitle: 'Transfer otomatis BCA, BRI, BNI, atau Mandiri',
-    icon: Icons.account_balance_outlined,
+    icon: AkarIconName.bank,
   ),
   PaymentMethodOption(
     type: PaymentMethodType.eWallet,
     title: 'E-Wallet',
     subtitle: 'Bayar langsung via GoPay, OVO, DANA, atau ShopeePay',
-    icon: Icons.account_balance_wallet_outlined,
+    icon: AkarIconName.wallet,
   ),
 ];
 

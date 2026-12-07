@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -259,9 +260,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.assignment_turned_in_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.clipboard,
+                        style: AkarIconStyle.bold,
                         color: colors.primary,
+                        cutoutColor: colors.primaryLight,
                         size: 30,
                       ),
                       const SizedBox(width: 12),
@@ -401,9 +404,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.admin_panel_settings_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.shield,
+                        style: AkarIconStyle.bold,
                         color: colors.primary,
+                        cutoutColor: colors.primaryLight,
                         size: 30,
                       ),
                       const SizedBox(width: 12),
@@ -600,8 +605,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.alt_route_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.chevronRight,
                         size: 16,
                         color: colors.primary,
                       ),
@@ -935,10 +940,13 @@ class _SurveyScreenState extends State<SurveyScreen> {
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
                       color: colors.textHint,
                     ),
-                    prefixIcon: Icon(
-                      Icons.access_time_rounded,
-                      size: 18,
-                      color: colors.primary,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: AkarSvgIcon(
+                        AkarIconName.clock,
+                        size: 18,
+                        color: colors.primary,
+                      ),
                     ),
                     filled: true,
                     fillColor: colors.surface,

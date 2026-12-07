@@ -1,9 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
-/// Item configuration for [SlidingPillTabBar].
 class PillTabItem {
   final String label;
-  final IconData? icon;
+  final AkarIconName? icon;
 
   const PillTabItem({required this.label, this.icon});
 }

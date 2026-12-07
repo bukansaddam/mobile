@@ -4,6 +4,7 @@ import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/core/services/audio_alarm_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -75,9 +76,11 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.notifications_active_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.notification,
+                          style: AkarIconStyle.bold,
                           color: sheetColors.error,
+                          cutoutColor: sheetColors.surface,
                           size: 24,
                         ),
                         const SizedBox(width: 10),
@@ -141,9 +144,10 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                     ),
                     Row(
                       children: [
-                        Icon(
-                          Icons.volume_down_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.volume,
                           color: sheetColors.textMuted,
+                          size: 22,
                         ),
                         Expanded(
                           child: Slider(
@@ -161,7 +165,13 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                                 : null,
                           ),
                         ),
-                        Icon(Icons.volume_up_rounded, color: sheetColors.error),
+                        AkarSvgIcon(
+                          AkarIconName.volume,
+                          style: AkarIconStyle.bold,
+                          color: sheetColors.error,
+                          cutoutColor: sheetColors.surface,
+                          size: 22,
+                        ),
                       ],
                     ),
 
@@ -180,9 +190,12 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                                 );
                               }
                             : null,
-                        icon: Icon(
-                          Icons.play_arrow_rounded,
+                        icon: AkarSvgIcon(
+                          AkarIconName.play,
+                          style: AkarIconStyle.bold,
                           color: sheetColors.error,
+                          cutoutColor: sheetColors.surface,
+                          size: 20,
                         ),
                         label: Text(
                           'Uji Dering Sirine (Sound Test)',
@@ -382,9 +395,11 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(
-                                          Icons.verified_user_rounded,
+                                        AkarSvgIcon(
+                                          AkarIconName.shield,
+                                          style: AkarIconStyle.bold,
                                           color: colors.primaryDark,
+                                          cutoutColor: colors.primaryLight,
                                           size: 15,
                                         ),
                                         const SizedBox(width: 4),
@@ -447,20 +462,20 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                         ProfileMenuGroupCard(
                           children: [
                             ProfileMenuItem(
-                              icon: Icons.person_outline_rounded,
+                              icon: AkarIconName.person,
                               title: 'Edit Profil Saya',
                               onTap: () => AppRouter.toEditProfile(context),
                             ),
                             if (widget.showNotificationSettings)
                               ProfileMenuItem(
-                                icon: Icons.notifications_none_rounded,
+                                icon: AkarIconName.notification,
                                 title: 'Pengaturan Notifikasi & Alarm Bencana',
                                 onTap: () =>
                                     _showNotificationSettingsSheet(context),
                               ),
                             if (widget.showChangePasswordMenu)
                               ProfileMenuItem(
-                                icon: Icons.lock_outline_rounded,
+                                icon: AkarIconName.lock,
                                 title: 'Ubah Kata Sandi',
                                 onTap: () => AppRouter.toEditProfile(context),
                               ),
@@ -473,7 +488,7 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                         ProfileMenuGroupCard(
                           children: [
                             ProfileMenuItem(
-                              icon: ThemeModeSelectorTile.iconFor(
+                              icon: ThemeModeSelectorTile.svgIconFor(
                                 activeThemeMode,
                               ),
                               title: 'Tema Tampilan',
@@ -486,7 +501,7 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                                   ),
                             ),
                             ProfileMenuItem(
-                              icon: Icons.verified_user_outlined,
+                              icon: AkarIconName.shield,
                               title: 'Izin Aplikasi',
                               onTap: () => ProfilePermissionsSheet.show(
                                 context,
@@ -494,7 +509,7 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                               ),
                             ),
                             ProfileMenuItem(
-                              icon: Icons.logout_rounded,
+                              icon: AkarIconName.logout,
                               title: 'Keluar dari Akun',
                               textColor: colors.error,
                               iconColor: colors.error,
@@ -663,13 +678,16 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.verified_user_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.shield,
+                  style: AkarIconStyle.bold,
                   color: colors.primaryDark,
+                  cutoutColor: colors.primaryLight,
                   size: 22,
                 ),
               ),
@@ -721,7 +739,11 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: colors.textMuted),
+              AkarSvgIcon(
+                AkarIconName.chevronRight,
+                color: colors.textMuted,
+                size: 22,
+              ),
             ],
           ),
         ),
@@ -752,7 +774,7 @@ class _MasyarakatProfileScreenState extends State<MasyarakatProfileScreen> {
       confirmText: 'Keluar',
       cancelText: 'Batal',
       isDestructive: true,
-      icon: Icons.logout_rounded,
+      icon: AkarIconName.logout,
     );
     if (confirmed && context.mounted) {
       context.read<AuthBloc>().add(const LogoutEvent(clearOfflineQueue: true));

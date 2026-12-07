@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/demografi/core/constants/demografi_constants.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
@@ -743,7 +744,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
 
   Widget _buildFilterChip({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -783,7 +784,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
 
   Widget _buildAppliedTag({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     Color? color,
     VoidCallback? onRemove,
     VoidCallback? onTap,
@@ -804,7 +805,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: fgColor),
+              AkarSvgIcon(icon, size: 14, color: fgColor),
               const SizedBox(width: 4),
             ],
             Text(
@@ -817,7 +818,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
             ),
             if (onRemove != null) ...[
               const SizedBox(width: 4),
-              Icon(Icons.close_rounded, size: 14, color: fgColor),
+              AkarSvgIcon(AkarIconName.close, size: 14, color: fgColor),
             ],
           ],
         ),
@@ -850,16 +851,22 @@ class _DemografiListScreenState extends State<DemografiListScreen>
               fontWeight: FontWeight.w500,
               fontSize: 14,
             ),
-            tabs: const [
+            tabs: [
               Tab(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.people_alt_rounded, size: 18),
-                      SizedBox(width: 6),
-                      Text('Tokoh'),
+                      Builder(
+                        builder: (context) => AkarSvgIcon(
+                          AkarIconName.person,
+                          size: 18,
+                          color: IconTheme.of(context).color,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text('Tokoh'),
                     ],
                   ),
                 ),
@@ -870,9 +877,15 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.account_balance_rounded, size: 18),
-                      SizedBox(width: 6),
-                      Text('Institusi'),
+                      Builder(
+                        builder: (context) => AkarSvgIcon(
+                          AkarIconName.bank,
+                          size: 18,
+                          color: IconTheme.of(context).color,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text('Institusi'),
                     ],
                   ),
                 ),
@@ -883,9 +896,15 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.groups_rounded, size: 18),
-                      SizedBox(width: 6),
-                      Text('Organisasi'),
+                      Builder(
+                        builder: (context) => AkarSvgIcon(
+                          AkarIconName.groups,
+                          size: 18,
+                          color: IconTheme.of(context).color,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text('Organisasi'),
                     ],
                   ),
                 ),
@@ -899,16 +918,16 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         builder: (context, _) {
           final activeTab = _tabController.index;
           final String fabTitle;
-          final IconData fabIcon;
+          final AkarIconName fabIcon;
           if (activeTab == 0) {
             fabTitle = 'Tambah Tokoh';
-            fabIcon = Icons.person_add_rounded;
+            fabIcon = AkarIconName.person;
           } else if (activeTab == 1) {
             fabTitle = 'Tambah Institusi';
-            fabIcon = Icons.domain_add_rounded;
+            fabIcon = AkarIconName.bank;
           } else {
             fabTitle = 'Tambah Organisasi';
-            fabIcon = Icons.group_add_rounded;
+            fabIcon = AkarIconName.groups;
           }
 
           return FloatingActionButton.extended(
@@ -924,7 +943,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
             backgroundColor: colors.primary,
             foregroundColor: colors.onPrimary,
             elevation: 4,
-            icon: Icon(fabIcon),
+            icon: AkarSvgIcon(fabIcon, color: colors.onPrimary, size: 20),
             label: Text(
               fabTitle,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -1086,7 +1105,14 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         decoration: InputDecoration(
           hintText: searchHint,
           hintStyle: AppTextStyles.bodyMedium.copyWith(color: colors.textHint),
-          prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.all(14),
+            child: AkarSvgIcon(
+              AkarIconName.search,
+              color: colors.primary,
+              size: 20,
+            ),
+          ),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _searchController,
             builder: (context, value, _) {
@@ -1094,7 +1120,11 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 return const SizedBox.shrink();
               }
               return IconButton(
-                icon: Icon(Icons.clear_rounded, color: colors.textHint),
+                icon: AkarSvgIcon(
+                  AkarIconName.close,
+                  color: colors.textHint,
+                  size: 20,
+                ),
                 onPressed: () {
                   _debounceTimer?.cancel();
                   _searchController.clear();
@@ -1156,8 +1186,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         ],
       ),
       child: IconButton(
-        icon: Icon(
-          Icons.tune_rounded,
+        icon: AkarSvgIcon(
+          AkarIconName.filter,
           color: hasActiveFilter ? colors.onPrimary : colors.textPrimary,
           size: 22,
         ),
@@ -1231,14 +1261,14 @@ class _DemografiListScreenState extends State<DemografiListScreen>
             children: [
               _buildAppliedTag(
                 label: institusiBloc.selectedSortOption.label,
-                icon: Icons.sort_rounded,
+                icon: AkarIconName.sort,
                 onTap: () => _showFilterBottomSheet(context),
               ),
               if (institusiBloc.selectedKategoriFilter != null) ...[
                 const SizedBox(width: 8),
                 _buildAppliedTag(
                   label: 'Kategori: ${institusiBloc.selectedKategoriFilter}',
-                  icon: Icons.local_offer_outlined,
+                  icon: AkarIconName.grid,
                   onRemove: () => context.read<InstitusiBloc>().add(
                     const SetInstitusiFilterEvent.kategori(null),
                   ),
@@ -1320,7 +1350,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.refresh_rounded, size: 14, color: colors.error),
+            AkarSvgIcon(AkarIconName.refresh, size: 14, color: colors.error),
             const SizedBox(width: 4),
             Text(
               'Reset',
@@ -1425,7 +1455,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                     ? _buildEmptyState(
                         title: 'Belum Ada Data Tokoh',
                         message: 'Tekan tombol "Tambah Tokoh" di bawah untuk mendaftarkan tokoh di sekitar Anda.',
-                        icon: Icons.person_search_rounded,
+                        icon: AkarIconName.person,
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1547,7 +1577,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                     ? _buildEmptyState(
                         title: 'Belum Ada Data Institusi',
                         message: 'Tekan tombol "Tambah Institusi" di bawah untuk mendaftarkan institusi baru.',
-                        icon: Icons.domain_outlined,
+                        icon: AkarIconName.building,
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1669,7 +1699,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                     ? _buildEmptyState(
                         title: 'Belum Ada Data Organisasi',
                         message: 'Tekan tombol "Tambah Organisasi" di bawah untuk mendaftarkan organisasi baru.',
-                        icon: Icons.groups_outlined,
+                        icon: AkarIconName.groups,
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -1710,7 +1740,7 @@ class _DemografiListScreenState extends State<DemografiListScreen>
   Widget _buildEmptyState({
     required String title,
     required String message,
-    required IconData icon,
+    required AkarIconName icon,
   }) {
     final colors = context.appColors;
     return Center(
@@ -1726,7 +1756,12 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 color: colors.surfaceVariant,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 64, color: colors.textSecondary),
+              child: AkarSvgIcon(
+                icon,
+                style: AkarIconStyle.bulk,
+                size: 64,
+                color: colors.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -1769,8 +1804,9 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                 color: colors.errorLight,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.error_outline_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.error,
+                style: AkarIconStyle.bulk,
                 size: 64,
                 color: colors.error,
               ),
@@ -1810,7 +1846,11 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                   }
                 }
               },
-              icon: Icon(Icons.refresh_rounded, color: colors.onPrimary),
+              icon: AkarSvgIcon(
+                AkarIconName.refresh,
+                color: colors.onPrimary,
+                size: 20,
+              ),
               label: Text(
                 'Coba Lagi',
                 style: TextStyle(color: colors.onPrimary),
@@ -1918,8 +1958,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                   ),
                 ),
                 const SizedBox(width: 6),
-                Icon(
-                  Icons.chevron_right_rounded,
+                AkarSvgIcon(
+                  AkarIconName.chevronRight,
                   color: colors.textHint,
                   size: 20,
                 ),
@@ -1982,8 +2022,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.local_offer_outlined,
+                                AkarSvgIcon(
+                                  AkarIconName.grid,
                                   size: 11,
                                   color: colors.primary,
                                 ),
@@ -2014,8 +2054,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(
-                                Icons.location_on_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.mapPin,
                                 size: 14,
                                 color: colors.textSecondary,
                               ),
@@ -2042,8 +2082,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(
-                      Icons.chevron_right_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.chevronRight,
                       color: colors.textHint,
                       size: 20,
                     ),
@@ -2070,8 +2110,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.verified_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.shield,
                             size: 12,
                             color: scopeColor,
                           ),
@@ -2153,8 +2193,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(
-                                Icons.people_alt_outlined,
+                              AkarSvgIcon(
+                                AkarIconName.groups,
                                 size: 14,
                                 color: colors.textSecondary,
                               ),
@@ -2175,8 +2215,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(
-                                Icons.place_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.mapPin,
                                 size: 14,
                                 color: colors.textSecondary,
                               ),
@@ -2203,8 +2243,8 @@ class _DemografiListScreenState extends State<DemografiListScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Icon(
-                      Icons.chevron_right_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.chevronRight,
                       color: colors.textHint,
                       size: 20,
                     ),

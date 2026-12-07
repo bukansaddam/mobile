@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_status.dart';
 
-/// Tampilan kondisi kosong saat belum ada voucher pada status tertentu.
 class VoucherEmptyView extends StatelessWidget {
   final VoucherStatus status;
 
@@ -13,25 +13,25 @@ class VoucherEmptyView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    final IconData icon;
+    final AkarIconName icon;
     final String title;
     final String subtitle;
 
     switch (status) {
       case VoucherStatus.active:
-        icon = Icons.confirmation_number_outlined;
+        icon = AkarIconName.voucher;
         title = 'Belum Ada Voucher Aktif';
         subtitle =
             'Tukarkan 100 poin Anda di atas untuk mendapatkan kode voucher.';
         break;
       case VoucherStatus.used:
-        icon = Icons.history_rounded;
+        icon = AkarIconName.clock;
         title = 'Belum Ada Voucher Terpakai';
         subtitle =
             'Voucher yang telah ditukarkan dan dipakai akan muncul di sini.';
         break;
       case VoucherStatus.expired:
-        icon = Icons.timer_off_outlined;
+        icon = AkarIconName.hourglass;
         title = 'Tidak Ada Voucher Kedaluwarsa';
         subtitle =
             'Semua voucher Anda masih dalam masa berlaku atau telah dipakai.';
@@ -49,11 +49,17 @@ class VoucherEmptyView extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colors.surfaceVariant,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: colors.textMuted, size: 36),
+              child: AkarSvgIcon(
+                icon,
+                style: AkarIconStyle.bulk,
+                color: colors.textMuted,
+                size: 36,
+              ),
             ),
             const SizedBox(height: 16),
             Text(

@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,13 @@ class PanicDialogs {
       ),
       child: Row(
         children: [
-          Icon(Icons.notifications_active_rounded, color: colors.primary),
+          AkarSvgIcon(
+            AkarIconName.notification,
+            style: AkarIconStyle.bold,
+            color: colors.primary,
+            cutoutColor: colors.surface,
+            size: 22,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -66,7 +73,7 @@ class PanicDialogs {
       message: 'Apakah kondisi darurat Anda sudah selesai dan situasi telah aman?\n\nMenonaktifkan SOS akan memperbarui status Anda menjadi normal (is_emergency: false) di server.',
       confirmText: 'Ya, Matikan SOS',
       cancelText: 'Batal',
-      icon: Icons.check_circle_outline_rounded,
+      icon: AkarIconName.checkCircle,
       onConfirm: onConfirm,
     );
   }

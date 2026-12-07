@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/features/linmas/activation/data/datasources/activation_pending_report_local_datasource.dart';
 import 'package:akar/features/linmas/activation/data/models/pending_activation_report_model.dart';

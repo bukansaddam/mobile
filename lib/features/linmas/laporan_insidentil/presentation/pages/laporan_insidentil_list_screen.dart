@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_body.dart';
@@ -139,7 +140,11 @@ class LaporanInsidentilListScreen extends HookWidget {
                 backgroundColor: colors.primary,
                 foregroundColor: colors.onPrimary,
                 elevation: 3,
-                icon: const Icon(Icons.add_rounded),
+                icon: AkarSvgIcon(
+                  AkarIconName.add,
+                  size: 20,
+                  color: colors.onPrimary,
+                ),
                 label: Text(
                   'Buat Laporan',
                   style: AppTextStyles.button.copyWith(color: colors.onPrimary),

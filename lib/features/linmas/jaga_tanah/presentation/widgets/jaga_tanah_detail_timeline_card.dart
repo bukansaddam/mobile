@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_detail_labels.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_section_card.dart';
@@ -7,7 +8,6 @@ import 'package:akar/features/masyarakat/complaint/presentation/models/complaint
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu perkembangan status Jaga Tanah (stepper 4 tahap + riwayat kronologis).
 class JagaTanahDetailTimelineCard extends StatelessWidget {
   final JagaTanahDetailEntity detail;
 
@@ -79,15 +79,15 @@ class JagaTanahDetailTimelineCard extends StatelessWidget {
     final progress = _resolveProgress(detail.status);
     final entries = _effectiveTimeline();
     const icons = [
-      Icons.inbox_rounded,
-      Icons.verified_user_rounded,
-      Icons.engineering_rounded,
-      Icons.check_circle_rounded,
+      AkarIconName.inbox,
+      AkarIconName.shield,
+      AkarIconName.settings,
+      AkarIconName.checkCircle,
     ];
 
     return JagaTanahSectionCard(
       title: 'Perkembangan Status',
-      icon: Icons.timeline_rounded,
+      icon: AkarIconName.clock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -109,12 +109,12 @@ class JagaTanahDetailTimelineCard extends StatelessWidget {
 
                     final Color circleColor;
                     final Color iconColor;
-                    final IconData stepIcon;
+                    final AkarIconName stepIcon;
 
                     if (isCompleted) {
                       circleColor = colors.primary;
                       iconColor = colors.onPrimary;
-                      stepIcon = Icons.check_rounded;
+                      stepIcon = AkarIconName.check;
                     } else if (isCurrent) {
                       circleColor = progress.isTerminalNegative
                           ? colors.errorSolid
@@ -123,7 +123,7 @@ class JagaTanahDetailTimelineCard extends StatelessWidget {
                           ? colors.onErrorSolid
                           : colors.onPrimary;
                       stepIcon = progress.isTerminalNegative
-                          ? Icons.close_rounded
+                          ? AkarIconName.close
                           : icons[index];
                     } else {
                       circleColor = colors.borderStrong;
@@ -153,7 +153,11 @@ class JagaTanahDetailTimelineCard extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
-                            child: Icon(stepIcon, size: 15, color: iconColor),
+                            child: AkarSvgIcon(
+                              stepIcon,
+                              size: 15,
+                              color: iconColor,
+                            ),
                           ),
                           Expanded(
                             child: index == 3

@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:akar/features/payment/presentation/state/payment_mock_store.dart';
@@ -167,17 +168,20 @@ class _PaymentSearchField extends StatelessWidget {
           horizontal: 14,
           vertical: 14,
         ),
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          color: colors.textHint,
-          size: 22,
+        prefixIcon: Padding(
+          padding: const EdgeInsets.all(13),
+          child: AkarSvgIcon(
+            AkarIconName.search,
+            color: colors.textHint,
+            size: 22,
+          ),
         ),
         suffixIcon: query.isNotEmpty
             ? IconButton(
                 tooltip: 'Hapus pencarian',
                 onPressed: onClear,
-                icon: Icon(
-                  Icons.close_rounded,
+                icon: AkarSvgIcon(
+                  AkarIconName.close,
                   color: colors.textMuted,
                   size: 20,
                 ),
@@ -235,8 +239,9 @@ class _PaymentServicesGridCard extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.search_off_rounded,
+                  AkarSvgIcon(
+                    AkarIconName.searchOff,
+                    style: AkarIconStyle.bulk,
                     size: 36,
                     color: colors.textHint,
                   ),
@@ -319,13 +324,16 @@ class _ServiceGridTile extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: service.badgeBackground(colors),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   service.icon,
+                  style: AkarIconStyle.bold,
                   color: service.iconColor(colors),
+                  cutoutColor: service.badgeBackground(colors),
                   size: 22,
                 ),
               ),
@@ -367,8 +375,9 @@ class _EmptyRecentTransactionsCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.receipt_long_outlined,
+          AkarSvgIcon(
+            AkarIconName.receipt,
+            style: AkarIconStyle.bulk,
             size: 36,
             color: colors.textHint,
           ),

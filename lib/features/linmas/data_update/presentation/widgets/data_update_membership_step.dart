@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/data_update_option_entity.dart';
 import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_identity_step.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
@@ -87,14 +88,15 @@ class DataUpdateMembershipStep extends StatelessWidget {
                 colors,
                 hint: 'Pilih kategori anggota',
                 errorText: errorText,
-                prefixIcon: Icon(
-                  canUpdatePosition
-                      ? Icons.verified_user_outlined
-                      : Icons.lock_outline_rounded,
-                  size: 20,
-                  color: canUpdatePosition
-                      ? colors.primaryDark
-                      : colors.textSecondary,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: AkarSvgIcon(
+                    canUpdatePosition ? AkarIconName.shield : AkarIconName.lock,
+                    size: 20,
+                    color: canUpdatePosition
+                        ? colors.primaryDark
+                        : colors.textSecondary,
+                  ),
                 ),
               ),
               items: items
@@ -142,7 +144,7 @@ class _LockedPositionBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_outline_rounded, size: 16, color: colors.info),
+          AkarSvgIcon(AkarIconName.lock, size: 16, color: colors.info),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

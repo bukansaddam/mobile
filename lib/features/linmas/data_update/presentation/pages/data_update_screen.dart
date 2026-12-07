@@ -5,6 +5,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -504,7 +505,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           'hasil pemindaian e-KTP?',
       confirmText: 'Isi Otomatis',
       cancelText: 'Isi Manual',
-      icon: Icons.document_scanner_outlined,
+      icon: AkarIconName.scan,
     );
     if (!mounted || !apply) return;
     _applyOcrValues(ocr);
@@ -1486,7 +1487,7 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
           title: _stepTitles[_step],
           subtitle: _stepSubtitles[_step],
           leading: AppBarCircleButton(
-            icon: Icons.logout_rounded,
+            icon: AkarIconName.logout,
             tooltip: 'Keluar dari akun',
             onPressed: isSubmitting ? null : _handleLogout,
           ),
@@ -1729,7 +1730,7 @@ class _DataUpdateLoadingView extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(left: 8, top: 4),
                   child: AppBarCircleButton(
-                    icon: Icons.logout_rounded,
+                    icon: AkarIconName.logout,
                     tooltip: 'Keluar dari akun',
                     onPressed: onLogout,
                   ),
@@ -1792,12 +1793,14 @@ class _DataUpdateErrorView extends StatelessWidget {
                   Container(
                     width: 64,
                     height: 64,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: colors.errorLight,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.error_outline_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.error,
+                      style: AkarIconStyle.bulk,
                       size: 34,
                       color: colors.error,
                     ),
@@ -1892,13 +1895,21 @@ class _PhotoSourceBottomSheet extends StatelessWidget {
           const SizedBox(height: 8),
           ListTile(
             minVerticalPadding: 14,
-            leading: Icon(Icons.photo_camera_outlined, color: colors.primary),
+            leading: AkarSvgIcon(
+              AkarIconName.camera,
+              color: colors.primary,
+              size: 22,
+            ),
             title: const Text('Ambil dari Kamera'),
             onTap: () => Navigator.pop(context, ImageSource.camera),
           ),
           ListTile(
             minVerticalPadding: 14,
-            leading: Icon(Icons.photo_library_outlined, color: colors.primary),
+            leading: AkarSvgIcon(
+              AkarIconName.gallery,
+              color: colors.primary,
+              size: 22,
+            ),
             title: const Text('Pilih dari Galeri'),
             onTap: () => Navigator.pop(context, ImageSource.gallery),
           ),

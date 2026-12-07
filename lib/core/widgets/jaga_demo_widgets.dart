@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/location_picker_page.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -17,7 +18,6 @@ typedef JagaLocationPickerCallback =
 typedef JagaPhotoPickerCallback =
     Future<String?> Function(BuildContext context, ImageSource source);
 
-/// Strip informasi jujur bahwa modul berjalan dalam mode pratinjau lokal.
 class JagaPreviewBanner extends StatelessWidget {
   final String message;
 
@@ -41,7 +41,7 @@ class JagaPreviewBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, size: 18, color: colors.info),
+          AkarSvgIcon(AkarIconName.info, size: 18, color: colors.info),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -58,7 +58,6 @@ class JagaPreviewBanner extends StatelessWidget {
   }
 }
 
-/// Badge status semantik atau penanda data contoh.
 class JagaStatusBadge extends StatelessWidget {
   final String label;
   final Color foregroundColor;
@@ -93,7 +92,6 @@ class JagaStatusBadge extends StatelessWidget {
   }
 }
 
-/// Bar filter chip horizontal dengan area sentuh minimal 48dp.
 class JagaFilterBar extends StatelessWidget {
   final List<String> options;
   final String selected;
@@ -153,7 +151,6 @@ class JagaFilterBar extends StatelessWidget {
   }
 }
 
-/// Input lokasi dengan opsi memilih titik di Google Maps (LocationPickerPage).
 class JagaLocationField extends StatelessWidget {
   final TextEditingController controller;
   final LatLng? coordinates;
@@ -237,8 +234,8 @@ class JagaLocationField extends StatelessWidget {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: () => _pickLocation(context),
-                icon: Icon(
-                  Icons.map_outlined,
+                icon: AkarSvgIcon(
+                  AkarIconName.map,
                   size: 18,
                   color: colors.primaryDark,
                 ),
@@ -280,7 +277,6 @@ class JagaLocationField extends StatelessWidget {
   }
 }
 
-/// Pemilih foto bukti opsional memakai ImagePicker (Kamera atau Galeri).
 class JagaPhotoPickerField extends StatelessWidget {
   final String? photoPath;
   final ValueChanged<String?> onPhotoChanged;
@@ -311,7 +307,7 @@ class JagaPhotoPickerField extends StatelessWidget {
             const SizedBox(height: 8),
             ListTile(
               minTileHeight: 52,
-              leading: Icon(Icons.camera_alt_outlined, color: colors.primary),
+              leading: AkarSvgIcon(AkarIconName.camera, size: 22, color: colors.primary),
               title: Text(
                 'Kamera',
                 style: TextStyle(
@@ -323,8 +319,9 @@ class JagaPhotoPickerField extends StatelessWidget {
             ),
             ListTile(
               minTileHeight: 52,
-              leading: Icon(
-                Icons.photo_library_outlined,
+              leading: AkarSvgIcon(
+                AkarIconName.gallery,
+                size: 22,
                 color: colors.primary,
               ),
               title: Text(
@@ -392,7 +389,7 @@ class JagaPhotoPickerField extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.image_outlined, color: colors.primary),
+                    AkarSvgIcon(AkarIconName.gallery, size: 22, color: colors.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -417,7 +414,7 @@ class JagaPhotoPickerField extends StatelessWidget {
                   height: 48,
                   child: OutlinedButton.icon(
                     onPressed: () => _showSourceSheet(context),
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    icon: const AkarSvgIcon(AkarIconName.refresh, size: 18),
                     label: const Text('Ganti Foto'),
                   ),
                 ),
@@ -428,8 +425,8 @@ class JagaPhotoPickerField extends StatelessWidget {
                   height: 48,
                   child: OutlinedButton.icon(
                     onPressed: () => onPhotoChanged(null),
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
+                    icon: AkarSvgIcon(
+                      AkarIconName.delete,
                       size: 18,
                       color: colors.error,
                     ),
@@ -451,7 +448,7 @@ class JagaPhotoPickerField extends StatelessWidget {
             height: 48,
             child: OutlinedButton.icon(
               onPressed: () => _showSourceSheet(context),
-              icon: Icon(Icons.add_a_photo_outlined, color: colors.primary),
+              icon: AkarSvgIcon(AkarIconName.camera, size: 20, color: colors.primary),
               label: Text(
                 'Lampirkan Foto',
                 style: TextStyle(
@@ -480,7 +477,6 @@ class JagaDetailEntry {
   const JagaDetailEntry({required this.label, required this.value});
 }
 
-/// Bottom sheet detail laporan seragam untuk 4 fitur Program Jaga.
 class JagaDetailSheet extends StatelessWidget {
   final String title;
   final String badgeLabel;
@@ -630,7 +626,6 @@ class JagaDetailSheet extends StatelessWidget {
   }
 }
 
-/// Tampilan empty state jujur saat hasil filter kosong.
 class JagaEmptyFilterView extends StatelessWidget {
   final String message;
   final VoidCallback onReset;
@@ -654,7 +649,12 @@ class JagaEmptyFilterView extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.inbox_outlined, size: 42, color: colors.textHint),
+          AkarSvgIcon(
+            AkarIconName.inbox,
+            style: AkarIconStyle.bulk,
+            size: 42,
+            color: colors.textHint,
+          ),
           const SizedBox(height: 10),
           Text(
             message,

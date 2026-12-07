@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -185,8 +186,9 @@ class _PresensiScreenState extends State<PresensiScreen>
                                   color: camWhite.withValues(alpha: 0.1),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.camera_front_rounded,
+                                child: const AkarSvgIcon(
+                                  AkarIconName.camera,
+                                  style: AkarIconStyle.bulk,
                                   color: camWhiteMuted,
                                   size: 54,
                                 ),
@@ -231,7 +233,11 @@ class _PresensiScreenState extends State<PresensiScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.access_time, color: camWhite, size: 20),
+                    const AkarSvgIcon(
+                      AkarIconName.clock,
+                      color: camWhite,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     ValueListenableBuilder<DateTime>(
                       valueListenable: _currentTimeNotifier,
@@ -312,8 +318,8 @@ class _PresensiScreenState extends State<PresensiScreen>
                               color: colors.primaryLight,
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.my_location_rounded,
+                            child: AkarSvgIcon(
+                              AkarIconName.gps,
                               color: colors.primary,
                               size: 22,
                             ),
@@ -339,8 +345,8 @@ class _PresensiScreenState extends State<PresensiScreen>
                         children: [
                           Transform.rotate(
                             angle: 0.4,
-                            child: Icon(
-                              Icons.navigation_outlined,
+                            child: AkarSvgIcon(
+                              AkarIconName.navigation,
                               color: colors.primary,
                               size: 20,
                             ),
@@ -377,8 +383,8 @@ class _PresensiScreenState extends State<PresensiScreen>
                                   InitPresensiLocationEvent(userName: userName),
                                 );
                               },
-                              icon: Icon(
-                                Icons.refresh_rounded,
+                              icon: AkarSvgIcon(
+                                AkarIconName.refresh,
                                 color: colors.textSecondary,
                                 size: 22,
                               ),

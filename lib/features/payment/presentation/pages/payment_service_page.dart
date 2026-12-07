@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:flutter/services.dart';
@@ -168,8 +169,9 @@ class _PaymentServicePageState extends State<PaymentServicePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.error_outline_rounded,
+                AkarSvgIcon(
+                  AkarIconName.error,
+                  style: AkarIconStyle.bulk,
                   size: 48,
                   color: colors.textHint,
                 ),
@@ -278,7 +280,11 @@ class _PaymentServicePageState extends State<PaymentServicePage> {
                                   color: colors.primary,
                                 ),
                               )
-                            : const Icon(Icons.search_rounded, size: 20),
+                            : AkarSvgIcon(
+                                AkarIconName.search,
+                                color: colors.primaryDark,
+                                size: 20,
+                              ),
                         label: Text(
                           _isCheckingBill ? 'Memeriksa...' : 'Cek Tagihan',
                           style: AppTextStyles.labelLarge.copyWith(
@@ -356,13 +362,16 @@ class _ServiceHeaderBanner extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: service.badgeBackground(colors),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: AkarSvgIcon(
               service.icon,
+              style: AkarIconStyle.bold,
               color: service.iconColor(colors),
+              cutoutColor: service.badgeBackground(colors),
               size: 22,
             ),
           ),
@@ -686,8 +695,8 @@ class _PostpaidBillDetailCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.check_circle_outline_rounded,
+              AkarSvgIcon(
+                AkarIconName.checkCircle,
                 size: 18,
                 color: colors.success,
               ),

@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 
 /// Halaman kamera in-app untuk memotret e-KTP dengan bingkai panduan.
@@ -155,7 +156,7 @@ class _KtpCameraPageState extends State<KtpCameraPage>
                 child: Row(
                   children: [
                     _buildCircleButton(
-                      icon: Icons.close_rounded,
+                      icon: AkarIconName.close,
                       onPressed: () => Navigator.pop(context),
                     ),
                     const Spacer(),
@@ -278,7 +279,7 @@ class _KtpCameraPageState extends State<KtpCameraPage>
   }
 
   Widget _buildCircleButton({
-    required IconData icon,
+    required AkarIconName icon,
     required VoidCallback onPressed,
   }) {
     return Container(
@@ -291,7 +292,7 @@ class _KtpCameraPageState extends State<KtpCameraPage>
       child: IconButton(
         onPressed: onPressed,
         tooltip: 'Tutup',
-        icon: Icon(
+        icon: AkarSvgIcon(
           icon,
           color: Colors.white, // media-overlay
           size: 22,

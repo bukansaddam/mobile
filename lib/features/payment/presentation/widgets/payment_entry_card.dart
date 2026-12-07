@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PaymentEntryCard extends StatelessWidget {
@@ -36,13 +37,16 @@ class PaymentEntryCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.account_balance_wallet_outlined,
+                child: AkarSvgIcon(
+                  AkarIconName.wallet,
+                  style: AkarIconStyle.bold,
                   color: colors.primary,
+                  cutoutColor: colors.primaryLight,
                   size: 22,
                 ),
               ),
@@ -75,8 +79,8 @@ class PaymentEntryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
+              AkarSvgIcon(
+                AkarIconName.chevronRight,
                 color: colors.textMuted,
                 size: 22,
               ),

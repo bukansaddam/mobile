@@ -1,3 +1,4 @@
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_entity.dart';
 import 'package:akar/features/vouchers/domain/entities/voucher_status.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,7 @@ class VoucherCatalogItem {
   final int quotaRemaining;
   final String validUntilLabel;
   final String description;
-  final IconData icon;
+  final AkarIconName icon;
 
   const VoucherCatalogItem({
     required this.id,
@@ -66,7 +67,7 @@ class VoucherCatalogDemoStore {
       quotaRemaining: 12,
       validUntilLabel: 'Berlaku 30 hari',
       description: 'Dapat ditukarkan untuk pulsa atau paket data tugas.',
-      icon: Icons.phone_android_rounded,
+      icon: AkarIconName.smartphone,
     ),
     VoucherCatalogItem(
       id: 'cat-sembako-120',
@@ -77,7 +78,7 @@ class VoucherCatalogDemoStore {
       quotaRemaining: 8,
       validUntilLabel: 'Berlaku 30 hari',
       description: 'Potongan paket beras dan minyak goreng di koperasi mitra.',
-      icon: Icons.shopping_basket_rounded,
+      icon: AkarIconName.shoppingBag,
     ),
     VoucherCatalogItem(
       id: 'cat-tugas-200',
@@ -88,7 +89,7 @@ class VoucherCatalogDemoStore {
       quotaRemaining: 5,
       validUntilLabel: 'Berlaku 45 hari',
       description: 'Tukar dengan senter, jas hujan, atau rompi cadangan.',
-      icon: Icons.flash_on_rounded,
+      icon: AkarIconName.bolt,
     ),
     VoucherCatalogItem(
       id: 'cat-keluarga-300',
@@ -99,7 +100,7 @@ class VoucherCatalogDemoStore {
       quotaRemaining: 4,
       validUntilLabel: 'Berlaku 60 hari',
       description: 'Potongan belanja kebutuhan rumah tangga di mitra terdaftar.',
-      icon: Icons.storefront_rounded,
+      icon: AkarIconName.building,
     ),
   ];
 

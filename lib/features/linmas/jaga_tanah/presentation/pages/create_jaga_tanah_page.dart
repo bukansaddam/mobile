@@ -6,6 +6,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -77,7 +78,6 @@ typedef JagaTanahMapLocationPickerOpener =
       LatLng? initialPosition,
     });
 
-/// Form pelaporan kondisi dan penyalahgunaan tanah 5 langkah (seperti Laporan Harian).
 class CreateJagaTanahPage extends HookWidget {
   final bool autoFetchLocation;
   final JagaTanahMapPreviewBuilder? mapPreviewBuilder;
@@ -1364,7 +1364,7 @@ class CreateJagaTanahPage extends HookWidget {
           key: step0FormKey,
           child: JagaTanahSectionCard(
             title: 'Informasi Laporan',
-            icon: Icons.article_outlined,
+            icon: AkarIconName.document,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1377,7 +1377,7 @@ class CreateJagaTanahPage extends HookWidget {
                           ? JagaTanahCategorySheet.iconFor(
                               selectedCategory.value!,
                             )
-                          : Icons.landscape_rounded,
+                          : AkarIconName.landPin,
                       selectedLabel: selectedCategory.value?.label,
                       isLoading: state.isLoadingCategories,
                       errorText: categoryError.value,
@@ -1417,7 +1417,7 @@ class CreateJagaTanahPage extends HookWidget {
                         ? JagaTanahCategorySheet.iconFor(
                             selectedSubCategory.value!,
                           )
-                        : Icons.subdirectory_arrow_right_rounded,
+                        : AkarIconName.chevronRight,
                     selectedLabel: selectedSubCategory.value?.label,
                     errorText: subCategoryError.value,
                     onTap: () => _openCategorySheet(
@@ -1458,7 +1458,7 @@ class CreateJagaTanahPage extends HookWidget {
           key: step1FormKey,
           child: JagaTanahSectionCard(
             title: 'Lokasi dan Data Spasial',
-            icon: Icons.location_on_rounded,
+            icon: AkarIconName.mapPin,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1778,8 +1778,8 @@ class CreateJagaTanahPage extends HookWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.info,
                           size: 18,
                           color: colors.textSecondary,
                         ),
@@ -1802,7 +1802,7 @@ class CreateJagaTanahPage extends HookWidget {
                   controller: landmarkController,
                   label: 'Alamat / Patokan Lokasi',
                   hintText: 'Contoh: ± 500 m arah barat Balai Desa',
-                  prefixIcon: Icons.place_outlined,
+                  prefixIcon: AkarIconName.mapPin,
                   maxLines: 2,
                   maxLength: 255,
                   textInputAction: TextInputAction.done,
@@ -1870,7 +1870,11 @@ class CreateJagaTanahPage extends HookWidget {
                                 color: colors.primaryDark,
                               ),
                             )
-                          : const Icon(Icons.my_location_rounded, size: 18),
+                          : AkarSvgIcon(
+                              AkarIconName.gps,
+                              color: colors.primaryDark,
+                              size: 18,
+                            ),
                       label: Text(
                         isFetchingLocation.value
                             ? 'Mengambil lokasi...'
@@ -1901,7 +1905,11 @@ class CreateJagaTanahPage extends HookWidget {
                         landmarkController: landmarkController,
                       ),
                       style: locationActionStyle,
-                      icon: const Icon(Icons.map_outlined, size: 18),
+                      icon: AkarSvgIcon(
+                        AkarIconName.map,
+                        color: colors.primaryDark,
+                        size: 18,
+                      ),
                       label: const Text(
                         'Pilih dari Maps',
                         maxLines: 1,
@@ -2001,7 +2009,7 @@ class CreateJagaTanahPage extends HookWidget {
       case 2:
         stepContent = JagaTanahSectionCard(
           title: 'Kondisi Penggunaan & Pemanfaatan',
-          icon: Icons.eco_rounded,
+          icon: AkarIconName.sprout,
           accentColor: colors.earth,
           badgeColor: colors.warningLight,
           child: Column(
@@ -2012,7 +2020,7 @@ class CreateJagaTanahPage extends HookWidget {
       case 3:
         stepContent = JagaTanahSectionCard(
           title: 'Informasi Hak & Penguasaan',
-          icon: Icons.description_rounded,
+          icon: AkarIconName.document,
           accentColor: colors.secondary,
           badgeColor: colors.surfaceElevated,
           child: Column(

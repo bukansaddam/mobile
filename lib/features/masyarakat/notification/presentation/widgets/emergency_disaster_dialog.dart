@@ -2,6 +2,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/services/audio_alarm_service.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,7 +90,6 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Warning Banner
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
@@ -109,9 +109,11 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
                       color: colors.onErrorSolid.withAlpha(50),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.warning_amber_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.warning,
+                      style: AkarIconStyle.bold,
                       color: colors.onErrorSolid,
+                      cutoutColor: colors.errorSolid,
                       size: 44,
                     ),
                   ),
@@ -147,7 +149,6 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Status Dering Sirine
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -164,10 +165,10 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        AkarSvgIcon(
                           _isRinging
-                              ? Icons.notifications_active_rounded
-                              : Icons.notifications_off_rounded,
+                              ? AkarIconName.volume
+                              : AkarIconName.volumeOff,
                           color: _isRinging ? colors.error : colors.textMuted,
                           size: 20,
                         ),
@@ -211,10 +212,9 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
 
                   const SizedBox(height: 16),
 
-                  // Detail Lokasi & Deskripsi
                   _buildInfoRow(
                     colors: colors,
-                    icon: Icons.location_on_rounded,
+                    icon: AkarIconName.mapPin,
                     label: 'Lokasi Bencana',
                     value: widget.event.location,
                   ),
@@ -222,7 +222,7 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
                   if (widget.event.magnitude != null) ...[
                     _buildInfoRow(
                       colors: colors,
-                      icon: Icons.waves_rounded,
+                      icon: AkarIconName.radar,
                       label: 'Kekuatan / Skala',
                       value: 'M ${widget.event.magnitude}',
                     ),
@@ -230,7 +230,7 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
                   ],
                   _buildInfoRow(
                     colors: colors,
-                    icon: Icons.info_outline_rounded,
+                    icon: AkarIconName.info,
                     label: 'Keterangan',
                     value: widget.event.description,
                   ),
@@ -248,8 +248,8 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(
-                            Icons.health_and_safety_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.shield,
                             color: colors.warning,
                             size: 20,
                           ),
@@ -274,7 +274,6 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
             ),
           ),
 
-          // Pinned Action Button
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             child: SizedBox(
@@ -307,14 +306,14 @@ class _EmergencyDisasterDialogState extends State<EmergencyDisasterDialog>
 
   Widget _buildInfoRow({
     required AppColorScheme colors,
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required String value,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: colors.textMuted),
+        AkarSvgIcon(icon, size: 18, color: colors.textMuted),
         const SizedBox(width: 8),
         Expanded(
           child: Column(

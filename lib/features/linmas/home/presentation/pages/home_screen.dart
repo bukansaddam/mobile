@@ -2,6 +2,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/offline/widgets/offline_status_banner.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/activation/presentation/bloc/activation_bloc/activation_bloc.dart';
@@ -36,7 +37,7 @@ Widget _buildHomeListImage(BuildContext context, String path) {
       width: 52,
       height: 52,
       fit: BoxFit.cover,
-      errorIcon: Icons.campaign_outlined,
+      errorIcon: AkarIconName.campaign,
       backgroundColor: colors.primaryLight,
     );
   }
@@ -50,8 +51,13 @@ Widget _buildHomeListImage(BuildContext context, String path) {
     errorBuilder: (context, error, stackTrace) => Container(
       width: 52,
       height: 52,
+      alignment: Alignment.center,
       color: colors.primaryLight,
-      child: Icon(Icons.campaign_outlined, color: colors.primary, size: 24),
+      child: AkarSvgIcon(
+        AkarIconName.campaign,
+        color: colors.primary,
+        size: 24,
+      ),
     ),
   );
 }
@@ -317,12 +323,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       : Container(
                           width: 52,
                           height: 52,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: colors.primaryLight,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(
-                            Icons.campaign_outlined,
+                          child: AkarSvgIcon(
+                            AkarIconName.campaign,
                             color: colors.primary,
                             size: 24,
                           ),
@@ -356,8 +363,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           children: [
                             if (item.date.isNotEmpty) ...[
-                              Icon(
-                                Icons.access_time_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.clock,
                                 size: 11,
                                 color: colors.textSecondary,
                               ),
@@ -376,8 +383,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
-                  trailing: Icon(
-                    Icons.chevron_right_rounded,
+                  trailing: AkarSvgIcon(
+                    AkarIconName.chevronRight,
                     color: colors.textHint,
                     size: 20,
                   ),

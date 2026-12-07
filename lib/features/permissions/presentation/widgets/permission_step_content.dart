@@ -1,12 +1,12 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/permissions/domain/entities/app_permission_type.dart';
 import 'package:akar/features/permissions/domain/entities/permission_step_status.dart';
 import 'package:akar/features/permissions/presentation/widgets/permission_illustration.dart';
 import 'package:akar/features/permissions/presentation/widgets/permission_notice_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Scrollable cardless step content (illustration, copy, and conditional notices).
 class PermissionStepContent extends StatelessWidget {
   final PermissionStepSpec spec;
   final PermissionStepStatus status;
@@ -63,8 +63,8 @@ class PermissionStepContent extends StatelessWidget {
           const SizedBox(height: 14),
           PermissionNoticeStrip.warning(
             icon: requiresSettings
-                ? Icons.settings_outlined
-                : Icons.warning_amber_rounded,
+                ? AkarIconName.settings
+                : AkarIconName.warning,
             message: requiresSettings
                 ? spec.settingsHint
                 : 'Izin belum diberikan. Izinkan akses ini agar fitur aplikasi dapat berfungsi dengan baik.',

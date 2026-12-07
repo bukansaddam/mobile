@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -122,9 +123,10 @@ class _LinmasRegionPickerSheetState extends State<LinmasRegionPickerSheet> {
                       height: 48,
                       child: IconButton(
                         tooltip: 'Tutup',
-                        icon: Icon(
-                          Icons.close_rounded,
+                        icon: AkarSvgIcon(
+                          AkarIconName.close,
                           color: colors.textMuted,
+                          size: 24,
                         ),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -142,16 +144,21 @@ class _LinmasRegionPickerSheetState extends State<LinmasRegionPickerSheet> {
                   decoration: InputDecoration(
                     hintText: 'Cari wilayah...',
                     hintStyle: TextStyle(color: colors.textHint, fontSize: 14),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: colors.primary,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: AkarSvgIcon(
+                        AkarIconName.search,
+                        color: colors.primary,
+                        size: 20,
+                      ),
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
                             tooltip: 'Bersihkan',
-                            icon: Icon(
-                              Icons.clear_rounded,
+                            icon: AkarSvgIcon(
+                              AkarIconName.close,
                               color: colors.textHint,
+                              size: 20,
                             ),
                             onPressed: () {
                               _searchController.clear();
@@ -227,9 +234,12 @@ class _LinmasRegionPickerSheetState extends State<LinmasRegionPickerSheet> {
                                 ),
                               ),
                               trailing: isSelected
-                                  ? Icon(
-                                      Icons.check_circle_rounded,
+                                  ? AkarSvgIcon(
+                                      AkarIconName.checkCircle,
+                                      style: AkarIconStyle.bold,
                                       color: colors.primary,
+                                      cutoutColor: colors.primaryLight,
+                                      size: 22,
                                     )
                                   : null,
                               onTap: () => Navigator.pop(context, item),

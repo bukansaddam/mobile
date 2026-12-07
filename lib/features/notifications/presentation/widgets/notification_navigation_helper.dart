@@ -1,4 +1,5 @@
 import 'package:akar/core/routes/app_router.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
@@ -10,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-/// Helper navigasi terpusat untuk membuka pusat notifikasi dan menangani tap item.
 class NotificationNavigationHelper {
   NotificationNavigationHelper._();
 
@@ -70,7 +70,7 @@ class NotificationNavigationHelper {
           statusCode: item.status ?? '',
           statusLabel: item.status ?? '',
           statusHistory: const [],
-          icon: Icons.assignment_outlined,
+          icon: AkarIconName.clipboard,
         );
         await router.pushNamed(
           AppRouter.complaintDetail,

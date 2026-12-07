@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +16,6 @@ typedef JagaTanahPolygonMapBuilder = Widget Function(
   required void Function(int index, LatLng position) onMovePoint,
 });
 
-/// Layar peta fullscreen untuk menandai, menggeser, dan menghapus titik sudut polygon bidang tanah.
 class JagaTanahPolygonPickerPage extends StatefulWidget {
   final LatLng? initialCenter;
   final List<LatLng> initialPoints;
@@ -289,10 +289,10 @@ class _JagaTanahPolygonPickerPageState
                       ),
                       child: Row(
                         children: [
-                          Icon(
+                          AkarSvgIcon(
                             canSave
-                                ? Icons.pentagon_outlined
-                                : Icons.touch_app_outlined,
+                                ? AkarIconName.polygon
+                                : AkarIconName.mapPin,
                             size: 18,
                             color: colors.primaryDark,
                           ),
@@ -366,8 +366,8 @@ class _JagaTanahPolygonPickerPageState
                           const SizedBox(width: 8),
                           TextButton.icon(
                             onPressed: () => _removePoint(selectedIdx),
-                            icon: Icon(
-                              Icons.delete_outline_rounded,
+                            icon: AkarSvgIcon(
+                              AkarIconName.delete,
                               size: 18,
                               color: colors.error,
                             ),
@@ -424,7 +424,13 @@ class _JagaTanahPolygonPickerPageState
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: _points.isEmpty ? null : _undoPoint,
-                          icon: const Icon(Icons.undo_rounded, size: 18),
+                          icon: AkarSvgIcon(
+                            AkarIconName.arrowBack,
+                            size: 18,
+                            color: _points.isEmpty
+                                ? colors.textHint
+                                : colors.textPrimary,
+                          ),
                           label: const Text('Undo'),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 44),
@@ -440,9 +446,12 @@ class _JagaTanahPolygonPickerPageState
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: _points.isEmpty ? null : _resetPoints,
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
+                          icon: AkarSvgIcon(
+                            AkarIconName.delete,
                             size: 18,
+                            color: _points.isEmpty
+                                ? colors.textHint
+                                : colors.error,
                           ),
                           label: const Text('Reset'),
                           style: OutlinedButton.styleFrom(

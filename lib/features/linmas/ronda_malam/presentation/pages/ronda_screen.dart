@@ -7,6 +7,7 @@ import 'package:akar/core/services/google_speech_service.dart';
 import 'package:akar/core/utils/error_utils.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/ronda_malam/core/constants/ronda_constants.dart';
 import 'package:akar/features/linmas/ronda_malam/domain/entities/ronda_laporan_entity.dart';
@@ -395,8 +396,8 @@ class _RondaScreenState extends State<RondaScreen> {
                   color: colors.warning.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.cleaning_services_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.delete,
                   color: colors.warning,
                   size: 20,
                 ),
@@ -593,8 +594,8 @@ class _RondaScreenState extends State<RondaScreen> {
                   color: colors.info.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.security_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.shield,
                   color: colors.info,
                   size: 20,
                 ),
@@ -815,7 +816,11 @@ class _RondaScreenState extends State<RondaScreen> {
                   color: colors.success.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.eco_rounded, color: colors.success, size: 20),
+                child: AkarSvgIcon(
+                  AkarIconName.sprout,
+                  color: colors.success,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Text(
@@ -1018,8 +1023,8 @@ class _RondaScreenState extends State<RondaScreen> {
                       color: colors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(
-                      Icons.edit_note_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.edit,
                       color: colors.primary,
                       size: 20,
                     ),
@@ -1068,8 +1073,8 @@ class _RondaScreenState extends State<RondaScreen> {
                   ),
                   suffixIcon: _keteranganController.text.isNotEmpty
                       ? IconButton(
-                          icon: Icon(
-                            Icons.cancel_rounded,
+                          icon: AkarSvgIcon(
+                            AkarIconName.cancel,
                             color: colors.textMuted,
                             size: 20,
                           ),
@@ -1203,7 +1208,11 @@ class _RondaScreenState extends State<RondaScreen> {
                         vertical: 10,
                       ),
                     ),
-                    icon: const Icon(Icons.mic_rounded, size: 16),
+                    icon: AkarSvgIcon(
+                      AkarIconName.mic,
+                      size: 16,
+                      color: colors.primary,
+                    ),
                     label: const Text(
                       'Bicara untuk menulis',
                       style: TextStyle(
@@ -1222,8 +1231,8 @@ class _RondaScreenState extends State<RondaScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.info_outline_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.info,
                       size: 13,
                       color: colors.textSecondary,
                     ),
@@ -1444,13 +1453,20 @@ class _RondaScreenState extends State<RondaScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                isSelected
-                    ? Icons.check_circle_rounded
-                    : Icons.radio_button_unchecked_rounded,
-                size: 18,
-                color: isSelected ? selectedColor : colors.textMuted,
-              ),
+              if (isSelected)
+                AkarSvgIcon(
+                  AkarIconName.checkCircle,
+                  style: AkarIconStyle.bold,
+                  size: 18,
+                  color: selectedColor,
+                  cutoutColor: colors.surface,
+                )
+              else
+                Icon(
+                  Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: colors.textMuted,
+                ),
               const SizedBox(width: 8),
               Text(
                 label,
@@ -1561,7 +1577,11 @@ class _RondaScreenState extends State<RondaScreen> {
                     ),
                   ),
                 ),
-                Icon(Icons.map_rounded, size: 20, color: colors.primary),
+                AkarSvgIcon(
+                  AkarIconName.map,
+                  size: 20,
+                  color: colors.primary,
+                ),
               ],
             ),
           ),
@@ -1641,8 +1661,8 @@ class _RondaScreenState extends State<RondaScreen> {
                         : colors.textMuted,
                   ),
                 ),
-                Icon(
-                  Icons.access_time_rounded,
+                AkarSvgIcon(
+                  AkarIconName.clock,
                   size: 20,
                   color: colors.primary,
                 ),
@@ -1728,8 +1748,8 @@ class _RondaScreenState extends State<RondaScreen> {
               borderSide: BorderSide(color: colors.primary, width: 1.5),
             ),
           ),
-          icon: Icon(
-            Icons.keyboard_arrow_down_rounded,
+          icon: AkarSvgIcon(
+            AkarIconName.chevronDown,
             size: 20,
             color: colors.primary,
           ),
@@ -1977,8 +1997,8 @@ class _RondaScreenState extends State<RondaScreen> {
         SnackBar(
           content: Row(
             children: [
-              Icon(
-                Icons.warning_amber_rounded,
+              AkarSvgIcon(
+                AkarIconName.warning,
                 color: colors.onErrorSolid,
                 size: 20,
               ),
@@ -2019,8 +2039,8 @@ class _RondaScreenState extends State<RondaScreen> {
           SnackBar(
             content: Row(
               children: [
-                Icon(
-                  Icons.warning_amber_rounded,
+                AkarSvgIcon(
+                  AkarIconName.warning,
                   color: colors.onErrorSolid,
                   size: 20,
                 ),

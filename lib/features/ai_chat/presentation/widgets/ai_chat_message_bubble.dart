@@ -1,11 +1,11 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/ai_chat/domain/entities/ai_chat_entities.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_avatar.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_typewriter_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bubble percakapan tunggal untuk pesan pengguna atau Asisten AI Siska.
 class AiChatMessageBubble extends StatelessWidget {
   final AiChatMessageEntity message;
   final VoidCallback? onRetry;
@@ -104,8 +104,8 @@ class AiChatMessageBubble extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.menu_book_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.document,
                                 size: 12,
                                 color: colors.textSecondary,
                               ),
@@ -152,8 +152,8 @@ class AiChatMessageBubble extends StatelessWidget {
                       ),
                     ] else if (message.sendStatus ==
                         AiChatMessageSendStatus.failed) ...[
-                      Icon(
-                        Icons.error_outline_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.error,
                         size: 14,
                         color: colors.onPrimary,
                       ),

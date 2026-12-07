@@ -1,14 +1,14 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Field pemilih opsi tunggal berbentuk dropdown bottom sheet pada form Jaga Tanahku.
 class JagaTanahDropdownField extends StatelessWidget {
   final String label;
   final String hintText;
   final String? selectedValue;
-  final IconData? prefixIcon;
+  final AkarIconName? prefixIcon;
   final bool isRequired;
   final bool isLoading;
   final bool isMuted;
@@ -48,7 +48,14 @@ class JagaTanahDropdownField extends StatelessWidget {
               isEmpty: !hasValue,
               decoration: InputDecoration(
                 prefixIcon: prefixIcon != null
-                    ? Icon(prefixIcon, color: iconColor, size: 20)
+                    ? Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: AkarSvgIcon(
+                          prefixIcon!,
+                          color: iconColor,
+                          size: 20,
+                        ),
+                      )
                     : null,
                 suffixIcon: isLoading
                     ? UnconstrainedBox(
@@ -61,10 +68,13 @@ class JagaTanahDropdownField extends StatelessWidget {
                           ),
                         ),
                       )
-                    : Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: iconColor,
-                        size: 22,
+                    : Padding(
+                        padding: const EdgeInsets.all(13),
+                        child: AkarSvgIcon(
+                          AkarIconName.chevronDown,
+                          color: iconColor,
+                          size: 22,
+                        ),
                       ),
                 filled: true,
                 fillColor: isMuted ? colors.surfaceElevated : colors.surface,

@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -66,15 +67,20 @@ class ProfilePointsCard extends StatelessWidget {
                 Container(
                   width: 40,
                   height: 40,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: colors.isDark
                         ? colors.warningBorder.withValues(alpha: 0.35)
                         : colors.warningLight,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.workspace_premium_rounded,
+                  child: AkarSvgIcon(
+                    AkarIconName.award,
+                    style: AkarIconStyle.bold,
                     color: colors.earth,
+                    cutoutColor: colors.isDark
+                        ? colors.surface
+                        : colors.warningLight,
                     size: 22,
                   ),
                 ),
@@ -107,8 +113,8 @@ class ProfilePointsCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
+                AkarSvgIcon(
+                  AkarIconName.chevronRight,
                   color: colors.earth,
                   size: 20,
                 ),

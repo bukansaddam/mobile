@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,13 +45,16 @@ class PaymentTransactionCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: service.badgeBackground(colors),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   service.icon,
+                  style: AkarIconStyle.bold,
                   color: service.iconColor(colors),
+                  cutoutColor: service.badgeBackground(colors),
                   size: 22,
                 ),
               ),

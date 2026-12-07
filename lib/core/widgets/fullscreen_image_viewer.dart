@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,8 +74,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
   Widget _buildSingleImage(String imagePathOrUrl) {
     if (imagePathOrUrl.isEmpty) {
       return const Center(
-        child: Icon(
-          Icons.broken_image_rounded,
+        child: AkarSvgIcon(
+          AkarIconName.brokenImage,
+          style: AkarIconStyle.bulk,
           color: Colors.white54, // media-overlay
           size: 64,
         ),
@@ -96,8 +98,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.broken_image_rounded,
+              AkarSvgIcon(
+                AkarIconName.brokenImage,
+                style: AkarIconStyle.bulk,
                 color: Colors.white54, // media-overlay
                 size: 64,
               ),
@@ -118,8 +121,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
         imagePathOrUrl,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) => const Center(
-          child: Icon(
-            Icons.broken_image_rounded,
+          child: AkarSvgIcon(
+            AkarIconName.brokenImage,
+            style: AkarIconStyle.bulk,
             color: Colors.white54, // media-overlay
             size: 64,
           ),
@@ -132,8 +136,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
           file,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) => const Center(
-            child: Icon(
-              Icons.broken_image_rounded,
+            child: AkarSvgIcon(
+              AkarIconName.brokenImage,
+              style: AkarIconStyle.bulk,
               color: Colors.white54, // media-overlay
               size: 64,
             ),
@@ -152,8 +157,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
                 child: CircularProgressIndicator(color: _mediaWhite),
               ),
               errorWidget: (context, url, error) => const Center(
-                child: Icon(
-                  Icons.broken_image_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.brokenImage,
+                  style: AkarIconStyle.bulk,
                   color: Colors.white54, // media-overlay
                   size: 64,
                 ),
@@ -174,7 +180,6 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
       body: SafeArea(
         child: Stack(
           children: [
-            // Swipeable PageView with Pinch-to-Zoom
             Positioned.fill(
               child: PageView.builder(
                 controller: _pageController,
@@ -196,7 +201,6 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
               ),
             ),
 
-            // Top Bar Header
             Positioned(
               top: 12,
               left: 16,
@@ -211,10 +215,11 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
                     ),
                     child: IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
-                        Icons.close_rounded,
+                      icon: const AkarSvgIcon(
+                        AkarIconName.close,
+                        style: AkarIconStyle.outline,
                         color: Colors.white, // media-overlay
-                        size: 26,
+                        size: 24,
                       ),
                       tooltip: 'Tutup',
                     ),
@@ -264,7 +269,6 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
               ),
             ),
 
-            // Bottom Navigation Dots / Swipe Hint
             Positioned(
               bottom: 20,
               left: 0,

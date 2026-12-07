@@ -7,6 +7,7 @@ import 'package:akar/core/offline/offline_sync_coordinator.dart';
 import 'package:akar/core/offline/widgets/pending_queue_bottom_sheet.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -142,7 +143,7 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
     final Color bgColor;
     final Color borderColor;
     final Color fgColor;
-    final IconData icon;
+    final AkarIconName icon;
     final String title;
     final String subtitle;
 
@@ -150,7 +151,7 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
       bgColor = colors.warningLight;
       borderColor = colors.warningBorder;
       fgColor = colors.warningDark;
-      icon = Icons.cloud_off_rounded;
+      icon = AkarIconName.cloudOff;
       title = 'Mode Offline Aktif';
       subtitle = count > 0
           ? '$count laporan menunggu koneksi untuk dikirim'
@@ -159,7 +160,7 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
       bgColor = colors.primaryLight;
       borderColor = colors.primaryBorder;
       fgColor = colors.primaryDark;
-      icon = Icons.sync_rounded;
+      icon = AkarIconName.sync;
       title = 'Menyinkronkan Antrean';
       subtitle = count > 0
           ? '$count laporan sedang dikirim ke server...'
@@ -168,21 +169,21 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
       bgColor = colors.errorLight;
       borderColor = colors.errorBorder;
       fgColor = colors.errorDark;
-      icon = Icons.error_outline_rounded;
+      icon = AkarIconName.error;
       title = 'Perlu Perhatian ($count Antrean)';
       subtitle = 'Ada laporan gagal terkirim. Ketuk untuk lihat detail.';
     } else if (hasApprovalNeeded) {
       bgColor = colors.warningLight;
       borderColor = colors.warningBorder;
       fgColor = colors.warningDark;
-      icon = Icons.signal_cellular_alt_rounded;
+      icon = AkarIconName.wifi;
       title = 'Persetujuan Video Diperlukan';
       subtitle = '$count laporan di antrean. Ketuk untuk kirim lewat seluler.';
     } else {
       bgColor = colors.primaryLight;
       borderColor = colors.primaryBorder;
       fgColor = colors.primaryDark;
-      icon = Icons.cloud_upload_outlined;
+      icon = AkarIconName.cloudUpload;
       title = '$count Laporan Menunggu Kirim';
       subtitle = 'Ketuk untuk melihat atau mengirim antrean sekarang.';
     }
@@ -221,7 +222,7 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
                     ),
                   )
                 else
-                  Icon(icon, color: fgColor, size: 20),
+                  AkarSvgIcon(icon, color: fgColor, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -243,7 +244,7 @@ class _OfflineStatusBannerState extends State<OfflineStatusBanner> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.chevron_right_rounded, color: fgColor, size: 20),
+                AkarSvgIcon(AkarIconName.chevronRight, color: fgColor, size: 18),
               ],
             ),
           ),

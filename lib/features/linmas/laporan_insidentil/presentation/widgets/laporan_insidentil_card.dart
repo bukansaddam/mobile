@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/report_point_badge.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:material_ui/material_ui.dart';
@@ -86,11 +87,12 @@ class LaporanInsidentilCard extends StatelessWidget {
                     Container(
                       width: 42,
                       height: 42,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: colors.surfaceElevated,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
+                      child: AkarSvgIcon(
                         item.icon,
                         color: colors.textSecondary,
                         size: 22,

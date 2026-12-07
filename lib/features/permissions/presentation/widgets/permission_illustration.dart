@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/permissions/domain/entities/app_permission_type.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Renders the transparent flat-vector AKAR illustration for a permission step.
 class PermissionIllustration extends StatelessWidget {
   final AppPermissionType type;
   final double height;
@@ -28,18 +28,18 @@ class PermissionIllustration extends StatelessWidget {
     }
   }
 
-  IconData _fallbackIconFor(AppPermissionType type) {
+  AkarIconName _fallbackIconFor(AppPermissionType type) {
     switch (type) {
       case AppPermissionType.locationWhenInUse:
-        return Icons.location_on_rounded;
+        return AkarIconName.mapPin;
       case AppPermissionType.locationAlways:
-        return Icons.my_location_rounded;
+        return AkarIconName.gps;
       case AppPermissionType.camera:
-        return Icons.photo_camera_rounded;
+        return AkarIconName.camera;
       case AppPermissionType.microphone:
-        return Icons.mic_rounded;
+        return AkarIconName.mic;
       case AppPermissionType.notification:
-        return Icons.notifications_active_rounded;
+        return AkarIconName.notification;
     }
   }
 
@@ -79,13 +79,15 @@ class PermissionIllustration extends StatelessWidget {
                 child: Container(
                   width: 84,
                   height: 84,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: colors.isDark ? colors.surface : colors.primaryLight,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: colors.primaryBorder),
                   ),
-                  child: Icon(
+                  child: AkarSvgIcon(
                     _fallbackIconFor(type),
+                    style: AkarIconStyle.bulk,
                     size: 40,
                     color: colors.primary,
                   ),

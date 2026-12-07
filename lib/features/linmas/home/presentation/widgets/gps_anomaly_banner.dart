@@ -1,13 +1,13 @@
 import 'package:akar/core/services/gps_calibration_helper.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
 import 'package:akar/features/linmas/tracking/presentation/widgets/gps_calibration_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 
-/// Banner peringatan kondisional di Home Aslinmas yang hanya muncul saat GPS terdeteksi bermasalah.
 class GpsAnomalyBanner extends StatelessWidget {
   final VoidCallback? onCalibratePressed;
   final Future<bool> Function()? openLocationSettings;
@@ -62,8 +62,8 @@ class GpsAnomalyBanner extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.gps_off_rounded,
+                AkarSvgIcon(
+                  AkarIconName.gpsOff,
                   color: colors.warningDark,
                   size: 22,
                 ),

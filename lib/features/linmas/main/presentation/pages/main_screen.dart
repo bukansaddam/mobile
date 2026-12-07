@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_update_dialog.dart';
 import 'package:akar/core/widgets/custom_app_bar.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_floating_overlay.dart';
@@ -73,7 +74,13 @@ class _MainScreenState extends State<MainScreen> {
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.stars_rounded, color: colors.onPrimary),
+              AkarSvgIcon(
+                AkarIconName.star,
+                style: AkarIconStyle.bold,
+                color: colors.onPrimary,
+                cutoutColor: colors.primary,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Mode Eksklusif: Membuka Pengaturan Tracking...',
@@ -135,10 +142,11 @@ class _MainScreenState extends State<MainScreen> {
                   foregroundColor: colors.onErrorSolid,
                   elevation: 6,
                   shape: const CircleBorder(),
-                  child: Icon(
-                    isEmergency
-                        ? Icons.emergency_rounded
-                        : Icons.warning_amber_rounded,
+                  child: AkarSvgIcon(
+                    isEmergency ? AkarIconName.emergency : AkarIconName.warning,
+                    style: AkarIconStyle.bold,
+                    color: colors.onErrorSolid,
+                    cutoutColor: colors.errorSolid,
                     size: 30,
                   ),
                 ),
@@ -168,19 +176,19 @@ class _MainScreenState extends State<MainScreen> {
                 children: [
                   _buildNavItem(
                     index: 0,
-                    icon: Icons.home_rounded,
+                    icon: AkarIconName.home,
                     label: 'Home',
                   ),
                   _buildChatNavItem(),
                   const SizedBox(width: 48),
                   _buildNavItem(
                     index: 2,
-                    icon: Icons.assignment_outlined,
+                    icon: AkarIconName.clipboard,
                     label: 'Penugasan',
                   ),
                   _buildNavItem(
                     index: 3,
-                    icon: Icons.person_outline_rounded,
+                    icon: AkarIconName.person,
                     label: 'Profil',
                   ),
                 ],
@@ -197,8 +205,9 @@ class _MainScreenState extends State<MainScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.account_circle_outlined,
+                            AkarSvgIcon(
+                              AkarIconName.person,
+                              style: AkarIconStyle.bulk,
                               size: 80,
                               color: colors.textHint,
                             ),
@@ -225,7 +234,11 @@ class _MainScreenState extends State<MainScreen> {
                                   'login',
                                   queryParameters: {'role': 'linmas'},
                                 ),
-                                icon: const Icon(Icons.login),
+                                icon: AkarSvgIcon(
+                                  AkarIconName.login,
+                                  size: 18,
+                                  color: colors.onPrimary,
+                                ),
                                 label: const Text('Masuk'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: colors.primary,
@@ -278,12 +291,9 @@ class _MainScreenState extends State<MainScreen> {
       valueListenable: MemberChatMockStore.instance,
       builder: (context, rooms, _) {
         final unread = rooms.fold<int>(0, (sum, r) => sum + r.unreadCount);
-        final isSelected = _currentTabIndex == 1;
         return _buildNavItem(
           index: 1,
-          icon: isSelected
-              ? Icons.chat_bubble_rounded
-              : Icons.chat_bubble_outline_rounded,
+          icon: AkarIconName.chat,
           assetIconPath: MemberChatMockStore.logoAssetPath,
           label: 'Chat',
           badgeCount: unread,
@@ -294,7 +304,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _buildNavItem({
     required int index,
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     String? assetIconPath,
     int badgeCount = 0,
@@ -318,7 +328,7 @@ class _MainScreenState extends State<MainScreen> {
 }
 
 class _BottomNavItemTile extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
   final String? assetIconPath;
   final String label;
   final bool isSelected;
@@ -359,17 +369,25 @@ class _BottomNavItemTile extends StatelessWidget {
                       cacheWidth: 72,
                       cacheHeight: 72,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => Icon(
+                      errorBuilder: (_, _, _) => AkarSvgIcon(
                         icon,
+                        style: isSelected
+                            ? AkarIconStyle.bold
+                            : AkarIconStyle.outline,
                         color: isSelected ? colors.primary : colors.textMuted,
+                        cutoutColor: colors.surface,
                         size: 22,
                       ),
                     ),
                   )
                 else
-                  Icon(
+                  AkarSvgIcon(
                     icon,
+                    style: isSelected
+                        ? AkarIconStyle.bold
+                        : AkarIconStyle.outline,
                     color: isSelected ? colors.primary : colors.textMuted,
+                    cutoutColor: colors.surface,
                     size: 22,
                   ),
                 if (badgeCount > 0)

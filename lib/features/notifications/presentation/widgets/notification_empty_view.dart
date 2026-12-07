@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tampilan state kosong pada halaman daftar notifikasi.
 class NotificationEmptyView extends StatelessWidget {
   final bool unreadOnlyFilter;
   final VoidCallback? onShowAll;
@@ -44,8 +44,9 @@ class NotificationEmptyView extends StatelessWidget {
                       color: colors.primaryLight,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.notifications_none_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.notification,
+                      style: AkarIconStyle.bulk,
                       size: 40,
                       color: colors.primaryDark,
                     ),

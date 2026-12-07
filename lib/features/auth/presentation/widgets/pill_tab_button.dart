@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/presentation/widgets/pill_tab_item.dart';
 
 class PillTabButton extends StatelessWidget {
@@ -43,8 +44,11 @@ class PillTabButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (tab.icon != null) ...[
-                  Icon(
-                    tab.icon,
+                  AkarSvgIcon(
+                    tab.icon!,
+                    style: isSelected
+                        ? AkarIconStyle.bold
+                        : AkarIconStyle.outline,
                     size: 16,
                     color: isSelected ? activeTextColor : inactiveTextColor,
                   ),

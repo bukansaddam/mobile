@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_card.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_status_view.dart';
@@ -42,7 +43,7 @@ class LaporanInsidentilBody extends StatelessWidget {
         color: colors.primary,
         onRefresh: onRefresh,
         child: LaporanInsidentilStatusView(
-          icon: Icons.cloud_off_rounded,
+          icon: AkarIconName.cloudOff,
           iconColor: colors.error,
           iconBackgroundColor: colors.errorLight,
           title: 'Gagal Memuat Laporan',
@@ -50,7 +51,7 @@ class LaporanInsidentilBody extends StatelessWidget {
               state.errorMessage ??
               'Terjadi kendala saat mengambil daftar laporan insidentil.',
           actionLabel: 'Coba Lagi',
-          actionIcon: Icons.refresh_rounded,
+          actionIcon: AkarIconName.refresh,
           onAction: onRetry,
         ),
       );
@@ -81,8 +82,8 @@ class LaporanInsidentilBody extends StatelessWidget {
         onRefresh: onRefresh,
         child: LaporanInsidentilStatusView(
           icon: hasConstraints
-              ? Icons.search_off_rounded
-              : Icons.report_problem_outlined,
+              ? AkarIconName.searchOff
+              : AkarIconName.warning,
           iconColor: colors.primaryDark,
           iconBackgroundColor: colors.primaryLight,
           title: hasConstraints
@@ -90,7 +91,7 @@ class LaporanInsidentilBody extends StatelessWidget {
               : 'Belum Ada Laporan Insidentil',
           message: emptyMessage,
           actionLabel: actionLabel,
-          actionIcon: hasConstraints ? Icons.close_rounded : Icons.add_rounded,
+          actionIcon: hasConstraints ? AkarIconName.close : AkarIconName.add,
           onAction: () {
             if (isSearching) onResetSearch();
             if (hasFilter) onResetFilter();

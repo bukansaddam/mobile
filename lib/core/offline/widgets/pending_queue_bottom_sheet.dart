@@ -4,6 +4,7 @@ import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/offline/offline_sync_coordinator.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:material_ui/material_ui.dart';
@@ -224,7 +225,11 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
                 if (_items.isNotEmpty)
                   TextButton.icon(
                     onPressed: isSyncing ? null : () => _coordinator?.syncNow(),
-                    icon: const Icon(Icons.sync_rounded, size: 18),
+                    icon: AkarSvgIcon(
+                      AkarIconName.sync,
+                      size: 18,
+                      color: colors.primary,
+                    ),
                     label: const Text('Sinkronkan'),
                   ),
               ],
@@ -243,8 +248,9 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.cloud_done_outlined,
+                          AkarSvgIcon(
+                            AkarIconName.checkCircle,
+                            style: AkarIconStyle.bulk,
                             size: 44,
                             color: colors.success,
                           ),
@@ -379,8 +385,9 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
                                 IconButton(
                                   tooltip: 'Hapus antrean',
                                   onPressed: () => _confirmDelete(item),
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
+                                  icon: AkarSvgIcon(
+                                    AkarIconName.delete,
+                                    size: 20,
                                     color: colors.errorDark,
                                   ),
                                 ),

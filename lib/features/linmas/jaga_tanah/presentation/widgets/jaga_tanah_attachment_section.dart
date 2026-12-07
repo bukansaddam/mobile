@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_attachment_tile.dart';
@@ -102,8 +103,8 @@ class JagaTanahAttachmentSection extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.camera_alt_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.camera,
                               color: colors.textSecondary,
                               size: 26,
                             ),
@@ -152,8 +153,8 @@ class JagaTanahAttachmentSection extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Icons.videocam_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.video,
                                 color: colors.textSecondary,
                                 size: 26,
                               ),

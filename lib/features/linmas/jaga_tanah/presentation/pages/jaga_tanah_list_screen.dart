@@ -4,6 +4,7 @@ import 'package:akar/core/offline/widgets/offline_status_banner.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -138,7 +139,11 @@ class JagaTanahListScreen extends HookWidget {
             backgroundColor: colors.primary,
             foregroundColor: colors.onPrimary,
             elevation: 3,
-            icon: const Icon(Icons.add_rounded),
+            icon: AkarSvgIcon(
+              AkarIconName.add,
+              color: colors.onPrimary,
+              size: 20,
+            ),
             label: Text(
               'Buat Laporan',
               style: AppTextStyles.button.copyWith(color: colors.onPrimary),

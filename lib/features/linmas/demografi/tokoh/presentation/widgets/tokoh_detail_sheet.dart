@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 import 'package:akar/features/linmas/demografi/tokoh/domain/entities/tokoh_entity.dart';
 
@@ -101,7 +102,11 @@ class TokohDetailSheet extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.close, color: colors.textSecondary),
+                  icon: AkarSvgIcon(
+                    AkarIconName.close,
+                    color: colors.textSecondary,
+                    size: 24,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -189,8 +194,8 @@ class TokohDetailSheet extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    Icons.public_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.map,
                                     size: 12,
                                     color: colors.textSecondary,
                                   ),
@@ -239,14 +244,14 @@ class TokohDetailSheet extends StatelessWidget {
                         children: [
                           _buildInfoTile(
                             colors: colors,
-                            icon: Icons.wc_rounded,
+                            icon: AkarIconName.person,
                             label: 'Jenis Kelamin',
                             value: tokoh.jenisKelamin,
                           ),
                           Divider(height: 1, color: colors.divider),
                           _buildInfoTile(
                             colors: colors,
-                            icon: Icons.work_outline_rounded,
+                            icon: AkarIconName.idCard,
                             label: 'Profesi',
                             value: tokoh.profesi,
                           ),
@@ -254,7 +259,7 @@ class TokohDetailSheet extends StatelessWidget {
                             Divider(height: 1, color: colors.divider),
                             _buildInfoTile(
                               colors: colors,
-                              icon: Icons.diversity_3_rounded,
+                              icon: AkarIconName.groups,
                               label: 'Suku',
                               value: tokoh.suku,
                             ),
@@ -262,7 +267,7 @@ class TokohDetailSheet extends StatelessWidget {
                           Divider(height: 1, color: colors.divider),
                           _buildInfoTile(
                             colors: colors,
-                            icon: Icons.phone_rounded,
+                            icon: AkarIconName.phone,
                             label: 'No. Telepon',
                             value: tokoh.noTelp.isNotEmpty ? tokoh.noTelp : '-',
                           ),
@@ -289,7 +294,7 @@ class TokohDetailSheet extends StatelessWidget {
                           children: [
                             _buildInfoTile(
                               colors: colors,
-                              icon: Icons.account_balance_rounded,
+                              icon: AkarIconName.bank,
                               label: 'Nama Institusi',
                               value: tokoh.namaInstitusi,
                             ),
@@ -297,7 +302,7 @@ class TokohDetailSheet extends StatelessWidget {
                               Divider(height: 1, color: colors.divider),
                               _buildInfoTile(
                                 colors: colors,
-                                icon: Icons.badge_outlined,
+                                icon: AkarIconName.idCard,
                                 label: 'Jabatan di Institusi',
                                 value: tokoh.jabatanInstitusi,
                               ),
@@ -326,7 +331,7 @@ class TokohDetailSheet extends StatelessWidget {
                           children: [
                             _buildInfoTile(
                               colors: colors,
-                              icon: Icons.groups_rounded,
+                              icon: AkarIconName.groups,
                               label: 'Nama Organisasi',
                               value: tokoh.namaOrganisasi,
                             ),
@@ -334,7 +339,7 @@ class TokohDetailSheet extends StatelessWidget {
                               Divider(height: 1, color: colors.divider),
                               _buildInfoTile(
                                 colors: colors,
-                                icon: Icons.badge_outlined,
+                                icon: AkarIconName.idCard,
                                 label: 'Jabatan di Organisasi',
                                 value: tokoh.jabatanOrganisasi,
                               ),
@@ -355,8 +360,8 @@ class TokohDetailSheet extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.access_time_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.clock,
                               size: 18,
                               color: colors.textSecondary,
                             ),
@@ -428,7 +433,7 @@ class TokohDetailSheet extends StatelessWidget {
 
   Widget _buildInfoTile({
     required AppColorScheme colors,
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required String value,
   }) {
@@ -436,7 +441,7 @@ class TokohDetailSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: colors.primary),
+          AkarSvgIcon(icon, size: 18, color: colors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

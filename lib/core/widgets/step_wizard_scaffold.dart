@@ -1,9 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kerangka wizard multi-langkah standar dengan header progres, transisi isi
-/// bernilai `260ms`, banner catatan opsional, serta bilah aksi `SafeArea`.
 class StepWizardScaffold extends StatelessWidget {
   final int currentStep;
   final int totalSteps;
@@ -244,8 +243,8 @@ class _WizardHeader extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.info,
                           size: 18,
                           color: colors.warningDark,
                         ),

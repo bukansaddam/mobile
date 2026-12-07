@@ -1,10 +1,10 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/theme/bloc/theme_bloc.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Tile pengaturan tema yang membuka lembar pilih 3 mode (Sistem, Terang, Gelap).
 class ThemeModeSelectorTile extends StatelessWidget {
   const ThemeModeSelectorTile({super.key});
 
@@ -19,14 +19,14 @@ class ThemeModeSelectorTile extends StatelessWidget {
     }
   }
 
-  static IconData iconFor(ThemeMode mode) {
+  static AkarIconName svgIconFor(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.system:
-        return Icons.brightness_auto_rounded;
+        return AkarIconName.themeAuto;
       case ThemeMode.light:
-        return Icons.light_mode_rounded;
+        return AkarIconName.lightMode;
       case ThemeMode.dark:
-        return Icons.dark_mode_rounded;
+        return AkarIconName.darkMode;
     }
   }
 
@@ -112,7 +112,7 @@ class ThemeModeSelectorTile extends StatelessWidget {
                   mode: ThemeMode.system,
                   title: 'Ikuti Sistem',
                   subtitle: 'Otomatis mengikuti pengaturan perangkat',
-                  icon: Icons.brightness_auto_rounded,
+                  icon: AkarIconName.themeAuto,
                   isSelected: activeMode == ThemeMode.system,
                   onTap: () {
                     bloc?.add(const ChangeThemeModeEvent(ThemeMode.system));
@@ -124,7 +124,7 @@ class ThemeModeSelectorTile extends StatelessWidget {
                   mode: ThemeMode.light,
                   title: 'Terang',
                   subtitle: 'Kontras tinggi untuk pemakaian luar ruangan',
-                  icon: Icons.light_mode_rounded,
+                  icon: AkarIconName.lightMode,
                   isSelected: activeMode == ThemeMode.light,
                   onTap: () {
                     bloc?.add(const ChangeThemeModeEvent(ThemeMode.light));
@@ -136,7 +136,7 @@ class ThemeModeSelectorTile extends StatelessWidget {
                   mode: ThemeMode.dark,
                   title: 'Gelap',
                   subtitle: 'Palet Deep Slate Forest nyaman di malam hari',
-                  icon: Icons.dark_mode_rounded,
+                  icon: AkarIconName.darkMode,
                   isSelected: activeMode == ThemeMode.dark,
                   onTap: () {
                     bloc?.add(const ChangeThemeModeEvent(ThemeMode.dark));
@@ -177,10 +177,12 @@ class ThemeModeSelectorTile extends StatelessWidget {
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  iconFor(activeMode),
+                child: AkarSvgIcon(
+                  svgIconFor(activeMode),
+                  style: AkarIconStyle.bold,
                   size: 20,
                   color: colors.primary,
+                  cutoutColor: colors.primaryLight,
                 ),
               ),
               const SizedBox(width: 12),
@@ -205,10 +207,10 @@ class ThemeModeSelectorTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right_rounded,
+              AkarSvgIcon(
+                AkarIconName.chevronRight,
                 color: colors.textMuted,
-                size: 22,
+                size: 20,
               ),
             ],
           ),
@@ -222,7 +224,7 @@ class _ThemeOptionTile extends StatelessWidget {
   final ThemeMode mode;
   final String title;
   final String subtitle;
-  final IconData icon;
+  final AkarIconName icon;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -263,10 +265,14 @@ class _ThemeOptionTile extends StatelessWidget {
                       : colors.surfaceElevated,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   icon,
+                  style: isSelected ? AkarIconStyle.bold : AkarIconStyle.outline,
                   size: 20,
                   color: isSelected ? colors.primaryDark : colors.textSecondary,
+                  cutoutColor: isSelected
+                      ? colors.primaryLight
+                      : colors.surfaceElevated,
                 ),
               ),
               const SizedBox(width: 12),
@@ -294,9 +300,11 @@ class _ThemeOptionTile extends StatelessWidget {
                 ),
               ),
               if (isSelected)
-                Icon(
-                  Icons.check_circle_rounded,
+                AkarSvgIcon(
+                  AkarIconName.checkCircle,
+                  style: AkarIconStyle.bold,
                   color: colors.primary,
+                  cutoutColor: colors.primaryLight,
                   size: 22,
                 )
               else

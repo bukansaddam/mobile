@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,23 +51,23 @@ class BankSampahDetailSheet extends StatelessWidget {
     }
   }
 
-  IconData _getJenisIcon(String jenis) {
+  AkarIconName _getJenisIcon(String jenis) {
     switch (jenis.toLowerCase()) {
       case 'organik':
-        return Icons.eco_rounded;
+        return AkarIconName.sprout;
       case 'anorganik':
-        return Icons.recycling_rounded;
+        return AkarIconName.delete;
       case 'botol plastik':
-        return Icons.local_drink_rounded;
+        return AkarIconName.bottle;
       case 'kardus':
-        return Icons.inventory_2_rounded;
+        return AkarIconName.box;
       case 'kertas':
-        return Icons.newspaper_rounded;
+        return AkarIconName.newspaper;
       case 'plastik kemasan':
-        return Icons.shopping_bag_rounded;
+        return AkarIconName.shoppingBag;
       case 'campuran kering':
       default:
-        return Icons.delete_sweep_rounded;
+        return AkarIconName.delete;
     }
   }
 
@@ -143,7 +144,11 @@ class BankSampahDetailSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: colors.textSecondary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textSecondary,
+                      size: 24,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -176,9 +181,11 @@ class BankSampahDetailSheet extends StatelessWidget {
                                   fit: BoxFit.cover,
                                   cacheHeight: 600,
                                   errorBuilder: (context, error, stackTrace) =>
-                                      const Center(
-                                        child: Icon(
-                                          Icons.broken_image_rounded,
+                                      Center(
+                                        child: AkarSvgIcon(
+                                          AkarIconName.brokenImage,
+                                          style: AkarIconStyle.bulk,
+                                          color: colors.textSecondary,
                                           size: 48,
                                         ),
                                       ),
@@ -188,7 +195,7 @@ class BankSampahDetailSheet extends StatelessWidget {
                                   height: 200,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
-                                  errorIcon: Icons.broken_image_rounded,
+                                  errorIcon: AkarIconName.brokenImage,
                                 ),
                         ),
                       ),
@@ -207,8 +214,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.fullscreen_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.fullscreen,
                                 color: photoOverlayFg,
                                 size: 16,
                               ),
@@ -247,8 +254,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                         color: colors.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.account_balance_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.bank,
                         color: colors.primary,
                         size: 24,
                       ),
@@ -297,7 +304,7 @@ class BankSampahDetailSheet extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              AkarSvgIcon(
                                 _getJenisIcon(report.jenisSampah),
                                 color: jenisColor,
                                 size: 18,
@@ -343,8 +350,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.scale_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.scale,
                                 color: colors.primary,
                                 size: 18,
                               ),
@@ -471,8 +478,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.verified_outlined,
+                        AkarSvgIcon(
+                          AkarIconName.shield,
                           size: 18,
                           color: colors.textSecondary,
                         ),
@@ -518,8 +525,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(
-                          Icons.access_time_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.clock,
                           size: 18,
                           color: colors.textSecondary,
                         ),

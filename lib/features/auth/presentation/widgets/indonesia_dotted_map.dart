@@ -3,14 +3,12 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/presentation/widgets/map_pin_badge.dart';
 import 'package:akar/features/auth/presentation/widgets/map_pin_data.dart';
 
 export 'package:akar/features/auth/presentation/widgets/map_pin_data.dart';
 
-/// A stylized dot-matrix map of Indonesia with floating animated pins.
-///
-/// Uses the transparent dot-matrix map asset with floating badge pins.
 class IndonesiaDottedMap extends StatefulWidget {
   final double? height;
   final Color? mapColor;
@@ -31,42 +29,42 @@ class _IndonesiaDottedMapState extends State<IndonesiaDottedMap>
       x: 0.147,
       y: 0.390,
       color: colors.info,
-      icon: Icons.security_rounded,
+      icon: AkarIconName.lock,
       phase: 0.0,
     ),
     MapPinData(
       x: 0.358,
       y: 0.795,
       color: colors.primary,
-      icon: Icons.shield_rounded,
+      icon: AkarIconName.shield,
       phase: 1.2,
     ),
     MapPinData(
       x: 0.416,
       y: 0.372,
       color: colors.orange,
-      icon: Icons.radar_rounded,
+      icon: AkarIconName.radar,
       phase: 2.4,
     ),
     MapPinData(
       x: 0.574,
       y: 0.485,
       color: colors.indigo,
-      icon: Icons.people_alt_rounded,
+      icon: AkarIconName.groups,
       phase: 3.6,
     ),
     MapPinData(
       x: 0.600,
       y: 0.874,
       color: colors.emerald,
-      icon: Icons.location_on_rounded,
+      icon: AkarIconName.mapPin,
       phase: 4.5,
     ),
     MapPinData(
       x: 0.909,
       y: 0.594,
       color: colors.error,
-      icon: Icons.notifications_active_rounded,
+      icon: AkarIconName.notification,
       phase: 5.4,
     ),
   ];

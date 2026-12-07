@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_category.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,53 +14,52 @@ enum ComplaintStatus {
     'Laporan Masuk',
     Color(0xFF2563EB),
     AppColors.infoLight,
-    Icons.inbox_rounded,
+    AkarIconName.inbox,
   ),
   pending(
     'Menunggu Verifikasi',
     AppColors.warning,
     AppColors.warningLight,
-    Icons.hourglass_top_rounded,
+    AkarIconName.hourglass,
   ),
   verified(
     'Diverifikasi',
     AppColors.info,
     AppColors.infoLight,
-    Icons.verified_user_rounded,
+    AkarIconName.shield,
   ),
   rejected(
     'Ditolak',
     AppColors.error,
     AppColors.errorLight,
-    Icons.gavel_rounded,
+    AkarIconName.gavel,
   ),
   inProgress(
     'Diproses',
     Color(0xFFEA580C),
     Color(0xFFFFEDD5),
-    Icons.engineering_rounded,
+    AkarIconName.settings,
   ),
   completed(
     'Selesai',
     AppColors.success,
     AppColors.successLight,
-    Icons.check_circle_rounded,
+    AkarIconName.checkCircle,
   ),
   cancelled(
     'Dibatalkan',
     Color(0xFF64748B),
     Color(0xFFF1F5F9),
-    Icons.cancel_rounded,
+    AkarIconName.cancel,
   );
 
   final String label;
   final Color textColor;
   final Color bgColor;
-  final IconData icon;
+  final AkarIconName icon;
 
   const ComplaintStatus(this.label, this.textColor, this.bgColor, this.icon);
 
-  /// Resolves semantic foreground color from the active [AppColorScheme].
   Color resolveTextColor(AppColorScheme colors) => switch (this) {
     ComplaintStatus.received => colors.info,
     ComplaintStatus.pending => colors.warning,
@@ -70,7 +70,6 @@ enum ComplaintStatus {
     ComplaintStatus.cancelled => colors.textMuted,
   };
 
-  /// Resolves semantic pill/container background color from [AppColorScheme].
   Color resolveBgColor(AppColorScheme colors) => switch (this) {
     ComplaintStatus.received => colors.infoLight,
     ComplaintStatus.pending => colors.warningLight,
@@ -165,7 +164,7 @@ class ComplaintItem {
   final int? pointsAwarded;
   final List<String> timelineTypes;
   final List<ComplaintStatusHistory> statusHistory;
-  final IconData icon;
+  final AkarIconName icon;
 
   const ComplaintItem({
     required this.id,

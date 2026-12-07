@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/panic/domain/entities/panic_entity.dart';
 
 import 'package:akar/features/linmas/panic/presentation/widgets/panic_member_detail_sheet.dart';
@@ -90,8 +91,8 @@ class PanicBottomPanel extends StatelessWidget {
                       color: colors.primary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(
-                      Icons.location_on_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.mapPin,
                       color: colors.primary,
                       size: 22,
                     ),
@@ -150,8 +151,8 @@ class PanicBottomPanel extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.people_alt_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.groups,
                           size: 18,
                           color: colors.primary,
                         ),
@@ -168,10 +169,10 @@ class PanicBottomPanel extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Icon(
+                    AkarSvgIcon(
                       isExpanded
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
+                          ? AkarIconName.chevronUp
+                          : AkarIconName.chevronDown,
                       size: 20,
                       color: colors.primary,
                     ),
@@ -257,9 +258,11 @@ class PanicBottomPanel extends StatelessWidget {
                                         CircleAvatar(
                                           radius: 16,
                                           backgroundColor: colors.primary,
-                                          child: Icon(
-                                            Icons.shield_rounded,
+                                          child: AkarSvgIcon(
+                                            AkarIconName.shield,
+                                            style: AkarIconStyle.bold,
                                             color: colors.onPrimary,
+                                            cutoutColor: colors.primary,
                                             size: 16,
                                           ),
                                         ),
@@ -350,11 +353,13 @@ class PanicBottomPanel extends StatelessWidget {
                                         CircleAvatar(
                                           radius: 16,
                                           backgroundColor: colors.accent,
-                                          child: Icon(
-                                            Icons.stars_rounded,
+                                          child: AkarSvgIcon(
+                                            AkarIconName.star,
+                                            style: AkarIconStyle.bold,
                                             color: colors.isDark
                                                 ? colors.onSecondary
                                                 : colors.onPrimary,
+                                            cutoutColor: colors.accent,
                                             size: 16,
                                           ),
                                         ),
@@ -423,9 +428,11 @@ class PanicBottomPanel extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.warning_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.warning,
+                          style: AkarIconStyle.bold,
                           color: colors.error,
+                          cutoutColor: colors.surface,
                           size: 18,
                         ),
                         const SizedBox(width: 6),
@@ -522,8 +529,8 @@ class PanicBottomPanel extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.info_outline_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.info,
                         size: 12,
                         color: tapCount > 0
                             ? colors.error

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 import 'package:akar/features/linmas/demografi/institusi/domain/entities/institusi_entity.dart';
 
@@ -89,7 +90,11 @@ class InstitusiDetailSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: colors.textSecondary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textSecondary,
+                      size: 24,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -146,8 +151,8 @@ class InstitusiDetailSheet extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.verified_rounded,
+                                AkarSvgIcon(
+                                  AkarIconName.shield,
                                   size: 12,
                                   color: scopeColor,
                                 ),
@@ -188,21 +193,21 @@ class InstitusiDetailSheet extends StatelessWidget {
                   children: [
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.local_offer_outlined,
+                      icon: AkarIconName.grid,
                       label: 'Kategori',
                       value: institusi.displayKategori,
                     ),
                     Divider(height: 1, color: colors.divider),
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.verified_rounded,
+                      icon: AkarIconName.shield,
                       label: 'Scope Wilayah',
                       value: institusi.displayScope,
                     ),
                     Divider(height: 1, color: colors.divider),
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.location_on_rounded,
+                      icon: AkarIconName.mapPin,
                       label: 'Alamat',
                       value:
                           (institusi.alamat != null &&
@@ -214,7 +219,7 @@ class InstitusiDetailSheet extends StatelessWidget {
                       Divider(height: 1, color: colors.divider),
                       _buildInfoTile(
                         colors: colors,
-                        icon: Icons.map_rounded,
+                        icon: AkarIconName.map,
                         label: 'Wilayah Terkait',
                         value: institusi.formattedWilayah,
                       ),
@@ -234,8 +239,8 @@ class InstitusiDetailSheet extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.access_time_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.clock,
                         size: 18,
                         color: colors.textSecondary,
                       ),
@@ -303,7 +308,7 @@ class InstitusiDetailSheet extends StatelessWidget {
 
   Widget _buildInfoTile({
     required AppColorScheme colors,
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required String value,
   }) {
@@ -311,7 +316,7 @@ class InstitusiDetailSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: colors.primary),
+          AkarSvgIcon(icon, size: 18, color: colors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

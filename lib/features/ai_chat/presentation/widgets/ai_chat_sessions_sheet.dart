@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/features/ai_chat/domain/entities/ai_chat_entities.dart';
 import 'package:akar/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
@@ -10,7 +11,6 @@ import 'package:akar/features/ai_chat/presentation/bloc/ai_chat_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Bottom sheet daftar sesi riwayat Asisten AI Siska (pencarian debounce 500ms, rename, dan hapus).
 class AiChatSessionsSheet extends StatefulWidget {
   const AiChatSessionsSheet({super.key});
 
@@ -122,7 +122,11 @@ class _AiChatSessionsSheetState extends State<AiChatSessionsSheet> {
                         );
                         Navigator.pop(context);
                       },
-                      icon: const Icon(Icons.add_rounded, size: 18),
+                      icon: AkarSvgIcon(
+                        AkarIconName.add,
+                        size: 18,
+                        color: colors.primary,
+                      ),
                       label: const Text('Baru'),
                     ),
                   ],
@@ -138,7 +142,14 @@ class _AiChatSessionsSheetState extends State<AiChatSessionsSheet> {
                   onChanged: _onSearchChanged,
                   decoration: InputDecoration(
                     hintText: 'Cari riwayat percakapan...',
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: AkarSvgIcon(
+                        AkarIconName.search,
+                        size: 20,
+                        color: colors.textSecondary,
+                      ),
+                    ),
                     isDense: true,
                     filled: true,
                     fillColor: colors.surfaceVariant,
@@ -215,8 +226,8 @@ class _AiChatSessionsSheetState extends State<AiChatSessionsSheet> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: Icon(
-                                    Icons.edit_outlined,
+                                  icon: AkarSvgIcon(
+                                    AkarIconName.edit,
                                     size: 18,
                                     color: colors.textSecondary,
                                   ),
@@ -224,8 +235,8 @@ class _AiChatSessionsSheetState extends State<AiChatSessionsSheet> {
                                   onPressed: () => _showRenameDialog(session),
                                 ),
                                 IconButton(
-                                  icon: Icon(
-                                    Icons.delete_outline_rounded,
+                                  icon: AkarSvgIcon(
+                                    AkarIconName.delete,
                                     size: 18,
                                     color: colors.error,
                                   ),

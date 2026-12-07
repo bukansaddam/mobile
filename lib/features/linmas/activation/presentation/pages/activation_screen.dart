@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/features/linmas/activation/data/models/pending_activation_report_model.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
@@ -317,7 +318,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
 
   Widget _buildFilterChip({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     Color? color,
     required bool isSelected,
     required VoidCallback onTap,
@@ -343,7 +344,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(
+              AkarSvgIcon(
                 icon,
                 size: 16,
                 color: isSelected ? activeColor : colors.textSecondary,
@@ -366,7 +367,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
 
   Widget _buildAppliedTag({
     required String label,
-    IconData? icon,
+    AkarIconName? icon,
     Color? color,
     VoidCallback? onRemove,
     VoidCallback? onTap,
@@ -386,7 +387,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: tagColor),
+              AkarSvgIcon(icon, size: 14, color: tagColor),
               const SizedBox(width: 4),
             ],
             Text(
@@ -399,7 +400,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
             ),
             if (onRemove != null) ...[
               const SizedBox(width: 4),
-              Icon(Icons.close_rounded, size: 14, color: tagColor),
+              AkarSvgIcon(AkarIconName.close, size: 14, color: tagColor),
             ],
           ],
         ),
@@ -422,8 +423,8 @@ class _ActivationScreenState extends State<ActivationScreen> {
       ),
       child: Row(
         children: [
-          Icon(
-            isSyncing ? Icons.cloud_upload_rounded : Icons.cloud_off_rounded,
+          AkarSvgIcon(
+            isSyncing ? AkarIconName.cloudUpload : AkarIconName.cloudOff,
             color: colors.warning,
             size: 22,
           ),
@@ -522,9 +523,10 @@ class _ActivationScreenState extends State<ActivationScreen> {
                           final report = state.pendingReports[index];
                           return ListTile(
                             contentPadding: EdgeInsets.zero,
-                            leading: Icon(
-                              Icons.assignment_late_rounded,
+                            leading: AkarSvgIcon(
+                              AkarIconName.clipboard,
                               color: sheetColors.warning,
+                              size: 22,
                             ),
                             title: Text(
                               report.activityTitle,
@@ -552,9 +554,10 @@ class _ActivationScreenState extends State<ActivationScreen> {
                             },
                             trailing: IconButton(
                               tooltip: 'Hapus',
-                              icon: Icon(
-                                Icons.delete_outline_rounded,
+                              icon: AkarSvgIcon(
+                                AkarIconName.delete,
                                 color: sheetColors.error,
+                                size: 20,
                               ),
                               onPressed: () =>
                                   _confirmDeletePending(context, report),
@@ -586,7 +589,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
       confirmText: 'Hapus',
       cancelText: 'Batal',
       isDestructive: true,
-      icon: Icons.delete_outline_rounded,
+      icon: AkarIconName.delete,
     );
 
     if (confirmed && context.mounted) {
@@ -644,15 +647,20 @@ class _ActivationScreenState extends State<ActivationScreen> {
                                 hintStyle: AppTextStyles.bodyMedium.copyWith(
                                   color: colors.textMuted,
                                 ),
-                                prefixIcon: Icon(
-                                  Icons.search_rounded,
-                                  color: colors.primary,
+                                prefixIcon: Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: AkarSvgIcon(
+                                    AkarIconName.search,
+                                    color: colors.primary,
+                                    size: 20,
+                                  ),
                                 ),
                                 suffixIcon: _searchController.text.isNotEmpty
                                     ? IconButton(
-                                        icon: Icon(
-                                          Icons.clear_rounded,
+                                        icon: AkarSvgIcon(
+                                          AkarIconName.close,
                                           color: colors.textMuted,
+                                          size: 20,
                                         ),
                                         onPressed: () {
                                           _searchController.clear();
@@ -712,8 +720,8 @@ class _ActivationScreenState extends State<ActivationScreen> {
                             ],
                           ),
                           child: IconButton(
-                            icon: Icon(
-                              Icons.tune_rounded,
+                            icon: AkarSvgIcon(
+                              AkarIconName.filter,
                               color: hasActiveFilter
                                   ? colors.onPrimary
                                   : colors.textPrimary,
@@ -785,8 +793,8 @@ class _ActivationScreenState extends State<ActivationScreen> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(
-                                      Icons.refresh_rounded,
+                                    AkarSvgIcon(
+                                      AkarIconName.refresh,
                                       size: 13,
                                       color: colors.textSecondary,
                                     ),
@@ -862,8 +870,9 @@ class _ActivationScreenState extends State<ActivationScreen> {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        Icons.search_off_rounded,
+                                      AkarSvgIcon(
+                                        AkarIconName.searchOff,
+                                        style: AkarIconStyle.bulk,
                                         size: 64,
                                         color: colors.textHint,
                                       ),

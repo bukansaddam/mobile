@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/notifications/domain/entities/app_notification_entity.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_visual_config.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +70,13 @@ class NotificationDetailSheet extends StatelessWidget {
                     color: visual.chipBgColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(visual.icon, color: visual.iconColor, size: 24),
+                  child: AkarSvgIcon(
+                    visual.icon,
+                    style: AkarIconStyle.bold,
+                    color: visual.iconColor,
+                    cutoutColor: visual.chipBgColor,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

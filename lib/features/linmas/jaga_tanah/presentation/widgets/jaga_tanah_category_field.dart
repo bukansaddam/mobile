@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +8,7 @@ class JagaTanahCategoryField extends StatelessWidget {
   final String label;
   final String hintText;
   final String? selectedLabel;
-  final IconData prefixIcon;
+  final AkarIconName prefixIcon;
   final bool isLoading;
   final String? errorText;
   final String? fetchErrorText;
@@ -19,7 +20,7 @@ class JagaTanahCategoryField extends StatelessWidget {
     required this.label,
     required this.hintText,
     this.selectedLabel,
-    this.prefixIcon = Icons.category_outlined,
+    this.prefixIcon = AkarIconName.grid,
     this.isLoading = false,
     this.errorText,
     this.fetchErrorText,
@@ -43,7 +44,10 @@ class JagaTanahCategoryField extends StatelessWidget {
           child: InputDecorator(
             isEmpty: !hasValue,
             decoration: InputDecoration(
-              prefixIcon: Icon(prefixIcon, color: colors.primary, size: 20),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(14),
+                child: AkarSvgIcon(prefixIcon, color: colors.primary, size: 20),
+              ),
               suffixIcon: isLoading
                   ? UnconstrainedBox(
                       child: SizedBox(
@@ -55,10 +59,13 @@ class JagaTanahCategoryField extends StatelessWidget {
                         ),
                       ),
                     )
-                  : Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: colors.textSecondary,
-                      size: 24,
+                  : Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AkarSvgIcon(
+                        AkarIconName.chevronDown,
+                        color: colors.textSecondary,
+                        size: 24,
+                      ),
                     ),
               filled: true,
               fillColor: colors.surface,

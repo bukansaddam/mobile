@@ -1,11 +1,10 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/notifications/domain/entities/app_notification_entity.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_visual_config.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu tunggal item notifikasi yang menampilkan kategori, urgensi, judul,
-/// ringkasan isi, metadata relevan, dan status baca.
 class NotificationCard extends StatelessWidget {
   final AppNotificationEntity item;
   final VoidCallback onTap;
@@ -58,11 +57,18 @@ class NotificationCard extends StatelessWidget {
               Container(
                 width: 42,
                 height: 42,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: visual.chipBgColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(visual.icon, color: visual.iconColor, size: 22),
+                child: AkarSvgIcon(
+                  visual.icon,
+                  style: AkarIconStyle.bold,
+                  color: visual.iconColor,
+                  cutoutColor: visual.chipBgColor,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

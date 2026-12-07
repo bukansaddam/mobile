@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomBottomNavBar extends StatelessWidget {
@@ -28,8 +29,7 @@ class CustomBottomNavBar extends StatelessWidget {
           children: [
             Expanded(
               child: _NavItem(
-                icon: Icons.home_rounded,
-                activeIcon: Icons.home_rounded,
+                icon: AkarIconName.home,
                 label: 'Beranda',
                 isSelected: currentIndex == 0,
                 onTap: () => onTapTab(0),
@@ -38,8 +38,7 @@ class CustomBottomNavBar extends StatelessWidget {
 
             Expanded(
               child: _NavItem(
-                icon: Icons.assignment_outlined,
-                activeIcon: Icons.assignment_rounded,
+                icon: AkarIconName.clipboard,
                 label: 'Pengaduan',
                 isSelected: currentIndex == 1,
                 onTap: () => onTapTab(1),
@@ -50,8 +49,7 @@ class CustomBottomNavBar extends StatelessWidget {
 
             Expanded(
               child: _NavItem(
-                icon: Icons.history_outlined,
-                activeIcon: Icons.history_rounded,
+                icon: AkarIconName.clock,
                 label: 'Riwayat',
                 isSelected: currentIndex == 3,
                 onTap: () => onTapTab(3),
@@ -60,8 +58,7 @@ class CustomBottomNavBar extends StatelessWidget {
 
             Expanded(
               child: _NavItem(
-                icon: Icons.person_outline_rounded,
-                activeIcon: Icons.person_rounded,
+                icon: AkarIconName.person,
                 label: 'Profil',
                 isSelected: currentIndex == 4,
                 onTap: () => onTapTab(4),
@@ -75,15 +72,13 @@ class CustomBottomNavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final IconData activeIcon;
+  final AkarIconName icon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.icon,
-    required this.activeIcon,
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -102,7 +97,13 @@ class _NavItem extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(isSelected ? activeIcon : icon, color: color, size: 24),
+          AkarSvgIcon(
+            icon,
+            style: isSelected ? AkarIconStyle.bold : AkarIconStyle.outline,
+            color: color,
+            cutoutColor: colors.surface,
+            size: 24,
+          ),
           const SizedBox(height: 4),
           Text(
             label,

@@ -1,9 +1,11 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tombol ikon lingkaran standar AppBar (visual 36x36, area sentuh 48x48dp).
 class AppBarCircleButton extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
+  final AkarIconStyle iconStyle;
   final VoidCallback? onPressed;
   final String? tooltip;
   final double iconSize;
@@ -14,6 +16,7 @@ class AppBarCircleButton extends StatelessWidget {
   const AppBarCircleButton({
     super.key,
     required this.icon,
+    this.iconStyle = AkarIconStyle.outline,
     this.onPressed,
     this.tooltip,
     this.iconSize = 20,
@@ -27,7 +30,8 @@ class AppBarCircleButton extends StatelessWidget {
     this.onPressed,
     this.tooltip = 'Kembali',
     this.iconColor,
-  }) : icon = Icons.chevron_left_rounded,
+  }) : icon = AkarIconName.arrowBack,
+       iconStyle = AkarIconStyle.outline,
        iconSize = 22,
        isActive = false,
        backgroundColor = null;
@@ -66,7 +70,13 @@ class AppBarCircleButton extends StatelessWidget {
             shape: const CircleBorder(),
             side: BorderSide.none,
           ),
-          icon: Icon(icon, color: resolvedIconColor, size: iconSize),
+          icon: AkarSvgIcon(
+            icon,
+            style: iconStyle,
+            color: resolvedIconColor,
+            cutoutColor: resolvedBg,
+            size: iconSize,
+          ),
         ),
       ),
     );

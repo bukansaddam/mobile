@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/ronda_malam/core/constants/ronda_constants.dart';
 
 class RondaStepIndicator extends StatelessWidget {
@@ -7,17 +8,17 @@ class RondaStepIndicator extends StatelessWidget {
 
   const RondaStepIndicator({super.key, required this.currentStep});
 
-  IconData _getStepIcon(int step) {
+  AkarIconName _getStepIcon(int step) {
     switch (step) {
       case 0:
-        return Icons.cleaning_services_rounded;
+        return AkarIconName.delete;
       case 1:
-        return Icons.security_rounded;
+        return AkarIconName.shield;
       case 2:
-        return Icons.eco_rounded;
+        return AkarIconName.sprout;
       case 3:
       default:
-        return Icons.edit_note_rounded;
+        return AkarIconName.edit;
     }
   }
 
@@ -40,7 +41,6 @@ class RondaStepIndicator extends StatelessWidget {
     final colors = context.appColors;
     return Column(
       children: [
-        // Banner Header
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -56,9 +56,11 @@ class RondaStepIndicator extends StatelessWidget {
                   color: colors.onPrimary.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   _getStepIcon(currentStep),
+                  style: AkarIconStyle.bold,
                   color: colors.onPrimary,
+                  cutoutColor: colors.primary,
                   size: 28,
                 ),
               ),
@@ -92,7 +94,6 @@ class RondaStepIndicator extends StatelessWidget {
         ),
         const SizedBox(height: 14),
 
-        // Stepper Linear Indicator
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: LinearProgressIndicator(
@@ -104,7 +105,6 @@ class RondaStepIndicator extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Stepper Steps Row
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(RondaConstants.totalSteps, (index) {

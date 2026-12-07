@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -193,8 +194,9 @@ class _InitialSurveyScreenState extends State<InitialSurveyScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.error_outline_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.error,
+                        style: AkarIconStyle.bulk,
                         color: colors.error,
                         size: 56,
                       ),
@@ -224,7 +226,11 @@ class _InitialSurveyScreenState extends State<InitialSurveyScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        icon: const Icon(Icons.refresh_rounded),
+                        icon: AkarSvgIcon(
+                          AkarIconName.refresh,
+                          size: 18,
+                          color: colors.onPrimary,
+                        ),
                         label: const Text('Coba Lagi'),
                       ),
                     ],
@@ -344,9 +350,11 @@ class _InitialSurveyScreenState extends State<InitialSurveyScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.verified_user_rounded,
+                  AkarSvgIcon(
+                    AkarIconName.shield,
+                    style: AkarIconStyle.bold,
                     color: colors.primary,
+                    cutoutColor: colors.primaryLight,
                     size: 32,
                   ),
                   const SizedBox(width: 12),
@@ -452,7 +460,6 @@ class _InitialSurveyScreenState extends State<InitialSurveyScreen> {
           const Divider(height: 1),
           const SizedBox(height: 8),
 
-          // Options / inputs
           if (question.options.isNotEmpty) ...[
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,10 +509,15 @@ class _InitialSurveyScreenState extends State<InitialSurveyScreen> {
                             hintText: question.subInputType == 'number'
                                 ? 'Contoh: 5'
                                 : 'Masukkan keterangan...',
-                            prefixIcon: Icon(
-                              question.subInputType == 'number'
-                                  ? Icons.people_outline_rounded
-                                  : Icons.edit_note_rounded,
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: AkarSvgIcon(
+                                question.subInputType == 'number'
+                                    ? AkarIconName.groups
+                                    : AkarIconName.edit,
+                                size: 20,
+                                color: colors.textMuted,
+                              ),
                             ),
                             filled: true,
                             fillColor: colors.surfaceVariant,

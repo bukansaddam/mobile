@@ -1,9 +1,9 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tampilan awal percakapan Siska dengan contoh pertanyaan cepat berbasis peran pengguna.
 class AiChatEmptyView extends StatelessWidget {
   final bool isOfficer;
   final bool canSend;
@@ -89,8 +89,8 @@ class AiChatEmptyView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.chat_bubble_outline_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.chat,
                           size: 16,
                           color: canSend ? colors.primary : colors.textDisabled,
                         ),
@@ -105,8 +105,8 @@ class AiChatEmptyView extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Icon(
-                          Icons.arrow_forward_ios_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.chevronRight,
                           size: 14,
                           color: canSend
                               ? colors.textMuted

@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/analisis/presentation/bloc/analisis_bloc/analisis_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,8 +37,8 @@ class UpcomingDeadlineActivitiesCard extends StatelessWidget {
                   color: colors.errorLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.alarm_on_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.clock,
                   color: colors.error,
                   size: 22,
                 ),

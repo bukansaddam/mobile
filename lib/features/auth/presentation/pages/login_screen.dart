@@ -6,6 +6,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_brand_logo.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -352,9 +353,15 @@ class _LoginScreenState extends State<LoginScreen>
                                                 : null,
                                             decoration: InputDecoration(
                                               hintText: _loginMethod.hint,
-                                              prefixIcon: Icon(
-                                                _loginMethod.icon,
-                                                color: colors.textMuted,
+                                              prefixIcon: Padding(
+                                                padding: const EdgeInsets.all(
+                                                  14,
+                                                ),
+                                                child: AkarSvgIcon(
+                                                  _loginMethod.icon,
+                                                  size: 20,
+                                                  color: colors.textMuted,
+                                                ),
                                               ),
                                             ),
                                             validator: _validateIdentifier,
@@ -400,19 +407,23 @@ class _LoginScreenState extends State<LoginScreen>
                                         },
                                         decoration: InputDecoration(
                                           hintText: 'Masukkan kata sandi',
-                                          prefixIcon: Icon(
-                                            Icons.lock_outline,
-                                            color: colors.textMuted,
+                                          prefixIcon: Padding(
+                                            padding: const EdgeInsets.all(14),
+                                            child: AkarSvgIcon(
+                                              AkarIconName.lock,
+                                              size: 20,
+                                              color: colors.textMuted,
+                                            ),
                                           ),
                                           suffixIcon: IconButton(
                                             tooltip: _isPasswordObscured
                                                 ? 'Tampilkan kata sandi'
                                                 : 'Sembunyikan kata sandi',
-                                            icon: Icon(
+                                            icon: AkarSvgIcon(
                                               _isPasswordObscured
-                                                  ? Icons
-                                                        .visibility_off_outlined
-                                                  : Icons.visibility_outlined,
+                                                  ? AkarIconName.eyeOff
+                                                  : AkarIconName.eye,
+                                              size: 20,
                                               color: colors.textMuted,
                                             ),
                                             onPressed: () {
@@ -519,19 +530,19 @@ enum _LoginMethod {
     tabLabel: 'NIK',
     fieldLabel: 'NIK',
     hint: 'Masukkan 16 digit NIK',
-    icon: Icons.badge_outlined,
+    icon: AkarIconName.idCard,
   ),
   phone(
     tabLabel: 'No. HP',
     fieldLabel: 'Nomor HP',
     hint: 'Masukkan nomor HP',
-    icon: Icons.phone_outlined,
+    icon: AkarIconName.phone,
   ),
   username(
     tabLabel: 'Username',
     fieldLabel: 'Username',
     hint: 'Masukkan username',
-    icon: Icons.person_outline,
+    icon: AkarIconName.person,
   );
 
   const _LoginMethod({
@@ -544,5 +555,5 @@ enum _LoginMethod {
   final String tabLabel;
   final String fieldLabel;
   final String hint;
-  final IconData icon;
+  final AkarIconName icon;
 }

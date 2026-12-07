@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/data_update/presentation/validators/data_update_validators.dart';
 import 'package:akar/features/linmas/data_update/presentation/widgets/data_update_identity_step.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
@@ -53,10 +54,13 @@ class DataUpdateContactStep extends StatelessWidget {
                 colors,
                 hint: 'Contoh: 081234567890',
                 errorText: phoneError,
-                prefixIcon: Icon(
-                  Icons.phone_outlined,
-                  size: 20,
-                  color: colors.textSecondary,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: AkarSvgIcon(
+                    AkarIconName.phone,
+                    size: 20,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
               validator: DataUpdateValidators.phone,
@@ -81,10 +85,13 @@ class DataUpdateContactStep extends StatelessWidget {
                 colors,
                 hint: 'Contoh: petugas@email.com',
                 errorText: fieldErrors['email']?.firstOrNull,
-                prefixIcon: Icon(
-                  Icons.email_outlined,
-                  size: 20,
-                  color: colors.textSecondary,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: AkarSvgIcon(
+                    AkarIconName.email,
+                    size: 20,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
               validator: DataUpdateValidators.email,
@@ -116,8 +123,8 @@ class _ContactInfoBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.contact_phone_outlined,
+          AkarSvgIcon(
+            AkarIconName.phone,
             size: 18,
             color: colors.primaryDark,
           ),

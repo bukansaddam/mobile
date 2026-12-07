@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JagaTanahAttachmentTile extends StatelessWidget {
@@ -45,9 +46,11 @@ class JagaTanahAttachmentTile extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.play_circle_fill_rounded,
+                          const AkarSvgIcon(
+                            AkarIconName.play,
+                            style: AkarIconStyle.bold,
                             color: videoOverlayFg,
+                            cutoutColor: videoOverlayBg,
                             size: 28,
                           ),
                           const SizedBox(height: 4),
@@ -65,9 +68,12 @@ class JagaTanahAttachmentTile extends StatelessWidget {
                       fit: BoxFit.cover,
                       cacheWidth: 300,
                       cacheHeight: 300,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.broken_image_rounded,
-                        color: colors.textSecondary,
+                      errorBuilder: (_, _, _) => Center(
+                        child: AkarSvgIcon(
+                          AkarIconName.brokenImage,
+                          color: colors.textSecondary,
+                          size: 24,
+                        ),
                       ),
                     ),
             ),
@@ -90,8 +96,8 @@ class JagaTanahAttachmentTile extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  Icons.close_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.close,
                   color: colors.onErrorSolid,
                   size: 14,
                 ),

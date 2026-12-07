@@ -1,9 +1,9 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/vouchers/presentation/models/voucher_catalog_models.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu voucher katalog dengan harga poin variabel yang mudah dibaca.
 class VoucherCatalogCard extends StatelessWidget {
   final VoucherCatalogItem item;
   final int currentPoints;
@@ -62,11 +62,18 @@ class VoucherCatalogCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(item.icon, color: colors.primaryDark, size: 22),
+                child: AkarSvgIcon(
+                  item.icon,
+                  style: AkarIconStyle.bold,
+                  color: colors.primaryDark,
+                  cutoutColor: colors.primaryLight,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

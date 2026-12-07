@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -220,9 +221,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                             ),
                           ],
                         ),
-                        child: Icon(
-                          Icons.location_on_rounded,
+                        child: AkarSvgIcon(
+                          AkarIconName.mapPin,
+                          style: AkarIconStyle.bold,
                           color: colors.onErrorSolid,
+                          cutoutColor: colors.errorSolid,
                           size: 28,
                         ),
                       ),
@@ -272,7 +275,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                             ),
                           ),
                         )
-                      : Icon(Icons.my_location_rounded, color: colors.primary),
+                      : AkarSvgIcon(
+                          AkarIconName.gps,
+                          color: colors.primary,
+                          size: 22,
+                        ),
                 ),
               ),
 
@@ -314,8 +321,8 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                               ),
                               child: Row(
                                 children: [
-                                  Icon(
-                                    Icons.pin_drop_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.mapPin,
                                     size: 14,
                                     color: colors.info,
                                   ),

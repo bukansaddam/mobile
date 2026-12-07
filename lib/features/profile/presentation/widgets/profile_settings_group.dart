@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileSettingsSectionLabel extends StatelessWidget {
@@ -62,7 +63,7 @@ class ProfileMenuGroupCard extends StatelessWidget {
 }
 
 class ProfileMenuItem extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
   final String title;
   final VoidCallback onTap;
   final String? badge;
@@ -105,7 +106,7 @@ class ProfileMenuItem extends StatelessWidget {
                 color: resolvedIconBg,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 20, color: resolvedIconColor),
+              child: AkarSvgIcon(icon, size: 20, color: resolvedIconColor),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -157,8 +158,8 @@ class ProfileMenuItem extends StatelessWidget {
               const SizedBox(width: 6),
             ],
             if (showChevron)
-              Icon(
-                Icons.chevron_right_rounded,
+              AkarSvgIcon(
+                AkarIconName.chevronRight,
                 size: 20,
                 color: colors.textSecondary,
               ),

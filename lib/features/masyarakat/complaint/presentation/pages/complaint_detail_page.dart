@@ -9,6 +9,7 @@ import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
@@ -176,11 +177,12 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                         Container(
                           width: 40,
                           height: 40,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: colors.primary.withAlpha(30),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: AkarSvgIcon(
                             item.status.icon,
                             color: colors.primary,
                             size: 22,
@@ -272,8 +274,8 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.tag_rounded,
+                                AkarSvgIcon(
+                                  AkarIconName.document,
                                   size: 14,
                                   color: colors.textMuted,
                                 ),
@@ -305,7 +307,7 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
+                                AkarSvgIcon(
                                   ComplaintCategory.getIconFor(item.category),
                                   size: 14,
                                   color: colors.success,
@@ -346,8 +348,8 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
 
                     Row(
                       children: [
-                        Icon(
-                          Icons.access_time_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.clock,
                           size: 14,
                           color: colors.textMuted,
                         ),
@@ -374,8 +376,8 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.location_on_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.mapPin,
                           size: 20,
                           color: colors.error,
                         ),
@@ -507,10 +509,14 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                       if (isVideo)
                                         Container(
                                           color: Colors.black, // media-overlay
-                                          child: const Icon(
-                                            Icons.play_circle_fill_rounded,
+                                          alignment: Alignment.center,
+                                          child: const AkarSvgIcon(
+                                            AkarIconName.play,
+                                            style: AkarIconStyle.bold,
                                             color:
                                                 Colors.white, // media-overlay
+                                            cutoutColor:
+                                                Colors.black, // media-overlay
                                             size: 32,
                                           ),
                                         )
@@ -522,7 +528,7 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                           height: 100,
                                           fit: BoxFit.cover,
                                           httpHeaders: _apiAuthHeaders(imgPath),
-                                          errorIcon: Icons.broken_image_rounded,
+                                          errorIcon: AkarIconName.brokenImage,
                                         )
                                       else if (File(imgPath).existsSync())
                                         Image.file(
@@ -532,9 +538,12 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                           cacheHeight: 300,
                                           errorBuilder:
                                               (context, error, stackTrace) =>
-                                                  Icon(
-                                                    Icons.broken_image_rounded,
-                                                    color: colors.textMuted,
+                                                  Center(
+                                                    child: AkarSvgIcon(
+                                                      AkarIconName.brokenImage,
+                                                      color: colors.textMuted,
+                                                      size: 24,
+                                                    ),
                                                   ),
                                         )
                                       else
@@ -545,9 +554,12 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                           cacheHeight: 300,
                                           errorBuilder:
                                               (context, error, stackTrace) =>
-                                                  Icon(
-                                                    Icons.broken_image_rounded,
-                                                    color: colors.textMuted,
+                                                  Center(
+                                                    child: AkarSvgIcon(
+                                                      AkarIconName.brokenImage,
+                                                      color: colors.textMuted,
+                                                      size: 24,
+                                                    ),
                                                   ),
                                         ),
                                       Positioned(
@@ -565,8 +577,8 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                                 color: badgeBg.withAlpha(140),
                                                 shape: BoxShape.circle,
                                               ),
-                                              child: const Icon(
-                                                Icons.fullscreen_rounded,
+                                              child: const AkarSvgIcon(
+                                                AkarIconName.fullscreen,
                                                 color: badgeFg,
                                                 size: 16,
                                               ),
@@ -796,17 +808,17 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
 
               Color circleColor;
               Color iconColor;
-              IconData stepIcon;
+              AkarIconName stepIcon;
 
               if (isCompleted) {
                 circleColor = colors.primary;
                 iconColor = colors.onPrimary;
-                stepIcon = Icons.check_rounded;
+                stepIcon = AkarIconName.check;
               } else if (isCurrent) {
                 if (isCancelledOrRejected) {
                   circleColor = colors.errorSolid;
                   iconColor = colors.onErrorSolid;
-                  stepIcon = Icons.close_rounded;
+                  stepIcon = AkarIconName.close;
                 } else {
                   circleColor = colors.primary;
                   iconColor = colors.onPrimary;
@@ -816,12 +828,12 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                 circleColor = colors.borderStrong;
                 iconColor = colors.textSecondary;
                 stepIcon = index == 0
-                    ? Icons.inbox_rounded
+                    ? AkarIconName.inbox
                     : index == 1
-                    ? Icons.verified_user_rounded
+                    ? AkarIconName.shield
                     : index == 2
-                    ? Icons.engineering_rounded
-                    : Icons.check_circle_rounded;
+                    ? AkarIconName.settings
+                    : AkarIconName.checkCircle;
               }
 
               return Expanded(
@@ -841,6 +853,7 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                     Container(
                       width: 30,
                       height: 30,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: circleColor,
                         shape: BoxShape.circle,
@@ -854,7 +867,7 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                               ]
                             : null,
                       ),
-                      child: Icon(stepIcon, size: 15, color: iconColor),
+                      child: AkarSvgIcon(stepIcon, size: 15, color: iconColor),
                     ),
                     Expanded(
                       child: index == 3

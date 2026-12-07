@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LinmasOfferBannerCard extends StatelessWidget {
@@ -42,13 +43,16 @@ class LinmasOfferBannerCard extends StatelessWidget {
               Container(
                 width: 42,
                 height: 42,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.verified_user_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.shield,
+                  style: AkarIconStyle.bold,
                   color: colors.primaryDark,
+                  cutoutColor: colors.primaryLight,
                   size: 22,
                 ),
               ),
@@ -96,8 +100,8 @@ class LinmasOfferBannerCard extends StatelessWidget {
                 child: IconButton(
                   tooltip: 'Jangan tampilkan lagi',
                   onPressed: onDismissTap,
-                  icon: Icon(
-                    Icons.close_rounded,
+                  icon: AkarSvgIcon(
+                    AkarIconName.close,
                     color: colors.textMuted,
                     size: 20,
                   ),

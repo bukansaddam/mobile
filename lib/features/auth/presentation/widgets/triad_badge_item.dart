@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/presentation/widgets/feature_highlight_item.dart';
 
 class TriadBadgeItem extends StatelessWidget {
@@ -73,10 +74,12 @@ class TriadBadgeItem extends StatelessWidget {
                   child: AnimatedScale(
                     duration: const Duration(milliseconds: 200),
                     scale: isSelected ? 1.1 : 1.0,
-                    child: Icon(
+                    child: AkarSvgIcon(
                       item.icon,
+                      style: AkarIconStyle.bold,
                       size: size * 0.44,
                       color: item.iconColor,
+                      cutoutColor: item.backgroundColor,
                     ),
                   ),
                 ),

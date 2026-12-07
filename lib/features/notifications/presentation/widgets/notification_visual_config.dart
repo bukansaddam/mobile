@@ -1,11 +1,11 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/notifications/domain/entities/app_notification_entity.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
-/// Konfigurasi visual dan pemformatan label untuk setiap `kind`/`severity` notifikasi.
 class NotificationVisualConfig {
-  final IconData icon;
+  final AkarIconName icon;
   final Color iconColor;
   final Color chipBgColor;
   final Color chipTextColor;
@@ -26,7 +26,7 @@ class NotificationVisualConfig {
     if (item.severity == NotificationSeverity.critical ||
         item.isEmergencyReport) {
       return NotificationVisualConfig(
-        icon: Icons.warning_amber_rounded,
+        icon: AkarIconName.emergency,
         iconColor: colors.error,
         chipBgColor: colors.errorLight,
         chipTextColor: colors.error,
@@ -36,7 +36,7 @@ class NotificationVisualConfig {
 
     if (item.kind == 'jaga_tanah_rejected') {
       return NotificationVisualConfig(
-        icon: Icons.gavel_rounded,
+        icon: AkarIconName.gavel,
         iconColor: colors.error,
         chipBgColor: colors.errorLight,
         chipTextColor: colors.error,
@@ -47,7 +47,7 @@ class NotificationVisualConfig {
     if (item.kind.contains('escalation') ||
         item.severity == NotificationSeverity.warning) {
       return NotificationVisualConfig(
-        icon: Icons.priority_high_rounded,
+        icon: AkarIconName.warning,
         iconColor: colors.earth,
         chipBgColor: colors.warningLight,
         chipTextColor: colors.warningDark,
@@ -57,7 +57,7 @@ class NotificationVisualConfig {
 
     if (item.isJagaTanah) {
       return NotificationVisualConfig(
-        icon: Icons.landscape_rounded,
+        icon: AkarIconName.landPin,
         iconColor: colors.primaryDark,
         chipBgColor: colors.primaryLight,
         chipTextColor: colors.primaryDark,
@@ -67,7 +67,7 @@ class NotificationVisualConfig {
 
     if (item.isActivation) {
       return NotificationVisualConfig(
-        icon: Icons.campaign_rounded,
+        icon: AkarIconName.campaign,
         iconColor: colors.info,
         chipBgColor: colors.infoLight,
         chipTextColor: colors.secondary,
@@ -77,7 +77,7 @@ class NotificationVisualConfig {
 
     if (item.isLinmasOffer) {
       return NotificationVisualConfig(
-        icon: Icons.verified_user_rounded,
+        icon: AkarIconName.shield,
         iconColor: colors.primaryDark,
         chipBgColor: colors.primaryLight,
         chipTextColor: colors.primaryDark,
@@ -87,7 +87,7 @@ class NotificationVisualConfig {
 
     if (item.isLinmasApplicationStatus) {
       return NotificationVisualConfig(
-        icon: Icons.verified_user_rounded,
+        icon: AkarIconName.shield,
         iconColor: colors.primaryDark,
         chipBgColor: colors.primaryLight,
         chipTextColor: colors.primaryDark,
@@ -97,7 +97,7 @@ class NotificationVisualConfig {
 
     if (item.isRegularReport) {
       return NotificationVisualConfig(
-        icon: Icons.assignment_turned_in_rounded,
+        icon: AkarIconName.clipboard,
         iconColor: colors.info,
         chipBgColor: colors.infoLight,
         chipTextColor: colors.secondary,
@@ -106,7 +106,7 @@ class NotificationVisualConfig {
     }
 
     return NotificationVisualConfig(
-      icon: Icons.notifications_active_rounded,
+      icon: AkarIconName.notification,
       iconColor: colors.secondary,
       chipBgColor: colors.surfaceElevated,
       chipTextColor: colors.textPrimary,
@@ -114,7 +114,6 @@ class NotificationVisualConfig {
     );
   }
 
-  /// Format waktu relatif singkat berbahasa Indonesia untuk kartu notifikasi.
   static String formatRelativeTime(DateTime? dateTime) {
     if (dateTime == null) return '-';
     final local = dateTime.toLocal();

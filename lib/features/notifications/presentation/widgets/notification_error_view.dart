@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tampilan error dengan tombol coba lagi saat daftar notifikasi gagal dimuat.
 class NotificationErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
@@ -28,8 +28,9 @@ class NotificationErrorView extends StatelessWidget {
                 color: colors.errorLight,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.cloud_off_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.cloudOff,
+                style: AkarIconStyle.bulk,
                 size: 40,
                 color: colors.error,
               ),
@@ -64,7 +65,11 @@ class NotificationErrorView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: AkarSvgIcon(
+                  AkarIconName.refresh,
+                  size: 18,
+                  color: colors.onPrimary,
+                ),
                 label: const Text('Coba Lagi'),
               ),
             ),

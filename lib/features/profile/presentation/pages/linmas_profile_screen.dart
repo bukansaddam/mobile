@@ -4,6 +4,7 @@ import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -57,7 +58,7 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
       confirmText: 'Keluar',
       cancelText: 'Batal',
       isDestructive: true,
-      icon: Icons.logout_rounded,
+      icon: AkarIconName.logout,
     );
 
     if (confirmed && context.mounted) {
@@ -107,8 +108,9 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.account_circle_outlined,
+                    AkarSvgIcon(
+                      AkarIconName.person,
+                      style: AkarIconStyle.bulk,
                       size: 80,
                       color: colors.textHint,
                     ),
@@ -133,7 +135,11 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                         'login',
                         queryParameters: {'role': 'linmas'},
                       ),
-                      icon: const Icon(Icons.login),
+                      icon: AkarSvgIcon(
+                        AkarIconName.login,
+                        size: 18,
+                        color: colors.onPrimary,
+                      ),
                       label: const Text('Masuk'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: colors.primary,
@@ -269,8 +275,8 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.shield_outlined,
+                              AkarSvgIcon(
+                                AkarIconName.shield,
                                 color: Colors.white, // media-overlay
                                 size: 14,
                               ),
@@ -323,9 +329,11 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                             color: colors.primary,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
-                            Icons.badge_rounded,
+                          child: AkarSvgIcon(
+                            AkarIconName.idCard,
+                            style: AkarIconStyle.bold,
                             color: colors.onPrimary,
+                            cutoutColor: colors.primary,
                             size: 24,
                           ),
                         ),
@@ -356,7 +364,11 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                         const SizedBox(width: 8),
                         ElevatedButton.icon(
                           onPressed: () => showKtaCardDialog(context, user),
-                          icon: const Icon(Icons.download_rounded, size: 16),
+                          icon: AkarSvgIcon(
+                            AkarIconName.download,
+                            size: 16,
+                            color: colors.onPrimary,
+                          ),
                           label: const Text('KTA'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: colors.primary,
@@ -385,12 +397,12 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                   ProfileMenuGroupCard(
                     children: [
                       ProfileMenuItem(
-                        icon: Icons.person_outline_rounded,
+                        icon: AkarIconName.person,
                         title: 'Edit Profil Saya',
                         onTap: () => AppRouter.toEditProfile(context),
                       ),
                       ProfileMenuItem(
-                        icon: Icons.analytics_outlined,
+                        icon: AkarIconName.analytics,
                         title: 'Analisis Aktivitas',
                         onTap: () async {
                           final targetTab = await AppRouter.toAnalisis(context);
@@ -417,7 +429,7 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                       return ProfileMenuGroupCard(
                         children: [
                           ProfileMenuItem(
-                            icon: ThemeModeSelectorTile.iconFor(
+                            icon: ThemeModeSelectorTile.svgIconFor(
                               activeThemeMode,
                             ),
                             title: 'Tema Tampilan',
@@ -430,7 +442,7 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                                 ),
                           ),
                           ProfileMenuItem(
-                            icon: Icons.verified_user_outlined,
+                            icon: AkarIconName.shield,
                             title: 'Izin Aplikasi',
                             onTap: () => ProfilePermissionsSheet.show(
                               context,
@@ -438,7 +450,7 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                             ),
                           ),
                           ProfileMenuItem(
-                            icon: Icons.my_location_rounded,
+                            icon: AkarIconName.gps,
                             title: 'Kalibrasi GPS',
                             trailingLabel: hasGpsAnomaly ? 'Perlu Cek' : null,
                             iconColor: hasGpsAnomaly
@@ -450,7 +462,7 @@ class _LinmasProfileScreenState extends State<LinmasProfileScreen> {
                             onTap: () => GpsCalibrationSheet.show(context),
                           ),
                           ProfileMenuItem(
-                            icon: Icons.logout_rounded,
+                            icon: AkarIconName.logout,
                             title: 'Keluar dari Akun',
                             textColor: colors.error,
                             iconColor: colors.error,

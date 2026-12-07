@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_category_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,18 +18,15 @@ class JagaTanahCategorySheet extends StatelessWidget {
     required this.onSelected,
   });
 
-  static IconData iconFor(JagaTanahCategoryEntity category) {
+  static AkarIconName iconFor(JagaTanahCategoryEntity category) {
     final lower = category.label.toLowerCase();
     if (lower.contains('pemda') ||
         lower.contains('provinsi') ||
         lower.contains('kabupaten') ||
         lower.contains('kecamatan')) {
-      return Icons.account_balance_rounded;
+      return AkarIconName.bank;
     }
-    if (lower.contains('desa')) {
-      return Icons.terrain_rounded;
-    }
-    return Icons.landscape_rounded;
+    return AkarIconName.landPin;
   }
 
   @override
@@ -74,7 +72,11 @@ class JagaTanahCategorySheet extends StatelessWidget {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, color: colors.textPrimary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textPrimary,
+                      size: 24,
+                    ),
                   ),
                 ],
               ),
@@ -107,13 +109,14 @@ class JagaTanahCategorySheet extends StatelessWidget {
                           leading: Container(
                             width: 36,
                             height: 36,
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? colors.primaryLight
                                   : colors.surfaceElevated,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Icon(
+                            child: AkarSvgIcon(
                               iconFor(item),
                               size: 20,
                               color: isSelected
@@ -141,14 +144,18 @@ class JagaTanahCategorySheet extends StatelessWidget {
                                 )
                               : null,
                           trailing: isSelected
-                              ? Icon(
-                                  Icons.check_circle_rounded,
+                              ? AkarSvgIcon(
+                                  AkarIconName.checkCircle,
+                                  style: AkarIconStyle.bold,
                                   color: colors.primaryDark,
+                                  cutoutColor: colors.surface,
+                                  size: 24,
                                 )
                               : (item.hasSubCategories
-                                    ? Icon(
-                                        Icons.chevron_right_rounded,
+                                    ? AkarSvgIcon(
+                                        AkarIconName.chevronRight,
                                         color: colors.textSecondary,
+                                        size: 24,
                                       )
                                     : null),
                           onTap: () {

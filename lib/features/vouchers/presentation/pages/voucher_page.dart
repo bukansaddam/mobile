@@ -1,5 +1,6 @@
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -21,7 +22,6 @@ import 'package:akar/features/vouchers/presentation/widgets/voucher_summary_card
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Halaman utama katalog penukaran poin dan daftar voucher milik pengguna.
 class VoucherPage extends StatefulWidget {
   final int initialPoints;
   final bool isOfficer;
@@ -186,7 +186,7 @@ class _VoucherPageState extends State<VoucherPage>
                             1 << 30,
                           );
                       return AppBarCircleButton(
-                        icon: Icons.info_outline_rounded,
+                        icon: AkarIconName.info,
                         tooltip: 'Info Poin',
                         onPressed: () {
                           ProfilePointsInfoSheet.show(

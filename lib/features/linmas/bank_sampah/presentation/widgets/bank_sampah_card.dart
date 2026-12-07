@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -50,23 +51,23 @@ class BankSampahCard extends StatelessWidget {
     }
   }
 
-  IconData _getJenisIcon(String jenis) {
+  AkarIconName _getJenisSvgIcon(String jenis) {
     switch (jenis.toLowerCase()) {
       case 'organik':
-        return Icons.eco_rounded;
+        return AkarIconName.sprout;
       case 'anorganik':
-        return Icons.recycling_rounded;
+        return AkarIconName.delete;
       case 'botol plastik':
-        return Icons.local_drink_rounded;
+        return AkarIconName.bottle;
       case 'kardus':
-        return Icons.inventory_2_rounded;
+        return AkarIconName.box;
       case 'kertas':
-        return Icons.newspaper_rounded;
+        return AkarIconName.newspaper;
       case 'plastik kemasan':
-        return Icons.shopping_bag_rounded;
+        return AkarIconName.shoppingBag;
       case 'campuran kering':
       default:
-        return Icons.delete_sweep_rounded;
+        return AkarIconName.delete;
     }
   }
 
@@ -136,10 +137,14 @@ class BankSampahCard extends StatelessWidget {
                                     cacheHeight: 126,
                                     fit: BoxFit.cover,
                                     errorBuilder:
-                                        (context, error, stackTrace) => Icon(
-                                          _getJenisIcon(report.jenisSampah),
-                                          color: jenisColor,
-                                          size: 24,
+                                        (context, error, stackTrace) => Center(
+                                          child: AkarSvgIcon(
+                                            _getJenisSvgIcon(
+                                              report.jenisSampah,
+                                            ),
+                                            color: jenisColor,
+                                            size: 24,
+                                          ),
                                         ),
                                   )
                                 : AppNetworkImage(
@@ -147,14 +152,14 @@ class BankSampahCard extends StatelessWidget {
                                     width: 42,
                                     height: 42,
                                     fit: BoxFit.cover,
-                                    errorIcon: _getJenisIcon(
+                                    errorIcon: _getJenisSvgIcon(
                                       report.jenisSampah,
                                     ),
                                     backgroundColor: Colors.transparent,
                                   ))
                           : Center(
-                              child: Icon(
-                                _getJenisIcon(report.jenisSampah),
+                              child: AkarSvgIcon(
+                                _getJenisSvgIcon(report.jenisSampah),
                                 color: jenisColor,
                                 size: 24,
                               ),

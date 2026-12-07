@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,18 +38,18 @@ extension ActivationCategoryUiExtension on ActivationCategory {
 
   Color get stripColor => color;
 
-  IconData get icon {
+  AkarIconName get icon {
     switch (this) {
       case ActivationCategory.pemasanganApk:
-        return Icons.flag_rounded;
+        return AkarIconName.campaign;
       case ActivationCategory.doorToDoor:
-        return Icons.meeting_room_rounded;
+        return AkarIconName.home;
       case ActivationCategory.lingkungan:
-        return Icons.eco_rounded;
+        return AkarIconName.sprout;
       case ActivationCategory.keamananDanSosial:
-        return Icons.security_rounded;
+        return AkarIconName.shield;
       case ActivationCategory.bencanaAlam:
-        return Icons.warning_amber_rounded;
+        return AkarIconName.warning;
     }
   }
 }

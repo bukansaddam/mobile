@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/activation/domain/entities/activation_activity.dart';
 import 'package:akar/features/linmas/activation/presentation/extensions/activation_activity_ui_extension.dart';
 import 'package:akar/features/linmas/activation/presentation/widgets/activation_donut_chart.dart';
@@ -99,7 +100,7 @@ class ActivationCard extends StatelessWidget {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
+                                      AkarSvgIcon(
                                         activity.category.icon,
                                         size: 13,
                                         color: categoryColor,
@@ -133,8 +134,8 @@ class ActivationCard extends StatelessWidget {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Icon(
-                            Icons.location_on_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.mapPin,
                             size: 15,
                             color: colors.primary,
                           ),
@@ -182,8 +183,8 @@ class ActivationCard extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.play_circle_outline_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.play,
                                 size: 14,
                                 color: colors.textMuted,
                               ),
@@ -200,8 +201,8 @@ class ActivationCard extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              Icon(
-                                Icons.flag_outlined,
+                              AkarSvgIcon(
+                                AkarIconName.calendar,
                                 size: 14,
                                 color: colors.textMuted,
                               ),

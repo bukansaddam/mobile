@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_menu_card.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/home/presentation/widgets/home_menu_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,7 +78,11 @@ class AllServicesSheet extends StatelessWidget {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, color: colors.textSecondary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textSecondary,
+                      size: 22,
+                    ),
                   ),
                 ],
               ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -943,7 +944,7 @@ class FirebaseNotificationService {
       confirmText: 'Aktifkan Sekarang',
       cancelText: 'Nanti Saja',
       isDestructive: true,
-      icon: Icons.warning_amber_rounded,
+      icon: AkarIconName.warning,
       barrierDismissible: false,
       customContent: Builder(
         builder: (contentContext) {
@@ -956,8 +957,8 @@ class FirebaseNotificationService {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.check_circle_outline,
+                AkarSvgIcon(
+                  AkarIconName.checkCircle,
                   color: colors.primary,
                   size: 18,
                 ),

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
@@ -213,9 +214,11 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
         child: const Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.play_circle_fill_rounded,
+            AkarSvgIcon(
+              AkarIconName.play,
+              style: AkarIconStyle.bold,
               color: videoOverlayFg,
+              cutoutColor: videoOverlayBg,
               size: 36,
             ),
             SizedBox(height: 4),
@@ -233,7 +236,7 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
         width: 100,
         height: 100,
         fit: BoxFit.cover,
-        errorIcon: Icons.broken_image_rounded,
+        errorIcon: AkarIconName.brokenImage,
         backgroundColor: colors.border,
       );
     } else {
@@ -247,8 +250,13 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
         errorBuilder: (context, error, stackTrace) => Container(
           width: 100,
           height: 100,
+          alignment: Alignment.center,
           color: colors.border,
-          child: Icon(Icons.broken_image_rounded, color: colors.textMuted),
+          child: AkarSvgIcon(
+            AkarIconName.brokenImage,
+            color: colors.textMuted,
+            size: 24,
+          ),
         ),
       );
     }
@@ -296,8 +304,8 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                     color: colors.errorSolid,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    Icons.close_rounded,
+                  child: AkarSvgIcon(
+                    AkarIconName.close,
                     size: 14,
                     color: colors.onErrorSolid,
                   ),
@@ -310,7 +318,7 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
   }
 
   Widget _buildAddTile({
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -332,7 +340,7 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: colors.primary, size: 28),
+            AkarSvgIcon(icon, color: colors.primary, size: 28),
             const SizedBox(height: 4),
             Text(
               label,
@@ -394,9 +402,10 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(
-                        Icons.close_rounded,
+                      icon: AkarSvgIcon(
+                        AkarIconName.close,
                         color: colors.textPrimary,
+                        size: 22,
                       ),
                     ),
                   ],
@@ -453,13 +462,13 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                       }
                       if (idx == _attachments.length) {
                         return _buildAddTile(
-                          icon: Icons.add_a_photo_rounded,
+                          icon: AkarIconName.camera,
                           label: '+ Foto',
                           onTap: _addPhoto,
                         );
                       }
                       return _buildAddTile(
-                        icon: Icons.videocam_rounded,
+                        icon: AkarIconName.video,
                         label: '+ Video',
                         onTap: _addVideo,
                       );
@@ -484,9 +493,13 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                     decoration: InputDecoration(
                       hintText: 'Masukkan nama penerima...',
                       hintStyle: TextStyle(color: colors.textMuted),
-                      prefixIcon: Icon(
-                        Icons.person_outline_rounded,
-                        color: colors.primary,
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: AkarSvgIcon(
+                          AkarIconName.person,
+                          color: colors.primary,
+                          size: 20,
+                        ),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -514,9 +527,13 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                     decoration: InputDecoration(
                       hintText: 'Masukkan 16 digit NIK...',
                       hintStyle: TextStyle(color: colors.textMuted),
-                      prefixIcon: Icon(
-                        Icons.badge_outlined,
-                        color: colors.primary,
+                      prefixIcon: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: AkarSvgIcon(
+                          AkarIconName.idCard,
+                          color: colors.primary,
+                          size: 20,
+                        ),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -542,9 +559,13 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
                   decoration: InputDecoration(
                     hintText: 'Tambahkan catatan laporan (opsional)...',
                     hintStyle: TextStyle(color: colors.textMuted),
-                    prefixIcon: Icon(
-                      Icons.note_alt_outlined,
-                      color: colors.primary,
+                    prefixIcon: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: AkarSvgIcon(
+                        AkarIconName.edit,
+                        color: colors.primary,
+                        size: 20,
+                      ),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),

@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/member_chat/presentation/models/member_chat_models.dart';
@@ -114,7 +115,11 @@ class _MemberChatRoomPageState extends State<MemberChatRoomPage> {
                 const SizedBox(height: 8),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  leading: Icon(Icons.reply_rounded, color: colors.primaryDark),
+                  leading: AkarSvgIcon(
+                    AkarIconName.chat,
+                    color: colors.primaryDark,
+                    size: 20,
+                  ),
                   title: Text(
                     'Balas Pesan',
                     style: AppTextStyles.bodyMedium.copyWith(
@@ -137,9 +142,10 @@ class _MemberChatRoomPageState extends State<MemberChatRoomPage> {
                 if (message.isMe)
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    leading: Icon(
-                      Icons.delete_outline_rounded,
+                    leading: AkarSvgIcon(
+                      AkarIconName.delete,
                       color: colors.error,
+                      size: 20,
                     ),
                     title: Text(
                       'Hapus Pesan',
@@ -199,8 +205,9 @@ class _MemberChatRoomPageState extends State<MemberChatRoomPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.chat_bubble_outline_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.chat,
+                      style: AkarIconStyle.bulk,
                       size: 48,
                       color: colors.textHint,
                     ),
@@ -283,7 +290,7 @@ class _MemberChatRoomPageState extends State<MemberChatRoomPage> {
             actions: [
               AppBarCircleButton(
                 onPressed: () => _showRoomInfoSheet(room),
-                icon: Icons.info_outline_rounded,
+                icon: AkarIconName.info,
                 tooltip: room.isGroup ? 'Info grup' : 'Info anggota',
               ),
             ],
@@ -509,8 +516,8 @@ class _ChatMessageBubble extends StatelessWidget {
                       ),
                       if (isMe && !message.isDeleted) ...[
                         const SizedBox(width: 4),
-                        Icon(
-                          Icons.done_all_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.check,
                           size: 14,
                           color: metaColor,
                         ),
@@ -602,8 +609,8 @@ class _ChatComposerBar extends StatelessWidget {
                       IconButton(
                         tooltip: 'Batalkan balasan',
                         onPressed: onCancelReply,
-                        icon: Icon(
-                          Icons.close_rounded,
+                        icon: AkarSvgIcon(
+                          AkarIconName.close,
                           size: 18,
                           color: colors.textMuted,
                         ),
@@ -670,7 +677,17 @@ class _ChatComposerBar extends StatelessWidget {
                             : colors.textDisabled,
                         shape: const CircleBorder(),
                       ),
-                      icon: const Icon(Icons.send_rounded, size: 20),
+                      icon: AkarSvgIcon(
+                        AkarIconName.send,
+                        style: AkarIconStyle.bold,
+                        size: 20,
+                        color: hasInput
+                            ? colors.onPrimary
+                            : colors.textDisabled,
+                        cutoutColor: hasInput
+                            ? colors.primary
+                            : colors.surfaceElevated,
+                      ),
                     ),
                   ),
                 ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:akar/core/services/gps_calibration_helper.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +16,6 @@ typedef AddressResolver = Future<String?> Function(
   double longitude,
 );
 
-/// Bottom sheet interaktif untuk mengunci ulang sinyal satelit GPS dan mengirim posisi akurat.
 class GpsCalibrationSheet extends StatefulWidget {
   final Stream<GpsCalibrationProgress> Function()? calibrationStreamFactory;
   final Future<bool> Function()? openLocationSettings;
@@ -299,8 +299,8 @@ class _GpsCalibrationSheetState extends State<GpsCalibrationSheet> {
                         color: colors.primaryLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.my_location_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.gps,
                         color: colors.primary,
                         size: 22,
                       ),
@@ -341,8 +341,8 @@ class _GpsCalibrationSheetState extends State<GpsCalibrationSheet> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.warning_amber_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.warning,
                           color: colors.warningDark,
                           size: 20,
                         ),
@@ -376,8 +376,8 @@ class _GpsCalibrationSheetState extends State<GpsCalibrationSheet> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.info_outline_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.info,
                         size: 18,
                         color: colors.info,
                       ),
@@ -410,7 +410,11 @@ class _GpsCalibrationSheetState extends State<GpsCalibrationSheet> {
                 else ...[
                   ElevatedButton.icon(
                     onPressed: _startCalibration,
-                    icon: const Icon(Icons.gps_fixed_rounded, size: 18),
+                    icon: AkarSvgIcon(
+                      AkarIconName.gps,
+                      size: 18,
+                      color: colors.onPrimary,
+                    ),
                     label: Text(
                       progress == null
                           ? 'Mulai Kalibrasi GPS'
@@ -560,12 +564,12 @@ class _GpsCalibrationSheetState extends State<GpsCalibrationSheet> {
                   ),
                 )
               else
-                Icon(
-                  isSuccess
-                      ? Icons.check_circle_rounded
-                      : Icons.error_outline_rounded,
+                AkarSvgIcon(
+                  isSuccess ? AkarIconName.checkCircle : AkarIconName.error,
+                  style: isSuccess ? AkarIconStyle.bold : AkarIconStyle.outline,
                   size: 20,
                   color: fgColor,
+                  cutoutColor: bgColor,
                 ),
               const SizedBox(width: 10),
               Expanded(

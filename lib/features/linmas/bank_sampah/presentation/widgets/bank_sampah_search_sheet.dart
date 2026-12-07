@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_location_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 
@@ -108,8 +109,8 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                           color: colors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(
-                          Icons.recycling_rounded,
+                        child: AkarSvgIcon(
+                          AkarIconName.delete,
                           color: colors.primary,
                           size: 22,
                         ),
@@ -125,7 +126,11 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                         ),
                       ),
                       IconButton(
-                        icon: Icon(Icons.close, color: colors.textSecondary),
+                        icon: AkarSvgIcon(
+                          AkarIconName.close,
+                          color: colors.textSecondary,
+                          size: 24,
+                        ),
                         onPressed: () => Navigator.pop(context),
                       ),
                     ],
@@ -158,14 +163,18 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                         hintStyle: AppTextStyles.bodyMedium.copyWith(
                           color: colors.textHint,
                         ),
-                        prefixIcon: Icon(
-                          Icons.search_rounded,
-                          color: colors.textMuted,
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: AkarSvgIcon(
+                            AkarIconName.search,
+                            color: colors.textMuted,
+                            size: 20,
+                          ),
                         ),
                         suffixIcon: _searchQuery.isNotEmpty
                             ? IconButton(
-                                icon: Icon(
-                                  Icons.clear,
+                                icon: AkarSvgIcon(
+                                  AkarIconName.close,
                                   size: 18,
                                   color: colors.textMuted,
                                 ),
@@ -198,8 +207,9 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Icons.location_off_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.gpsOff,
+                                style: AkarIconStyle.bulk,
                                 size: 48,
                                 color: colors.textHint,
                               ),
@@ -285,8 +295,8 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                               ),
-                                              child: Icon(
-                                                Icons.account_balance_rounded,
+                                              child: AkarSvgIcon(
+                                                AkarIconName.bank,
                                                 color: isAllSelected
                                                     ? colors.primary
                                                     : colors.textSecondary,
@@ -323,9 +333,11 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                                               ),
                                             ),
                                             if (isAllSelected)
-                                              Icon(
-                                                Icons.check_circle_rounded,
+                                              AkarSvgIcon(
+                                                AkarIconName.checkCircle,
+                                                style: AkarIconStyle.bold,
                                                 color: colors.primary,
+                                                cutoutColor: colors.primaryLight,
                                                 size: 20,
                                               ),
                                           ],
@@ -417,9 +429,9 @@ class _BankSampahSearchSheetState extends State<BankSampahSearchSheet> {
                                                           mainAxisSize:
                                                               MainAxisSize.min,
                                                           children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .near_me_rounded,
+                                                            AkarSvgIcon(
+                                                              AkarIconName
+                                                                  .navigation,
                                                               size: 11,
                                                               color:
                                                                   colors.info,

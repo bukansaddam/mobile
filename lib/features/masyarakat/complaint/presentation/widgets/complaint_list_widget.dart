@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,7 +64,7 @@ class _ComplaintEmptyState extends StatelessWidget {
     final colors = context.appColors;
     final iconBgColor = isError ? colors.errorLight : colors.primaryLight;
     final iconColor = isError ? colors.error : colors.primaryDark;
-    final icon = isError ? Icons.cloud_off_rounded : Icons.post_add_rounded;
+    final icon = isError ? AkarIconName.cloudOff : AkarIconName.clipboard;
     final title = isError
         ? 'Gagal Memuat Pengaduan'
         : 'Belum Ada Pengaduan Saya';
@@ -85,11 +86,17 @@ class _ComplaintEmptyState extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: iconBgColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 24, color: iconColor),
+            child: AkarSvgIcon(
+              icon,
+              style: AkarIconStyle.bulk,
+              size: 24,
+              color: iconColor,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -113,7 +120,11 @@ class _ComplaintEmptyState extends StatelessWidget {
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: onRefreshTap,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
+              icon: AkarSvgIcon(
+                AkarIconName.refresh,
+                color: colors.primaryDark,
+                size: 18,
+              ),
               label: const Text('Coba Lagi'),
               style: _outlinedActionStyle(colors),
             ),
@@ -190,11 +201,16 @@ class _ComplaintCard extends StatelessWidget {
             Container(
               width: 42,
               height: 42,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colors.surfaceElevated,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(item.icon, color: colors.textMuted, size: 22),
+              child: AkarSvgIcon(
+                item.icon,
+                color: colors.textMuted,
+                size: 22,
+              ),
             ),
 
             const SizedBox(width: 12),

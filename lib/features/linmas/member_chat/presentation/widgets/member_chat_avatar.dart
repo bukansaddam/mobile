@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemberChatAvatar extends StatelessWidget {
@@ -40,9 +41,11 @@ class MemberChatAvatar extends StatelessWidget {
             ),
             alignment: Alignment.center,
             child: isGroup
-                ? Icon(
-                    Icons.groups_rounded,
+                ? AkarSvgIcon(
+                    AkarIconName.groups,
+                    style: AkarIconStyle.bold,
                     color: fgColor,
+                    cutoutColor: bgColor,
                     size: size * 0.5,
                   )
                 : Text(

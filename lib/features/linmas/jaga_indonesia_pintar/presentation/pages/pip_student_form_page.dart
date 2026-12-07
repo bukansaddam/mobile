@@ -188,7 +188,7 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
           'Pastikan identitas anak, data sekolah, dan dokumen wajib sudah sesuai dokumen asli. Data masih dapat diperbarui sebelum Surat Keputusan (SK) terbit.',
       confirmText: _isEditing ? 'Ya, Simpan' : 'Ya, Kirim',
       cancelText: 'Periksa Lagi',
-      icon: Icons.send_rounded,
+      icon: AkarIconName.send,
       customContent: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

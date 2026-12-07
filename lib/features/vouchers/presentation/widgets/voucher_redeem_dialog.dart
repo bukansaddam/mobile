@@ -1,9 +1,9 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/features/vouchers/presentation/models/voucher_catalog_models.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Floating dialog konfirmasi penukaran poin ke voucher katalog terpilih.
 class VoucherRedeemDialog extends StatefulWidget {
   final int currentPoints;
   final VoucherCatalogItem catalogItem;
@@ -59,7 +59,7 @@ class _VoucherRedeemDialogState extends State<VoucherRedeemDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           RosetteBadge(
-            icon: Icons.redeem_rounded,
+            icon: AkarIconName.award,
             badgeColor: colors.primaryLight,
             iconColor: colors.primary,
           ),

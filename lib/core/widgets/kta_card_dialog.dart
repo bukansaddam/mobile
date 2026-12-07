@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/theme/app_colors.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
@@ -141,7 +143,13 @@ class _KtaCardModalState extends State<KtaCardModal> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Icon(Icons.badge_rounded, color: colors.primary, size: 24),
+              AkarSvgIcon(
+                AkarIconName.idCard,
+                style: AkarIconStyle.bold,
+                color: colors.primary,
+                cutoutColor: colors.background,
+                size: 24,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -155,7 +163,11 @@ class _KtaCardModalState extends State<KtaCardModal> {
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.close, color: colors.textMuted),
+                icon: AkarSvgIcon(
+                  AkarIconName.close,
+                  size: 20,
+                  color: colors.textMuted,
+                ),
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -195,9 +207,11 @@ class _KtaCardModalState extends State<KtaCardModal> {
                             color: ktaBadgeBg,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.security_rounded,
+                          child: const AkarSvgIcon(
+                            AkarIconName.shield,
+                            style: AkarIconStyle.bold,
                             color: Colors.white, // media-overlay
+                            cutoutColor: AppColors.primaryDark,
                             size: 18,
                           ),
                         ),
@@ -404,10 +418,12 @@ class _KtaCardModalState extends State<KtaCardModal> {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.qr_code_2_rounded,
+                                AkarSvgIcon(
+                                  AkarIconName.qrCode,
+                                  style: AkarIconStyle.bold,
                                   size: 22,
                                   color: Color(0xFF114C30), // media-overlay
+                                  cutoutColor: Colors.white, // media-overlay
                                 ),
                                 SizedBox(width: 4),
                                 Text(

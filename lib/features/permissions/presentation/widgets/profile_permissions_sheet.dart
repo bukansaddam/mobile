@@ -1,6 +1,7 @@
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/permissions/data/services/app_permission_service.dart';
 import 'package:akar/features/permissions/domain/entities/app_permission_type.dart';
 import 'package:akar/features/permissions/domain/entities/permission_step_status.dart';
@@ -8,7 +9,6 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:geolocator/geolocator.dart';
 
-/// Bottom sheet daftar status izin aplikasi dan kesehatan GPS perangkat di layar Profil.
 class ProfilePermissionsSheet extends StatefulWidget {
   final bool isOfficer;
   final AppPermissionService? permissionService;
@@ -215,18 +215,18 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
     await (widget.openLocationSettings ?? Geolocator.openLocationSettings)();
   }
 
-  IconData _iconFor(AppPermissionType type) {
+  AkarIconName _iconFor(AppPermissionType type) {
     switch (type) {
       case AppPermissionType.locationWhenInUse:
-        return Icons.location_on_outlined;
+        return AkarIconName.mapPin;
       case AppPermissionType.locationAlways:
-        return Icons.my_location_rounded;
+        return AkarIconName.gps;
       case AppPermissionType.camera:
-        return Icons.camera_alt_outlined;
+        return AkarIconName.camera;
       case AppPermissionType.microphone:
-        return Icons.mic_none_rounded;
+        return AkarIconName.mic;
       case AppPermissionType.notification:
-        return Icons.notifications_none_rounded;
+        return AkarIconName.notification;
     }
   }
 
@@ -280,8 +280,8 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
                         color: colors.primaryLight,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.verified_user_outlined,
+                      child: AkarSvgIcon(
+                        AkarIconName.shield,
                         color: colors.primary,
                         size: 22,
                       ),
@@ -408,8 +408,8 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
                         _buildDeviceRow(
                           context,
                           icon: _locationServiceEnabled
-                              ? Icons.gps_fixed_rounded
-                              : Icons.gps_off_rounded,
+                              ? AkarIconName.gps
+                              : AkarIconName.gpsOff,
                           title: 'Layanan Lokasi (GPS)',
                           subtitle: _locationServiceEnabled
                               ? 'Aktif di perangkat'
@@ -428,8 +428,8 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
                           _buildDeviceRow(
                             context,
                             icon: hasReducedAccuracy
-                                ? Icons.blur_on_rounded
-                                : Icons.track_changes_rounded,
+                                ? AkarIconName.gpsOff
+                                : AkarIconName.navigation,
                             title: 'Akurasi Lokasi',
                             subtitle: hasReducedAccuracy
                                 ? 'Mode Lokasi Perkiraan aktif. Ubah ke Lokasi Presisi di Pengaturan Aplikasi.'
@@ -504,7 +504,7 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
 
   Widget _buildDeviceRow(
     BuildContext context, {
-    required IconData icon,
+    required AkarIconName icon,
     required String title,
     required String subtitle,
     required bool isHealthy,
@@ -516,7 +516,7 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(
+        AkarSvgIcon(
           icon,
           size: 20,
           color: isHealthy ? colors.success : colors.warningDark,
@@ -585,7 +585,7 @@ class _ProfilePermissionsSheetState extends State<ProfilePermissionsSheet>
               color: isGranted ? colors.successLight : colors.warningLight,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
+            child: AkarSvgIcon(
               _iconFor(spec.type),
               size: 18,
               color: isGranted ? colors.success : colors.warningDark,

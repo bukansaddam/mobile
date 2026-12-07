@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/error_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Utility untuk menampilkan feedback non-blocking (SnackBar/Toast)
@@ -7,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 class AppToast {
   AppToast._();
 
-  /// Menampilkan toast sukses ringan (non-blocking)
   static void showSuccess(
     BuildContext context, {
     required String message,
@@ -23,12 +23,11 @@ class AppToast {
       borderColor: colors.isDark
           ? colors.success.withValues(alpha: 0.45)
           : null,
-      icon: Icons.check_circle_rounded,
+      icon: AkarIconName.checkCircle,
       duration: duration,
     );
   }
 
-  /// Menampilkan toast error / kegagalan ringan (non-blocking)
   static void showError(
     BuildContext context, {
     required String message,
@@ -44,12 +43,11 @@ class AppToast {
       foregroundColor: colors.isDark ? colors.textPrimary : colors.onErrorSolid,
       iconColor: colors.isDark ? colors.error : colors.onErrorSolid,
       borderColor: colors.isDark ? colors.error.withValues(alpha: 0.45) : null,
-      icon: Icons.error_rounded,
+      icon: AkarIconName.error,
       duration: duration,
     );
   }
 
-  /// Menampilkan toast peringatan (non-blocking)
   static void showWarning(
     BuildContext context, {
     required String message,
@@ -65,12 +63,11 @@ class AppToast {
       borderColor: colors.isDark
           ? colors.warning.withValues(alpha: 0.45)
           : null,
-      icon: Icons.warning_rounded,
+      icon: AkarIconName.warning,
       duration: duration,
     );
   }
 
-  /// Menampilkan toast info (non-blocking)
   static void showInfo(
     BuildContext context, {
     required String message,
@@ -86,7 +83,7 @@ class AppToast {
       foregroundColor: colors.isDark ? colors.textPrimary : colors.onSecondary,
       iconColor: colors.isDark ? colors.info : colors.onSecondary,
       borderColor: colors.isDark ? colors.borderStrong : null,
-      icon: Icons.info_rounded,
+      icon: AkarIconName.info,
       duration: duration,
     );
   }
@@ -98,7 +95,7 @@ class AppToast {
     required Color foregroundColor,
     required Color iconColor,
     Color? borderColor,
-    required IconData icon,
+    required AkarIconName icon,
     required Duration duration,
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -110,7 +107,13 @@ class AppToast {
       SnackBar(
         content: Row(
           children: [
-            Icon(icon, color: iconColor, size: 20),
+            AkarSvgIcon(
+              icon,
+              style: AkarIconStyle.bold,
+              color: iconColor,
+              cutoutColor: backgroundColor,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

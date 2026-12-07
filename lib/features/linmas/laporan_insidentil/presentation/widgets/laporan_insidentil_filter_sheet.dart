@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -85,7 +86,11 @@ class LaporanInsidentilFilterSheet extends HookWidget {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, color: colors.textPrimary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textPrimary,
+                      size: 22,
+                    ),
                   ),
                 ],
               ),

@@ -1,8 +1,8 @@
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Displays the transparent brand emblem inside a clean rounded badge.
 class AppLogoBadge extends StatelessWidget {
   final double size;
   final double borderRadius;
@@ -68,8 +68,9 @@ class AppLogoBadge extends StatelessWidget {
           filterQuality: FilterQuality.high,
           semanticLabel: semanticLabel,
           errorBuilder: (context, error, stackTrace) {
-            return Icon(
-              Icons.shield_rounded,
+            return AkarSvgIcon(
+              AkarIconName.shield,
+              style: AkarIconStyle.bulk,
               color: colors.primary,
               size: fallbackIconSize,
             );

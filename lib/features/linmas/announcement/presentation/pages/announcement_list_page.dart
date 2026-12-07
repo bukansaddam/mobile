@@ -1,5 +1,6 @@
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_bloc.dart';
@@ -17,7 +18,7 @@ Widget _buildListImage(BuildContext context, String path) {
       width: 52,
       height: 52,
       fit: BoxFit.cover,
-      errorIcon: Icons.campaign_outlined,
+      errorIcon: AkarIconName.campaign,
       backgroundColor: colors.primaryLight,
     );
   }
@@ -31,8 +32,13 @@ Widget _buildListImage(BuildContext context, String path) {
     errorBuilder: (context, error, stackTrace) => Container(
       width: 52,
       height: 52,
+      alignment: Alignment.center,
       color: colors.primaryLight,
-      child: Icon(Icons.campaign_outlined, color: colors.primary, size: 24),
+      child: AkarSvgIcon(
+        AkarIconName.campaign,
+        color: colors.primary,
+        size: 24,
+      ),
     ),
   );
 }
@@ -120,8 +126,9 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.error_outline_rounded,
+                    AkarSvgIcon(
+                      AkarIconName.error,
+                      style: AkarIconStyle.bulk,
                       size: 48,
                       color: colors.error,
                     ),
@@ -149,7 +156,11 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      icon: AkarSvgIcon(
+                        AkarIconName.refresh,
+                        size: 18,
+                        color: colors.onPrimary,
+                      ),
                       label: const Text('Coba Lagi'),
                     ),
                   ],
@@ -171,8 +182,9 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.campaign_outlined,
+                          AkarSvgIcon(
+                            AkarIconName.campaign,
+                            style: AkarIconStyle.bulk,
                             size: 48,
                             color: colors.textHint,
                           ),
@@ -258,12 +270,13 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                           : Container(
                               width: 52,
                               height: 52,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: colors.primaryLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(
-                                Icons.campaign_outlined,
+                              child: AkarSvgIcon(
+                                AkarIconName.campaign,
                                 color: colors.primary,
                                 size: 24,
                               ),
@@ -297,8 +310,8 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                             Row(
                               children: [
                                 if (item.date.isNotEmpty) ...[
-                                  Icon(
-                                    Icons.access_time_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.clock,
                                     size: 11,
                                     color: colors.textSecondary,
                                   ),
@@ -317,8 +330,8 @@ class _AnnouncementListViewState extends State<AnnouncementListView> {
                           ],
                         ),
                       ),
-                      trailing: Icon(
-                        Icons.chevron_right_rounded,
+                      trailing: AkarSvgIcon(
+                        AkarIconName.chevronRight,
                         color: colors.textHint,
                         size: 20,
                       ),

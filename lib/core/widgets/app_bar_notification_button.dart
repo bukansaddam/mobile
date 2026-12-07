@@ -1,3 +1,4 @@
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_bar_notification_badge.dart';
 import 'package:akar/features/notifications/presentation/bloc/notification_bloc/notification_bloc.dart';
@@ -37,7 +38,7 @@ class AppBarNotificationButton extends StatelessWidget {
           children: [
             AppBarCircleButton(
               onPressed: onPressed,
-              icon: Icons.notifications_none_rounded,
+              icon: AkarIconName.notification,
               tooltip: 'Notifikasi',
             ),
             if (overrideCount != null)

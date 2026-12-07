@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -102,7 +103,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             ),
             const SizedBox(height: 8),
             ListTile(
-              leading: Icon(Icons.add_a_photo_rounded, color: colors.primary),
+              leading: AkarSvgIcon(
+                AkarIconName.camera,
+                color: colors.primary,
+                size: 22,
+              ),
               title: Text(
                 'Ambil Foto',
                 style: TextStyle(color: colors.textPrimary),
@@ -110,7 +115,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
               onTap: () => Navigator.pop(sheetContext, false),
             ),
             ListTile(
-              leading: Icon(Icons.videocam_rounded, color: colors.primary),
+              leading: AkarSvgIcon(
+                AkarIconName.video,
+                color: colors.primary,
+                size: 22,
+              ),
               title: Text(
                 'Ambil Video (Maksimal 1 Menit)',
                 style: TextStyle(color: colors.textPrimary),
@@ -164,7 +173,7 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             title: 'Detail Kegiatan',
             actions: [
               AppBarCircleButton(
-                icon: Icons.info_outline_rounded,
+                icon: AkarIconName.info,
                 iconColor: colors.primaryDark,
                 tooltip: 'Informasi Ringkasan Kegiatan',
                 onPressed: () => ActivationDetailModal.show(context, activity),
@@ -284,7 +293,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(activity.category.icon, size: 14, color: categoryColor),
+                  AkarSvgIcon(
+                    activity.category.icon,
+                    size: 14,
+                    color: categoryColor,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     activity.category.label,
@@ -340,8 +353,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.play_circle_outline_rounded,
+                AkarSvgIcon(
+                  AkarIconName.play,
                   size: 15,
                   color: colors.textMuted,
                 ),
@@ -357,7 +370,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             ),
             Row(
               children: [
-                Icon(Icons.flag_outlined, size: 15, color: colors.textMuted),
+                AkarSvgIcon(
+                  AkarIconName.calendar,
+                  size: 15,
+                  color: colors.textMuted,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   endDateStr,
@@ -406,7 +423,6 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
 
     bool launched = false;
 
-    // 1. Try WhatsApp App directly
     try {
       if (await canLaunchUrl(appUri)) {
         launched = await launchUrl(
@@ -416,7 +432,6 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
       }
     } catch (_) {}
 
-    // 2. Try wa.me in external browser
     if (!launched) {
       try {
         launched = await launchUrl(
@@ -426,7 +441,6 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
       } catch (_) {}
     }
 
-    // 3. Try platform default browser fallback
     if (!launched) {
       try {
         launched = await launchUrl(webUri, mode: LaunchMode.platformDefault);
@@ -466,9 +480,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             CircleAvatar(
               radius: 20,
               backgroundColor: colors.primary.withValues(alpha: 0.15),
-              child: Icon(
-                Icons.person_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.person,
+                style: AkarIconStyle.bold,
                 color: colors.primary,
+                cutoutColor: colors.primaryLight,
                 size: 22,
               ),
             ),
@@ -519,10 +535,12 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.chat_bubble_rounded,
+                                AkarSvgIcon(
+                                  AkarIconName.chat,
+                                  style: AkarIconStyle.bold,
                                   size: 10,
                                   color: colors.emerald,
+                                  cutoutColor: colors.surface,
                                 ),
                                 const SizedBox(width: 3),
                                 Text(
@@ -565,7 +583,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.location_on_rounded, color: colors.primary, size: 20),
+            AkarSvgIcon(
+              AkarIconName.mapPin,
+              color: colors.primary,
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -635,7 +657,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             padding: const EdgeInsets.only(top: 8),
             child: Row(
               children: [
-                Icon(Icons.cloud_off_rounded, size: 14, color: colors.warning),
+                AkarSvgIcon(
+                  AkarIconName.cloudOff,
+                  size: 14,
+                  color: colors.warning,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   '${pendingReports.length} laporan belum terkirim',
@@ -672,8 +698,9 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
             ),
             child: Column(
               children: [
-                Icon(
-                  Icons.photo_library_outlined,
+                AkarSvgIcon(
+                  AkarIconName.gallery,
+                  style: AkarIconStyle.bulk,
                   size: 48,
                   color: colors.textHint,
                 ),
@@ -760,9 +787,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                             ? Container(
                                 color: mediaBg,
                                 child: const Center(
-                                  child: Icon(
-                                    Icons.play_circle_fill_rounded,
+                                  child: AkarSvgIcon(
+                                    AkarIconName.play,
+                                    style: AkarIconStyle.bold,
                                     color: mediaFg,
+                                    cutoutColor: mediaBg,
                                     size: 36,
                                   ),
                                 ),
@@ -774,9 +803,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                                 errorBuilder: (context, error, stackTrace) =>
                                     Container(
                                       color: colors.border,
-                                      child: Icon(
-                                        Icons.broken_image_rounded,
+                                      alignment: Alignment.center,
+                                      child: AkarSvgIcon(
+                                        AkarIconName.brokenImage,
                                         color: colors.textMuted,
+                                        size: 24,
                                       ),
                                     ),
                               ),
@@ -906,8 +937,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
-                              child: Icon(
-                                Icons.delete_outline_rounded,
+                              child: AkarSvgIcon(
+                                AkarIconName.delete,
                                 size: 16,
                                 color: colors.error,
                               ),
@@ -938,7 +969,7 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
       confirmText: 'Hapus',
       cancelText: 'Batal',
       isDestructive: true,
-      icon: Icons.delete_outline_rounded,
+      icon: AkarIconName.delete,
     );
 
     if (confirmed && mounted) {
@@ -1007,9 +1038,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.play_circle_fill_rounded,
+                              AkarSvgIcon(
+                                AkarIconName.play,
+                                style: AkarIconStyle.bold,
                                 color: mediaFg,
+                                cutoutColor: mediaBg,
                                 size: 48,
                               ),
                               SizedBox(height: 6),
@@ -1042,9 +1075,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(
                           color: colors.border,
-                          child: Icon(
-                            Icons.broken_image_rounded,
+                          alignment: Alignment.center,
+                          child: AkarSvgIcon(
+                            AkarIconName.brokenImage,
                             color: colors.textMuted,
+                            size: 24,
                           ),
                         ),
                       ),
@@ -1128,9 +1163,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                             : Container(
                                 color: mediaBg,
                                 child: const Center(
-                                  child: Icon(
-                                    Icons.play_circle_fill_rounded,
+                                  child: AkarSvgIcon(
+                                    AkarIconName.play,
+                                    style: AkarIconStyle.bold,
                                     color: mediaFg,
+                                    cutoutColor: mediaBg,
                                     size: 36,
                                   ),
                                 ),
@@ -1151,8 +1188,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
-                                  Icons.photo_library_rounded,
+                                const AkarSvgIcon(
+                                  AkarIconName.gallery,
                                   size: 10,
                                   color: mediaFg,
                                 ),
@@ -1186,8 +1223,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
-                                  Icons.my_location_rounded,
+                                const AkarSvgIcon(
+                                  AkarIconName.gps,
                                   size: 10,
                                   color: mediaFg,
                                 ),
@@ -1229,10 +1266,12 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                               ),
                               child: const Row(
                                 children: [
-                                  Icon(
-                                    Icons.play_arrow_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.play,
+                                    style: AkarIconStyle.bold,
                                     size: 10,
                                     color: mediaFg,
+                                    cutoutColor: mediaBg,
                                   ),
                                   SizedBox(width: 3),
                                   Text(
@@ -1311,7 +1350,7 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
         height: height,
         fit: fit,
         httpHeaders: _apiAuthHeaders(pathOrUrl),
-        errorIcon: Icons.broken_image_rounded,
+        errorIcon: AkarIconName.brokenImage,
         backgroundColor: colors.border,
       );
     } else {
@@ -1328,7 +1367,12 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
         fit: fit,
         errorBuilder: (context, error, stackTrace) => Container(
           color: colors.border,
-          child: Icon(Icons.broken_image_rounded, color: colors.textMuted),
+          alignment: Alignment.center,
+          child: AkarSvgIcon(
+            AkarIconName.brokenImage,
+            color: colors.textMuted,
+            size: 24,
+          ),
         ),
       );
     }
@@ -1416,9 +1460,11 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(
-                                              Icons.play_circle_fill_rounded,
+                                            AkarSvgIcon(
+                                              AkarIconName.play,
+                                              style: AkarIconStyle.bold,
                                               color: mediaFg,
+                                              cutoutColor: mediaBg,
                                               size: 48,
                                             ),
                                             SizedBox(height: 6),
@@ -1481,10 +1527,10 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  AkarSvgIcon(
                                     isVideoIndex(selectedMediaIdx)
-                                        ? Icons.play_arrow_rounded
-                                        : Icons.fullscreen_rounded,
+                                        ? AkarIconName.play
+                                        : AkarIconName.fullscreen,
                                     color: mediaFg,
                                     size: 16,
                                   ),
@@ -1549,10 +1595,13 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                                     ? Container(
                                         width: 48,
                                         height: 48,
+                                        alignment: Alignment.center,
                                         color: mediaBg,
-                                        child: const Icon(
-                                          Icons.play_circle_fill_rounded,
+                                        child: const AkarSvgIcon(
+                                          AkarIconName.play,
+                                          style: AkarIconStyle.bold,
                                           color: mediaFg,
+                                          cutoutColor: mediaBg,
                                           size: 20,
                                         ),
                                       )

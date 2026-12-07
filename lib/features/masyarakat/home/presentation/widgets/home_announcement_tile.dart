@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/linmas/announcement/domain/entities/announcement_entity.dart';
 
@@ -48,15 +49,16 @@ class HomeAnnouncementTile extends StatelessWidget {
                           width: 52,
                           height: 52,
                           fit: BoxFit.cover,
-                          errorIcon: Icons.campaign_outlined,
+                          errorIcon: AkarIconName.campaign,
                           backgroundColor: colors.primaryLight,
                         )
                       : Container(
                           width: 52,
                           height: 52,
+                          alignment: Alignment.center,
                           color: colors.primaryLight,
-                          child: Icon(
-                            Icons.campaign_outlined,
+                          child: AkarSvgIcon(
+                            AkarIconName.campaign,
                             color: colors.primary,
                             size: 24,
                           ),
@@ -94,8 +96,8 @@ class HomeAnnouncementTile extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Icon(
-                              Icons.access_time_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.clock,
                               size: 11,
                               color: colors.textSecondary,
                             ),
@@ -114,8 +116,8 @@ class HomeAnnouncementTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
+                AkarSvgIcon(
+                  AkarIconName.chevronRight,
                   color: colors.textHint,
                   size: 20,
                 ),

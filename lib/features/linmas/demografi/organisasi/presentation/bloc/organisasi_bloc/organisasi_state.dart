@@ -1,12 +1,12 @@
 part of 'organisasi_bloc.dart';
 
 enum OrganisasiSortOption {
-  terbaru('Terbaru', Icons.schedule_rounded),
-  namaAz('Nama (A - Z)', Icons.sort_by_alpha_rounded),
-  namaZa('Nama (Z - A)', Icons.sort_by_alpha_rounded);
+  terbaru('Terbaru', AkarIconName.clock),
+  namaAz('Nama (A - Z)', AkarIconName.sort),
+  namaZa('Nama (Z - A)', AkarIconName.sort);
 
   final String label;
-  final IconData icon;
+  final AkarIconName icon;
 
   const OrganisasiSortOption(this.label, this.icon);
 }

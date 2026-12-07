@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,9 +73,10 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: Icon(
-                          Icons.chevron_left_rounded,
+                        icon: AkarSvgIcon(
+                          AkarIconName.arrowBack,
                           color: colors.textPrimary,
+                          size: 20,
                         ),
                         onPressed: tempYear > 2020
                             ? () {
@@ -92,9 +94,10 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                         ),
                       ),
                       IconButton(
-                        icon: Icon(
-                          Icons.chevron_right_rounded,
+                        icon: AkarSvgIcon(
+                          AkarIconName.chevronRight,
                           color: colors.textPrimary,
+                          size: 20,
                         ),
                         onPressed: tempYear < now.year
                             ? () {
@@ -367,8 +370,8 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                   color: colors.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.recycling_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.sync,
                   color: colors.primary,
                   size: 20,
                 ),
@@ -408,8 +411,8 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
+                  AkarSvgIcon(
+                    AkarIconName.calendar,
                     size: 13,
                     color: colors.textSecondary,
                   ),
@@ -456,8 +459,8 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                           ),
                         ),
                         const SizedBox(width: 3),
-                        Icon(
-                          Icons.edit_calendar_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.edit,
                           size: 12,
                           color: colors.primary,
                         ),
@@ -474,7 +477,7 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                 child: _buildMetricBox(
                   title: 'Jumlah Laporan',
                   value: '$count Laporan',
-                  icon: Icons.assignment_outlined,
+                  icon: AkarIconName.clipboard,
                   iconColor: colors.info,
                   bgColor: colors.infoLight,
                 ),
@@ -484,7 +487,7 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                 child: _buildMetricBox(
                   title: 'Total Bobot',
                   value: _formatBerat(totalBerat),
-                  icon: Icons.scale_rounded,
+                  icon: AkarIconName.scale,
                   iconColor: colors.primary,
                   bgColor: colors.successLight,
                 ),
@@ -494,7 +497,7 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
                 child: _buildMetricBox(
                   title: 'Total Nilai',
                   value: _formatRupiah(totalNilai),
-                  icon: Icons.account_balance_wallet_rounded,
+                  icon: AkarIconName.wallet,
                   iconColor: colors.earth,
                   bgColor: colors.warningLight,
                 ),
@@ -549,7 +552,7 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
   Widget _buildMetricBox({
     required String title,
     required String value,
-    required IconData icon,
+    required AkarIconName icon,
     required Color iconColor,
     required Color bgColor,
   }) {
@@ -570,7 +573,7 @@ class _BankSampahAnalisisCardState extends State<BankSampahAnalisisCard> {
               color: bgColor,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 16, color: iconColor),
+            child: AkarSvgIcon(icon, size: 16, color: iconColor),
           ),
           const SizedBox(height: 8),
           Text(

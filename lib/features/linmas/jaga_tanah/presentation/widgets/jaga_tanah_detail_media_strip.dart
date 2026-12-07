@@ -5,13 +5,13 @@ import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Galeri horizontal lampiran foto & video pada detail laporan Jaga Tanah.
 class JagaTanahDetailMediaStrip extends StatelessWidget {
   final List<ComplaintAttachmentEntity> attachments;
 
@@ -122,9 +122,11 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.play_circle_fill_rounded,
+                                  const AkarSvgIcon(
+                                    AkarIconName.play,
+                                    style: AkarIconStyle.bold,
                                     color: videoOverlayFg,
+                                    cutoutColor: videoOverlayBg,
                                     size: 28,
                                   ),
                                   const SizedBox(height: 2),
@@ -147,7 +149,7 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                             height: 88,
                             fit: BoxFit.cover,
                             httpHeaders: headers,
-                            errorIcon: Icons.broken_image_rounded,
+                            errorIcon: AkarIconName.brokenImage,
                           )
                         else if (File(url).existsSync())
                           Image.file(
@@ -155,17 +157,23 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                             fit: BoxFit.cover,
                             cacheWidth: 264,
                             cacheHeight: 264,
-                            errorBuilder: (_, _, _) => Icon(
-                              Icons.broken_image_rounded,
-                              color: colors.textSecondary,
+                            errorBuilder: (_, _, _) => Center(
+                              child: AkarSvgIcon(
+                                AkarIconName.brokenImage,
+                                color: colors.textSecondary,
+                                size: 24,
+                              ),
                             ),
                           )
                         else
                           ColoredBox(
                             color: colors.surfaceElevated,
-                            child: Icon(
-                              Icons.image_outlined,
-                              color: colors.textSecondary,
+                            child: Center(
+                              child: AkarSvgIcon(
+                                AkarIconName.gallery,
+                                color: colors.textSecondary,
+                                size: 24,
+                              ),
                             ),
                           ),
                         Positioned(
@@ -177,8 +185,8 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                               color: fullscreenScrim,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.fullscreen_rounded,
+                            child: const AkarSvgIcon(
+                              AkarIconName.fullscreen,
                               color: videoOverlayFg,
                               size: 14,
                             ),

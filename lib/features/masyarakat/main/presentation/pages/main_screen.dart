@@ -1,6 +1,7 @@
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_update_dialog.dart';
 import 'package:akar/core/widgets/custom_app_bar.dart';
 import 'package:akar/features/ai_chat/presentation/widgets/ai_chat_floating_overlay.dart';
@@ -92,6 +93,7 @@ class _MasyarakatMainScreenState extends State<MasyarakatMainScreen> {
               child: Container(
                 width: 56,
                 height: 56,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primary,
                   shape: BoxShape.circle,
@@ -104,10 +106,10 @@ class _MasyarakatMainScreenState extends State<MasyarakatMainScreen> {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.add_rounded,
+                child: AkarSvgIcon(
+                  AkarIconName.add,
                   color: colors.isDark ? colors.textPrimary : colors.onPrimary,
-                  size: 32,
+                  size: 28,
                 ),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_notification_badge.dart';
 import 'package:akar/features/linmas/member_chat/presentation/models/member_chat_models.dart';
 import 'package:akar/features/linmas/member_chat/presentation/state/member_chat_mock_store.dart';
@@ -46,8 +47,8 @@ class MemberChatAppBarButton extends StatelessWidget {
                   child: Image.asset(
                     MemberChatMockStore.logoAssetPath,
                     fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.forum_outlined,
+                    errorBuilder: (context, error, stackTrace) => AkarSvgIcon(
+                      AkarIconName.chat,
                       size: 20,
                       color: colors.primaryDark,
                     ),

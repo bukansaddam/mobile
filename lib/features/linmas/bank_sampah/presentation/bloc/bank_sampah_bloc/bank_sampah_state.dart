@@ -1,14 +1,14 @@
 part of 'bank_sampah_bloc.dart';
 
 enum BankSampahSortBy {
-  date('date', 'Tanggal', Icons.calendar_today_rounded),
-  weight('weight', 'Bobot', Icons.scale_rounded),
-  price('price', 'Nilai', Icons.payments_rounded),
-  time('time', 'Waktu', Icons.schedule_rounded);
+  date('date', 'Tanggal', AkarIconName.calendar),
+  weight('weight', 'Bobot', AkarIconName.scale),
+  price('price', 'Nilai', AkarIconName.wallet),
+  time('time', 'Waktu', AkarIconName.clock);
 
   final String apiValue;
   final String label;
-  final IconData icon;
+  final AkarIconName icon;
   const BankSampahSortBy(this.apiValue, this.label, this.icon);
 
   static BankSampahSortBy fromApiValue(String? val) {
@@ -20,12 +20,12 @@ enum BankSampahSortBy {
 }
 
 enum BankSampahSortDirection {
-  desc('desc', 'Menurun', Icons.south_rounded),
-  asc('asc', 'Menaik', Icons.north_rounded);
+  desc('desc', 'Menurun', AkarIconName.chevronDown),
+  asc('asc', 'Menaik', AkarIconName.chevronUp);
 
   final String apiValue;
   final String label;
-  final IconData icon;
+  final AkarIconName icon;
   const BankSampahSortDirection(this.apiValue, this.label, this.icon);
 
   static BankSampahSortDirection fromApiValue(String? val) {
@@ -39,37 +39,37 @@ enum BankSampahSortDirection {
 enum BankSampahSortOption {
   terbaru(
     'Terbaru',
-    Icons.schedule_rounded,
+    AkarIconName.clock,
     BankSampahSortBy.date,
     BankSampahSortDirection.desc,
   ),
   terlama(
     'Terlama',
-    Icons.history_rounded,
+    AkarIconName.hourglass,
     BankSampahSortBy.date,
     BankSampahSortDirection.asc,
   ),
   bobotTerbanyak(
     'Bobot Terbanyak',
-    Icons.arrow_upward_rounded,
+    AkarIconName.chevronUp,
     BankSampahSortBy.weight,
     BankSampahSortDirection.desc,
   ),
   bobotTersedikit(
     'Bobot Tersedikit',
-    Icons.arrow_downward_rounded,
+    AkarIconName.chevronDown,
     BankSampahSortBy.weight,
     BankSampahSortDirection.asc,
   ),
   nilaiTertinggi(
     'Nilai Tertinggi',
-    Icons.payments_rounded,
+    AkarIconName.wallet,
     BankSampahSortBy.price,
     BankSampahSortDirection.desc,
   );
 
   final String label;
-  final IconData icon;
+  final AkarIconName icon;
   final BankSampahSortBy sortBy;
   final BankSampahSortDirection sortDirection;
   const BankSampahSortOption(

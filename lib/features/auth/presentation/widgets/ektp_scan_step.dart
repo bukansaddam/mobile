@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/entrance_transition.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -95,9 +96,12 @@ class _EktpPreviewCardState extends State<EktpPreviewCard>
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: colors.surfaceElevated,
-            child: Icon(
-              Icons.broken_image_outlined,
-              color: colors.textPrimary,
+            child: Center(
+              child: AkarSvgIcon(
+                AkarIconName.brokenImage,
+                size: 28,
+                color: colors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -227,10 +231,12 @@ class _MockEktpCard extends StatelessWidget {
               color: colors.borderStrong,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Icon(
-              Icons.person_outline_rounded,
-              size: 28,
-              color: colors.surfaceVariant,
+            child: Center(
+              child: AkarSvgIcon(
+                AkarIconName.person,
+                size: 28,
+                color: colors.surfaceVariant,
+              ),
             ),
           ),
         ],
@@ -373,8 +379,8 @@ class _EktpPhotoOverlay extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.verified_outlined,
+                        AkarSvgIcon(
+                          AkarIconName.checkCircle,
                           size: 14,
                           color: colors.primaryDark,
                         ),
@@ -407,7 +413,11 @@ class _EktpPhotoOverlay extends StatelessWidget {
                     backgroundColor: colors.surface,
                     foregroundColor: colors.error,
                   ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                  icon: AkarSvgIcon(
+                    AkarIconName.delete,
+                    size: 20,
+                    color: colors.error,
+                  ),
                 ),
               ),
           ],
@@ -485,13 +495,13 @@ class EktpScanStep extends StatelessWidget {
               children: [
                 _buildNote(
                   colors,
-                  Icons.info_outline_rounded,
+                  AkarIconName.info,
                   'Foto e-KTP wajib diambil untuk melanjutkan pendaftaran',
                 ),
                 const SizedBox(height: 6),
                 _buildNote(
                   colors,
-                  Icons.lock_outline_rounded,
+                  AkarIconName.lock,
                   'Data identitas Anda dienkripsi aman dan tidak dibagikan '
                   'ke pihak ketiga',
                 ),
@@ -529,7 +539,7 @@ class EktpScanStep extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.check_rounded, size: 15, color: colors.success),
+          AkarSvgIcon(AkarIconName.check, size: 15, color: colors.success),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -546,11 +556,11 @@ class EktpScanStep extends StatelessWidget {
     );
   }
 
-  Widget _buildNote(AppColorScheme colors, IconData icon, String text) {
+  Widget _buildNote(AppColorScheme colors, AkarIconName icon, String text) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: 13, color: colors.textHint),
+        AkarSvgIcon(icon, size: 13, color: colors.textHint),
         const SizedBox(width: 5),
         Flexible(
           child: Text(

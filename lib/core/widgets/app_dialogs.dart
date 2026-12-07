@@ -3,10 +3,12 @@ import 'dart:ui';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RosetteBadge extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
+  final AkarIconStyle iconStyle;
   final Color badgeColor;
   final Color iconColor;
   final double size;
@@ -15,10 +17,11 @@ class RosetteBadge extends StatelessWidget {
   const RosetteBadge({
     super.key,
     required this.icon,
+    this.iconStyle = AkarIconStyle.bold,
     required this.badgeColor,
     required this.iconColor,
     this.size = 76.0,
-    this.iconSize = 38.0,
+    this.iconSize = 36.0,
   });
 
   @override
@@ -66,7 +69,13 @@ class RosetteBadge extends StatelessWidget {
               borderRadius: BorderRadius.circular(cornerRadius),
             ),
           ),
-          Icon(icon, color: iconColor, size: iconSize),
+          AkarSvgIcon(
+            icon,
+            style: iconStyle,
+            color: iconColor,
+            cutoutColor: badgeColor,
+            size: iconSize,
+          ),
         ],
       ),
     );
@@ -85,7 +94,7 @@ class AppDialogs {
     String? secondaryButtonText,
     VoidCallback? onSecondaryPressed,
     Widget? customContent,
-    IconData badgeIcon = Icons.check_rounded,
+    AkarIconName badgeIcon = AkarIconName.check,
     Color? buttonColor,
     bool barrierDismissible = false,
     bool canPop = true,
@@ -165,7 +174,7 @@ class AppDialogs {
             : colors.onErrorSolid;
         return _AppDialogCard(
           badge: RosetteBadge(
-            icon: Icons.close_rounded,
+            icon: AkarIconName.close,
             badgeColor: colors.errorLight,
             iconColor: colors.error,
           ),
@@ -231,7 +240,7 @@ class AppDialogs {
     VoidCallback? onConfirm,
     VoidCallback? onCancel,
     bool isDestructive = false,
-    IconData? icon,
+    AkarIconName? icon,
     Widget? customContent,
     bool barrierDismissible = true,
   }) async {
@@ -245,8 +254,8 @@ class AppDialogs {
             icon:
                 icon ??
                 (isDestructive
-                    ? Icons.warning_amber_rounded
-                    : Icons.help_outline_rounded),
+                    ? AkarIconName.warning
+                    : AkarIconName.help),
             badgeColor: isDestructive ? colors.errorLight : colors.warningLight,
             iconColor: isDestructive ? colors.error : colors.warning,
           ),
@@ -296,7 +305,7 @@ class AppDialogs {
     required String message,
     String buttonText = 'Mengerti',
     VoidCallback? onPressed,
-    IconData icon = Icons.info_outline_rounded,
+    AkarIconName icon = AkarIconName.info,
     Color? buttonColor,
     Widget? customContent,
     bool barrierDismissible = false,

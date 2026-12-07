@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_card.dart';
@@ -42,7 +43,7 @@ class JagaTanahBody extends StatelessWidget {
         color: colors.primary,
         onRefresh: onRefresh,
         child: JagaTanahStatusView(
-          icon: Icons.cloud_off_rounded,
+          icon: AkarIconName.cloudOff,
           iconColor: colors.error,
           iconBackgroundColor: colors.errorLight,
           title: 'Gagal Memuat Laporan',
@@ -50,7 +51,7 @@ class JagaTanahBody extends StatelessWidget {
               state.errorMessage ??
               'Terjadi kendala saat mengambil daftar laporan Jaga Tanah.',
           actionLabel: 'Coba Lagi',
-          actionIcon: Icons.refresh_rounded,
+          actionIcon: AkarIconName.refresh,
           onAction: onRetry,
         ),
       );
@@ -81,8 +82,8 @@ class JagaTanahBody extends StatelessWidget {
         onRefresh: onRefresh,
         child: JagaTanahStatusView(
           icon: hasConstraints
-              ? Icons.search_off_rounded
-              : Icons.landscape_rounded,
+              ? AkarIconName.searchOff
+              : AkarIconName.landPin,
           iconColor: colors.primaryDark,
           iconBackgroundColor: colors.primaryLight,
           title: hasConstraints
@@ -90,7 +91,7 @@ class JagaTanahBody extends StatelessWidget {
               : 'Belum Ada Laporan Jaga Tanah',
           message: emptyMessage,
           actionLabel: actionLabel,
-          actionIcon: hasConstraints ? Icons.close_rounded : Icons.add_rounded,
+          actionIcon: hasConstraints ? AkarIconName.close : AkarIconName.add,
           onAction: () {
             if (isSearching) onResetSearch();
             if (hasFilter) onResetFilter();

@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JagaTanahFilterButton extends StatelessWidget {
@@ -37,8 +38,8 @@ class JagaTanahFilterButton extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(
-                  Icons.tune_rounded,
+                AkarSvgIcon(
+                  AkarIconName.filter,
                   color: hasActiveFilter
                       ? colors.primaryDark
                       : colors.textPrimary,

@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/ai_chat/domain/entities/ai_chat_entities.dart';
 import 'package:akar/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
@@ -15,7 +16,6 @@ import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Layar utama percakapan dengan Asisten AI Siska (mendukung multi-role Linmas & Dumas).
 class AiChatPage extends StatefulWidget {
   final bool? isOfficerOverride;
 
@@ -145,16 +145,21 @@ class _AiChatPageState extends State<AiChatPage> {
               IconButton(
                 tooltip: 'Riwayat chat',
                 onPressed: _openSessionsSheet,
-                icon: Icon(Icons.history_rounded, color: colors.textPrimary),
+                icon: AkarSvgIcon(
+                  AkarIconName.clock,
+                  color: colors.textPrimary,
+                  size: 24,
+                ),
               ),
               IconButton(
                 tooltip: 'Obrolan baru',
                 onPressed: () => context.read<AiChatBloc>().add(
                   const StartNewAiChatSessionEvent(),
                 ),
-                icon: Icon(
-                  Icons.add_comment_outlined,
+                icon: AkarSvgIcon(
+                  AkarIconName.chat,
                   color: colors.textPrimary,
+                  size: 24,
                 ),
               ),
             ],
@@ -173,10 +178,10 @@ class _AiChatPageState extends State<AiChatPage> {
                       : colors.errorLight,
                   child: Row(
                     children: [
-                      Icon(
+                      AkarSvgIcon(
                         state.isOffline
-                            ? Icons.wifi_off_rounded
-                            : Icons.info_outline_rounded,
+                            ? AkarIconName.wifiOff
+                            : AkarIconName.info,
                         size: 18,
                         color: state.isOffline
                             ? colors.warningDark

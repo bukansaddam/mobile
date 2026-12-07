@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/linmas/announcement/domain/entities/announcement_entity.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_bloc.dart';
@@ -183,8 +184,9 @@ class _PengumumanBannerSliderState extends State<PengumumanBannerSlider> {
                                       padding: const EdgeInsets.only(
                                         right: 20.0,
                                       ),
-                                      child: Icon(
-                                        Icons.campaign_rounded,
+                                      child: AkarSvgIcon(
+                                        AkarIconName.campaign,
+                                        style: AkarIconStyle.bulk,
                                         size: 100,
                                         color: overlayWhite.withValues(
                                           alpha: 0.15,
@@ -222,8 +224,8 @@ class _PengumumanBannerSliderState extends State<PengumumanBannerSlider> {
                                 if (item.date.isNotEmpty)
                                   Row(
                                     children: [
-                                      const Icon(
-                                        Icons.access_time_rounded,
+                                      const AkarSvgIcon(
+                                        AkarIconName.clock,
                                         size: 11,
                                         color: overlayWhiteMuted,
                                       ),

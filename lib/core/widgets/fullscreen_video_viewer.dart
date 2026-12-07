@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -249,9 +250,11 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
         backgroundColor: Colors.black, // media-overlay
         foregroundColor: Colors.white, // media-overlay
         leading: IconButton(
-          icon: const Icon(
-            Icons.close_rounded,
+          icon: const AkarSvgIcon(
+            AkarIconName.close,
+            style: AkarIconStyle.outline,
             color: Colors.white, // media-overlay
+            size: 24,
           ),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -298,9 +301,11 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
                       child: VideoPlayer(controller),
                     ),
                     if (!controller.value.isPlaying)
-                      const Icon(
-                        Icons.play_circle_fill_rounded,
+                      const AkarSvgIcon(
+                        AkarIconName.play,
+                        style: AkarIconStyle.bold,
                         color: Colors.white, // media-overlay
+                        cutoutColor: Colors.black, // media-overlay
                         size: 72,
                       ),
                   ],

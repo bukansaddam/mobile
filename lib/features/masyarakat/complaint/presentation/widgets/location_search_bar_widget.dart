@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 import 'package:akar/features/masyarakat/complaint/domain/entities/location_suggestion.dart';
 
@@ -57,7 +58,14 @@ class LocationSearchBarWidget extends StatelessWidget {
             decoration: InputDecoration(
               hintText: 'Cari alamat atau nama jalan...',
               hintStyle: TextStyle(color: colors.textHint, fontSize: 14),
-              prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(14),
+                child: AkarSvgIcon(
+                  AkarIconName.search,
+                  color: colors.primary,
+                  size: 20,
+                ),
+              ),
               suffixIcon: isSearching || isLoadingSuggestions
                   ? Padding(
                       padding: const EdgeInsets.all(12.0),
@@ -74,9 +82,10 @@ class LocationSearchBarWidget extends StatelessWidget {
                     )
                   : (controller.text.isNotEmpty
                         ? IconButton(
-                            icon: Icon(
-                              Icons.clear_rounded,
+                            icon: AkarSvgIcon(
+                              AkarIconName.close,
                               color: colors.textMuted,
+                              size: 20,
                             ),
                             onPressed: onClear,
                           )
@@ -131,8 +140,8 @@ class LocationSearchBarWidget extends StatelessWidget {
                         color: colors.infoLight,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.location_on_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.mapPin,
                         size: 18,
                         color: colors.primary,
                       ),

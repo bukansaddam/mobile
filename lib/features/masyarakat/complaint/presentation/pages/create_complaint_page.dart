@@ -6,6 +6,7 @@ import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -244,9 +245,10 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                               ),
                             ),
                             IconButton(
-                              icon: Icon(
-                                Icons.close_rounded,
+                              icon: AkarSvgIcon(
+                                AkarIconName.close,
                                 color: sheetColors.textMuted,
+                                size: 24,
                               ),
                               onPressed: () =>
                                   Navigator.pop(bottomSheetContext),
@@ -278,15 +280,20 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                               color: sheetColors.textHint,
                               fontSize: 14,
                             ),
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: sheetColors.primary,
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: AkarSvgIcon(
+                                AkarIconName.search,
+                                color: sheetColors.primary,
+                                size: 20,
+                              ),
                             ),
                             suffixIcon: searchController.text.isNotEmpty
                                 ? IconButton(
-                                    icon: Icon(
-                                      Icons.clear_rounded,
+                                    icon: AkarSvgIcon(
+                                      AkarIconName.close,
                                       color: sheetColors.textHint,
+                                      size: 20,
                                     ),
                                     onPressed: () {
                                       searchController.clear();
@@ -319,8 +326,9 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(
-                                        Icons.search_off_rounded,
+                                      AkarSvgIcon(
+                                        AkarIconName.searchOff,
+                                        style: AkarIconStyle.bulk,
                                         size: 48,
                                         color: sheetColors.textHint,
                                       ),
@@ -391,9 +399,12 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                                       ),
                                     ),
                                     trailing: isSelected
-                                        ? Icon(
-                                            Icons.check_circle_rounded,
+                                        ? AkarSvgIcon(
+                                            AkarIconName.checkCircle,
+                                            style: AkarIconStyle.bold,
                                             color: sheetColors.primary,
+                                            cutoutColor: sheetColors.surface,
+                                            size: 22,
                                           )
                                         : null,
                                     onTap: () {
@@ -660,7 +671,7 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Widget _buildAddTile({
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required VoidCallback onTap,
   }) {
@@ -683,7 +694,7 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: colors.textMuted, size: 26),
+                AkarSvgIcon(icon, color: colors.textMuted, size: 26),
                 const SizedBox(height: 4),
                 Text(
                   label,
@@ -746,9 +757,11 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                       child: const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.play_circle_fill_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.play,
+                            style: AkarIconStyle.bold,
                             color: Colors.white, // media-overlay
+                            cutoutColor: Color(0xFF0F172A), // media-overlay
                             size: 28,
                           ),
                           SizedBox(height: 4),
@@ -767,9 +780,12 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                       fit: BoxFit.cover,
                       cacheWidth: 300,
                       cacheHeight: 300,
-                      errorBuilder: (context, error, stackTrace) => Icon(
-                        Icons.broken_image_rounded,
-                        color: colors.textMuted,
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: AkarSvgIcon(
+                          AkarIconName.brokenImage,
+                          color: colors.textMuted,
+                          size: 24,
+                        ),
                       ),
                     ),
             ),
@@ -786,8 +802,8 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                 color: colors.errorSolid,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.close_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.close,
                 color: colors.onErrorSolid,
                 size: 14,
               ),
@@ -842,8 +858,8 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.info_outline_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.info,
                         color: colors.primary,
                         size: 22,
                       ),
@@ -879,10 +895,13 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                           color: colors.textHint,
                           fontSize: 14,
                         ),
-                        prefixIcon: Icon(
-                          Icons.category_outlined,
-                          color: colors.primary,
-                          size: 20,
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: AkarSvgIcon(
+                            AkarIconName.grid,
+                            color: colors.primary,
+                            size: 20,
+                          ),
                         ),
                         suffixIcon: _isLoadingCategories
                             ? UnconstrainedBox(
@@ -897,10 +916,13 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                                   ),
                                 ),
                               )
-                            : Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: colors.textMuted,
-                                size: 24,
+                            : Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: AkarSvgIcon(
+                                  AkarIconName.chevronDown,
+                                  color: colors.textMuted,
+                                  size: 24,
+                                ),
                               ),
                         filled: true,
                         fillColor: colors.surface,
@@ -1057,10 +1079,13 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                           color: colors.textHint,
                           fontSize: 14,
                         ),
-                        prefixIcon: Icon(
-                          Icons.location_on_outlined,
-                          color: colors.error,
-                          size: 20,
+                        prefixIcon: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: AkarSvgIcon(
+                            AkarIconName.mapPin,
+                            color: colors.error,
+                            size: 20,
+                          ),
                         ),
                         suffixIcon: _isFetchingLocation
                             ? UnconstrainedBox(
@@ -1154,13 +1179,13 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                       final tiles = <Widget>[
                         if (_attachments.length < _maxAttachments) ...[
                           _buildAddTile(
-                            icon: Icons.camera_alt_rounded,
+                            icon: AkarIconName.camera,
                             label: 'Foto',
                             onTap: _addPhoto,
                           ),
                           if (!_hasVideo)
                             _buildAddTile(
-                              icon: Icons.videocam_rounded,
+                              icon: AkarIconName.video,
                               label: 'Video',
                               onTap: _addVideo,
                             ),

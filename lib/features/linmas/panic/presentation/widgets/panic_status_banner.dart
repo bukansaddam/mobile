@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 class PanicStatusBanner extends StatelessWidget {
   final bool isEmergencyActive;
@@ -19,9 +20,9 @@ class PanicStatusBanner extends StatelessWidget {
         : colors.primary.withValues(alpha: 0.92);
     final fgColor = isEmergencyActive ? colors.onErrorSolid : colors.onPrimary;
 
-    final iconData = isEmergencyActive
-        ? Icons.emergency_rounded
-        : Icons.radar_rounded;
+    final iconName = isEmergencyActive
+        ? AkarIconName.emergency
+        : AkarIconName.radar;
 
     final statusText = isEmergencyActive
         ? 'SINYAL SOS AKTIF: Status darurat Anda sedang disiarkan ke tim terdekat!'
@@ -42,7 +43,13 @@ class PanicStatusBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(iconData, color: fgColor, size: 22),
+          AkarSvgIcon(
+            iconName,
+            style: AkarIconStyle.bold,
+            color: fgColor,
+            cutoutColor: isEmergencyActive ? colors.errorSolid : colors.primary,
+            size: 22,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

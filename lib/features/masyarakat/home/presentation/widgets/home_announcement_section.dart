@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_bloc.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_event.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_state.dart';
@@ -112,7 +113,11 @@ class HomeAnnouncementSection extends StatelessWidget {
                           const FetchBannerAnnouncements(),
                         );
                       },
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      icon: AkarSvgIcon(
+                        AkarIconName.refresh,
+                        color: colors.primary,
+                        size: 16,
+                      ),
                       label: const Text(
                         'Coba Lagi',
                         style: TextStyle(fontSize: 12),

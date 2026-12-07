@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/entrance_transition.dart';
 import 'package:akar/features/auth/presentation/widgets/feature_avatar_triad.dart';
 import 'package:akar/features/auth/presentation/widgets/indonesia_dotted_map.dart';
@@ -33,21 +34,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     FeatureHighlightItem(
       title: 'Tanggap Darurat',
       description: 'Laporkan kejadian darurat secara instan untuk respon cepat dan terkoordinasi dari petugas Aslinmas terdekat.',
-      icon: Icons.crisis_alert_rounded,
+      icon: AkarIconName.emergency,
       iconColor: colors.error,
       backgroundColor: colors.errorLight,
     ),
     FeatureHighlightItem(
       title: 'Kolaborasi Warga & Aslinmas',
       description: 'Sinergi aktif antara masyarakat dan petugas Aslinmas demi terciptanya lingkungan yang aman, tertib, dan harmonis.',
-      icon: Icons.shield_rounded,
+      icon: AkarIconName.shield,
       iconColor: colors.primary,
       backgroundColor: colors.primaryLight,
     ),
     FeatureHighlightItem(
       title: 'Pemantauan Wilayah',
       description: 'Pantau situasi pos kamling dan rute patroli keamanan lingkungan sekitar Anda secara real-time.',
-      icon: Icons.radar_rounded,
+      icon: AkarIconName.radar,
       iconColor: colors.info,
       backgroundColor: colors.infoLight,
     ),
@@ -289,7 +290,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                   ),
                                   elevation: 2,
                                 ),
-                                icon: const Icon(Icons.people_alt_rounded),
+                                icon: AkarSvgIcon(
+                                  AkarIconName.groups,
+                                  style: AkarIconStyle.bold,
+                                  size: 20,
+                                  color: colors.onPrimary,
+                                  cutoutColor: colors.primary,
+                                ),
                                 label: const Text(
                                   'Masuk sebagai Masyarakat',
                                   style: TextStyle(
@@ -322,7 +329,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                icon: const Icon(Icons.shield_rounded),
+                                icon: AkarSvgIcon(
+                                  AkarIconName.shield,
+                                  style: AkarIconStyle.bold,
+                                  size: 20,
+                                  color: colors.primary,
+                                  cutoutColor: colors.surface,
+                                ),
                                 label: const Text(
                                   'Masuk sebagai Aslinmas',
                                   style: TextStyle(

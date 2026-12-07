@@ -1,10 +1,10 @@
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Data model representing a feature highlight item.
 class FeatureHighlightItem {
   final String title;
   final String description;
-  final IconData icon;
+  final AkarIconName icon;
   final Color iconColor;
   final Color backgroundColor;
 

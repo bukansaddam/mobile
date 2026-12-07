@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/data_update/domain/entities/data_update_option_entity.dart';
 import 'package:akar/features/linmas/data_update/presentation/validators/data_update_validators.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
@@ -322,10 +323,13 @@ class _BirthDateField extends StatelessWidget {
             colors,
             hint: 'Pilih tanggal',
             errorText: errorText,
-            suffixIcon: Icon(
-              Icons.calendar_today_outlined,
-              size: 18,
-              color: colors.textSecondary,
+            suffixIcon: Padding(
+              padding: const EdgeInsets.all(14),
+              child: AkarSvgIcon(
+                AkarIconName.calendar,
+                size: 18,
+                color: colors.textSecondary,
+              ),
             ),
           ),
           validator: (_) => hasBirthDate ? null : 'Tanggal lahir wajib diisi',

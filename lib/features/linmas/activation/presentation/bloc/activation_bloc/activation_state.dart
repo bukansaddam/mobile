@@ -14,14 +14,14 @@ extension ActivationSortOptionExtension on ActivationSortOption {
     }
   }
 
-  IconData get icon {
+  AkarIconName get icon {
     switch (this) {
       case ActivationSortOption.deadlineTerdekat:
-        return Icons.alarm_rounded;
+        return AkarIconName.clock;
       case ActivationSortOption.terbaru:
-        return Icons.arrow_upward_rounded;
+        return AkarIconName.chevronUp;
       case ActivationSortOption.terlama:
-        return Icons.arrow_downward_rounded;
+        return AkarIconName.chevronDown;
     }
   }
 }

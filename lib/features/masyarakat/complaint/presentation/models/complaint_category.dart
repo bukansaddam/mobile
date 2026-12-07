@@ -1,24 +1,24 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 enum ComplaintCategory {
-  lingkungan('Lingkungan', Icons.park_rounded),
-  sosial('Sosial', Icons.people_rounded),
-  bencanaAlam('Bencana Alam', Icons.warning_amber_rounded);
+  lingkungan('Lingkungan', AkarIconName.sprout),
+  sosial('Sosial', AkarIconName.groups),
+  bencanaAlam('Bencana Alam', AkarIconName.warning);
 
   final String label;
-  final IconData icon;
+  final AkarIconName icon;
 
   const ComplaintCategory(this.label, this.icon);
 
   static List<String> get names => values.map((e) => e.label).toList();
 
-  static IconData getIconFor(String? categoryName) {
-    if (categoryName == null) return Icons.campaign_rounded;
+  static AkarIconName getIconFor(String? categoryName) {
+    if (categoryName == null) return AkarIconName.campaign;
     for (final cat in values) {
       if (cat.label.toLowerCase() == categoryName.toLowerCase()) {
         return cat.icon;
       }
     }
-    return Icons.campaign_rounded;
+    return AkarIconName.campaign;
   }
 }

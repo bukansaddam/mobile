@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/profile/presentation/widgets/officer_points_breakdown_card.dart';
 import 'package:akar/features/profile/presentation/widgets/profile_points_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,13 +68,16 @@ class ProfilePointsInfoSheet extends StatelessWidget {
                   Container(
                     width: 44,
                     height: 44,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: colors.warningLight,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.workspace_premium_rounded,
+                    child: AkarSvgIcon(
+                      AkarIconName.award,
+                      style: AkarIconStyle.bold,
                       color: colors.earth,
+                      cutoutColor: colors.warningLight,
                       size: 24,
                     ),
                   ),
@@ -128,9 +132,11 @@ class ProfilePointsInfoSheet extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        Icon(
-                          Icons.stars_rounded,
+                        AkarSvgIcon(
+                          AkarIconName.star,
+                          style: AkarIconStyle.bold,
                           color: colors.earth,
+                          cutoutColor: colors.warningLight,
                           size: 26,
                         ),
                         const SizedBox(width: 8),

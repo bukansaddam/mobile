@@ -1,10 +1,10 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/permissions/domain/entities/app_permission_type.dart';
 import 'package:akar/features/permissions/domain/entities/permission_step_status.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Sticky bottom action dock holding the primary CTA, optional refresh, and logout.
 class PermissionActionFooter extends StatelessWidget {
   final PermissionStepSpec spec;
   final PermissionStepStatus status;
@@ -99,7 +99,11 @@ class PermissionActionFooter extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: AkarSvgIcon(
+                    AkarIconName.refresh,
+                    size: 18,
+                    color: colors.primaryDark,
+                  ),
                   label: Text(
                     'Periksa Ulang Status',
                     style: AppTextStyles.labelLarge.copyWith(

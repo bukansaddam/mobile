@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bilah input pesan di bagian bawah layar chat AI dengan proteksi offline & disabled.
 class AiChatInputBar extends StatelessWidget {
   final TextEditingController controller;
   final bool canSend;
@@ -108,8 +108,8 @@ class AiChatInputBar extends StatelessWidget {
                             color: colors.primary,
                           ),
                         )
-                      : Icon(
-                          Icons.send_rounded,
+                      : AkarSvgIcon(
+                          AkarIconName.send,
                           size: 20,
                           color: canSend
                               ? colors.onPrimary

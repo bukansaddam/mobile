@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,7 +88,7 @@ class DataUpdateReviewStep extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ReviewSummaryCard(
-            icon: Icons.photo_library_outlined,
+            icon: AkarIconName.gallery,
             accentColor: colors.primaryDark,
             title: 'Dokumen & Foto',
             onEdit: () => onEditStep(0),
@@ -104,7 +105,7 @@ class DataUpdateReviewStep extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _ReviewSummaryCard(
-            icon: Icons.badge_outlined,
+            icon: AkarIconName.idCard,
             accentColor: colors.primaryDark,
             title: 'Identitas Pribadi',
             onEdit: () => onEditStep(1),
@@ -124,7 +125,7 @@ class DataUpdateReviewStep extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _ReviewSummaryCard(
-            icon: Icons.contact_phone_outlined,
+            icon: AkarIconName.phone,
             accentColor: colors.info,
             title: 'Informasi Kontak',
             onEdit: () => onEditStep(2),
@@ -135,7 +136,7 @@ class DataUpdateReviewStep extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _ReviewSummaryCard(
-            icon: Icons.home_outlined,
+            icon: AkarIconName.home,
             accentColor: colors.primaryDark,
             title: 'Wilayah & Lokasi GPS',
             onEdit: () => onEditStep(3),
@@ -149,7 +150,7 @@ class DataUpdateReviewStep extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _ReviewSummaryCard(
-            icon: Icons.verified_user_outlined,
+            icon: AkarIconName.shield,
             accentColor: colors.primaryDark,
             title: 'Informasi Keanggotaan',
             onEdit: () => onEditStep(4),
@@ -169,7 +170,7 @@ class DataUpdateReviewStep extends StatelessWidget {
 }
 
 class _ReviewSummaryCard extends StatelessWidget {
-  final IconData icon;
+  final AkarIconName icon;
   final Color accentColor;
   final String title;
   final VoidCallback onEdit;
@@ -201,7 +202,7 @@ class _ReviewSummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: accentColor),
+              AkarSvgIcon(icon, size: 16, color: accentColor),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -348,9 +349,12 @@ class _ThumbnailBox extends StatelessWidget {
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => ColoredBox(
                         color: colors.surfaceElevated,
-                        child: Icon(
-                          Icons.broken_image_outlined,
-                          color: colors.textSecondary,
+                        child: Center(
+                          child: AkarSvgIcon(
+                            AkarIconName.brokenImage,
+                            color: colors.textSecondary,
+                            size: 22,
+                          ),
                         ),
                       ),
                     )
@@ -413,8 +417,8 @@ class _DeclarationCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.gavel_rounded,
+                  AkarSvgIcon(
+                    AkarIconName.gavel,
                     size: 16,
                     color: colors.primaryDark,
                   ),
@@ -490,8 +494,8 @@ class _DeclarationCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.error_outline_rounded,
+                AkarSvgIcon(
+                  AkarIconName.error,
                   size: 16,
                   color: colors.error,
                 ),

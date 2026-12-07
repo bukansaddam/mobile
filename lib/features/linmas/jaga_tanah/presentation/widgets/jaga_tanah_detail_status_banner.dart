@@ -1,13 +1,13 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/report_point_banner_strip.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_detail_labels.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kartu ringkasan status laporan Jaga Tanah.
 class JagaTanahDetailStatusBanner extends StatelessWidget {
   final JagaTanahDetailEntity detail;
 
@@ -52,7 +52,11 @@ class JagaTanahDetailStatusBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: Icon(statusIcon, color: colors.primaryDark, size: 22),
+                child: AkarSvgIcon(
+                  statusIcon,
+                  color: colors.primaryDark,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

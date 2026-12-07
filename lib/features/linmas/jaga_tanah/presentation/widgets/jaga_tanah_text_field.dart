@@ -1,14 +1,14 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Input teks standar dengan label wajib/opsional pada form Jaga Tanahku.
 class JagaTanahTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final String hintText;
-  final IconData? prefixIcon;
+  final AkarIconName? prefixIcon;
   final bool isRequired;
   final int maxLines;
   final int maxLength;
@@ -50,7 +50,14 @@ class JagaTanahTextField extends StatelessWidget {
             ),
             counterText: '',
             prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, color: colors.primaryDark, size: 20)
+                ? Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: AkarSvgIcon(
+                      prefixIcon!,
+                      color: colors.primaryDark,
+                      size: 20,
+                    ),
+                  )
                 : null,
             filled: true,
             fillColor: colors.surface,

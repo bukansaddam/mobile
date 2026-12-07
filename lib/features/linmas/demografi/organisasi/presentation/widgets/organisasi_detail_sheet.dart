@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
 import 'package:akar/features/linmas/demografi/organisasi/domain/entities/organisasi_entity.dart';
 
@@ -90,7 +91,11 @@ class OrganisasiDetailSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: colors.textSecondary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textSecondary,
+                      size: 24,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -172,8 +177,8 @@ class OrganisasiDetailSheet extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
-                                      Icons.people_alt_outlined,
+                                    AkarSvgIcon(
+                                      AkarIconName.groups,
                                       size: 12,
                                       color: colors.textSecondary,
                                     ),
@@ -218,14 +223,14 @@ class OrganisasiDetailSheet extends StatelessWidget {
                   children: [
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.category_outlined,
+                      icon: AkarIconName.grid,
                       label: 'Bidang Organisasi',
                       value: organisasi.bidang,
                     ),
                     Divider(height: 1, color: colors.divider),
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.groups_outlined,
+                      icon: AkarIconName.groups,
                       label: 'Jumlah Anggota',
                       value: organisasi.jumlahAnggota == 0
                           ? 'Belum ada anggota terdaftar'
@@ -234,7 +239,7 @@ class OrganisasiDetailSheet extends StatelessWidget {
                     Divider(height: 1, color: colors.divider),
                     _buildInfoTile(
                       colors: colors,
-                      icon: Icons.place_rounded,
+                      icon: AkarIconName.mapPin,
                       label: 'Alamat Sekretariat',
                       value:
                           (organisasi.alamatSekretariat != null &&
@@ -246,7 +251,7 @@ class OrganisasiDetailSheet extends StatelessWidget {
                       Divider(height: 1, color: colors.divider),
                       _buildInfoTile(
                         colors: colors,
-                        icon: Icons.public_rounded,
+                        icon: AkarIconName.map,
                         label: 'Wilayah / Cakupan',
                         value: organisasi.formattedWilayah,
                       ),
@@ -266,8 +271,8 @@ class OrganisasiDetailSheet extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.access_time_rounded,
+                      AkarSvgIcon(
+                        AkarIconName.clock,
                         size: 18,
                         color: colors.textSecondary,
                       ),
@@ -335,7 +340,7 @@ class OrganisasiDetailSheet extends StatelessWidget {
 
   Widget _buildInfoTile({
     required AppColorScheme colors,
-    required IconData icon,
+    required AkarIconName icon,
     required String label,
     required String value,
   }) {
@@ -343,7 +348,7 @@ class OrganisasiDetailSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: colors.primary),
+          AkarSvgIcon(icon, size: 18, color: colors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

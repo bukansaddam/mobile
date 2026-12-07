@@ -1,6 +1,7 @@
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:akar/features/payment/presentation/state/payment_mock_store.dart';
@@ -54,8 +55,9 @@ class _PaymentConfirmPageState extends State<PaymentConfirmPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.receipt_long_outlined,
+                AkarSvgIcon(
+                  AkarIconName.receipt,
+                  style: AkarIconStyle.bulk,
                   size: 48,
                   color: colors.textHint,
                 ),
@@ -215,13 +217,16 @@ class _OrderSummaryCard extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: draft.service.badgeBackground(colors),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   draft.service.icon,
+                  style: AkarIconStyle.bold,
                   color: draft.service.iconColor(colors),
+                  cutoutColor: draft.service.badgeBackground(colors),
                   size: 22,
                 ),
               ),
@@ -401,13 +406,14 @@ class _PaymentMethodTile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isSelected
                       ? colors.surface
                       : colors.surfaceElevated,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
+                child: AkarSvgIcon(
                   method.icon,
                   color: isSelected ? colors.primary : colors.textSecondary,
                   size: 20,

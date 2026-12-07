@@ -1,8 +1,8 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bottom sheet daftar pilihan tunggal untuk dropdown form Jaga Tanahku.
 class JagaTanahOptionSheet extends StatelessWidget {
   final String title;
   final List<String> options;
@@ -86,7 +86,11 @@ class JagaTanahOptionSheet extends StatelessWidget {
                       minWidth: 48,
                       minHeight: 48,
                     ),
-                    icon: Icon(Icons.close_rounded, color: colors.textPrimary),
+                    icon: AkarSvgIcon(
+                      AkarIconName.close,
+                      color: colors.textPrimary,
+                      size: 24,
+                    ),
                   ),
                 ],
               ),
@@ -115,9 +119,12 @@ class JagaTanahOptionSheet extends StatelessWidget {
                       ),
                     ),
                     trailing: isSelected
-                        ? Icon(
-                            Icons.check_circle_rounded,
+                        ? AkarSvgIcon(
+                            AkarIconName.checkCircle,
+                            style: AkarIconStyle.bold,
                             color: colors.primaryDark,
+                            cutoutColor: colors.surface,
+                            size: 24,
                           )
                         : null,
                     tileColor: isSelected

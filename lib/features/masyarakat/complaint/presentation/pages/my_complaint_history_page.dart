@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
@@ -264,7 +265,7 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
-    IconData? icon,
+    AkarIconName? icon,
     Color? activeBgColor,
     Color? activeTextColor,
   }) {
@@ -292,7 +293,7 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: textColor),
+              AkarSvgIcon(icon, size: 14, color: textColor),
               const SizedBox(width: 5),
             ],
             Text(
@@ -367,15 +368,18 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                     color: colors.textHint,
                                     fontSize: 13.5,
                                   ),
-                                  prefixIcon: Icon(
-                                    Icons.search_rounded,
-                                    color: colors.textMuted,
-                                    size: 22,
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsets.all(13),
+                                    child: AkarSvgIcon(
+                                      AkarIconName.search,
+                                      color: colors.textMuted,
+                                      size: 22,
+                                    ),
                                   ),
                                   suffixIcon: _searchQuery.isNotEmpty
                                       ? IconButton(
-                                          icon: Icon(
-                                            Icons.cancel_rounded,
+                                          icon: AkarSvgIcon(
+                                            AkarIconName.close,
                                             color: colors.textHint,
                                             size: 18,
                                           ),
@@ -420,8 +424,8 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  Icon(
-                                    Icons.tune_rounded,
+                                  AkarSvgIcon(
+                                    AkarIconName.filter,
                                     color: hasActiveFilter
                                         ? colors.primary
                                         : colors.textMuted,
@@ -504,8 +508,8 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                               _selectedStatusFilter = null;
                                             });
                                           },
-                                          child: Icon(
-                                            Icons.close_rounded,
+                                          child: AkarSvgIcon(
+                                            AkarIconName.close,
                                             size: 14,
                                             color: _selectedStatusFilter!
                                                 .resolveTextColor(colors),
@@ -532,7 +536,7 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(
+                                        AkarSvgIcon(
                                           _selectedCategoryFilter!.icon,
                                           size: 12,
                                           color: colors.primary,
@@ -553,8 +557,8 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                               _selectedCategoryFilter = null;
                                             });
                                           },
-                                          child: Icon(
-                                            Icons.close_rounded,
+                                          child: AkarSvgIcon(
+                                            AkarIconName.close,
                                             size: 14,
                                             color: colors.primary,
                                           ),
@@ -686,8 +690,9 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                 ),
                                 child: Column(
                                   children: [
-                                    Icon(
-                                      Icons.cloud_off_rounded,
+                                    AkarSvgIcon(
+                                      AkarIconName.cloudOff,
+                                      style: AkarIconStyle.bulk,
                                       size: 48,
                                       color: colors.borderStrong,
                                     ),
@@ -741,8 +746,9 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
-                                      Icons.history_toggle_off_rounded,
+                                    AkarSvgIcon(
+                                      AkarIconName.clock,
+                                      style: AkarIconStyle.bulk,
                                       size: 56,
                                       color: colors.borderStrong,
                                     ),
@@ -788,8 +794,8 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
                                               );
                                         }
                                       },
-                                      icon: Icon(
-                                        Icons.add_rounded,
+                                      icon: AkarSvgIcon(
+                                        AkarIconName.add,
                                         color: colors.onPrimary,
                                         size: 18,
                                       ),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/auth/presentation/widgets/ektp_scan_step.dart';
@@ -96,7 +97,11 @@ class DataUpdateDocumentsStep extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              icon: const Icon(Icons.credit_card_outlined, size: 20),
+              icon: AkarSvgIcon(
+                AkarIconName.idCard,
+                size: 20,
+                color: colors.primaryDark,
+              ),
               label: Text(
                 hasKtp ? 'Ganti Foto e-KTP' : 'Ambil Foto e-KTP',
                 maxLines: 1,
@@ -152,8 +157,8 @@ class _OcrVerifiedChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.check_circle_outline_rounded,
+          AkarSvgIcon(
+            AkarIconName.checkCircle,
             size: 14,
             color: colors.primaryDark,
           ),
@@ -268,7 +273,11 @@ class _ProfilePhotoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                        icon: AkarSvgIcon(
+                          AkarIconName.camera,
+                          size: 18,
+                          color: colors.primaryDark,
+                        ),
                         label: Text(
                           hasAnyPhoto
                               ? 'Ganti Foto Profil'
@@ -291,7 +300,11 @@ class _ProfilePhotoCard extends StatelessWidget {
                           backgroundColor: colors.primaryLight,
                           foregroundColor: colors.primaryDark,
                         ),
-                        icon: const Icon(Icons.crop_rounded, size: 20),
+                        icon: AkarSvgIcon(
+                          AkarIconName.edit,
+                          size: 20,
+                          color: colors.primaryDark,
+                        ),
                       ),
                     if (onClearProfilePic != null)
                       IconButton(
@@ -305,7 +318,11 @@ class _ProfilePhotoCard extends StatelessWidget {
                           backgroundColor: colors.errorLight,
                           foregroundColor: colors.error,
                         ),
-                        icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                        icon: AkarSvgIcon(
+                          AkarIconName.delete,
+                          size: 20,
+                          color: colors.error,
+                        ),
                       ),
                   ],
                 ),
@@ -355,9 +372,12 @@ class _ProfileThumbnail extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: colors.surfaceElevated,
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      color: colors.textSecondary,
+                    child: Center(
+                      child: AkarSvgIcon(
+                        AkarIconName.brokenImage,
+                        color: colors.textSecondary,
+                        size: 24,
+                      ),
                     ),
                   ),
                 )
@@ -367,14 +387,16 @@ class _ProfileThumbnail extends StatelessWidget {
                   width: 76,
                   height: 76,
                   fit: BoxFit.cover,
-                  errorIcon: Icons.person_outline_rounded,
+                  errorIcon: AkarIconName.person,
                 )
               : ColoredBox(
                   color: colors.surfaceElevated,
-                  child: Icon(
-                    Icons.person_outline_rounded,
-                    size: 32,
-                    color: colors.textSecondary,
+                  child: Center(
+                    child: AkarSvgIcon(
+                      AkarIconName.person,
+                      size: 32,
+                      color: colors.textSecondary,
+                    ),
                   ),
                 ),
         ),
@@ -396,7 +418,7 @@ class _InlineDocumentError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline_rounded, size: 16, color: colors.error),
+          AkarSvgIcon(AkarIconName.error, size: 16, color: colors.error),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -430,8 +452,8 @@ class _DocumentGuidanceBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.info_outline_rounded,
+          AkarSvgIcon(
+            AkarIconName.info,
             size: 18,
             color: colors.primaryDark,
           ),

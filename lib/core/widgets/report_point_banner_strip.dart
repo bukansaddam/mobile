@@ -1,9 +1,9 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Strip keterangan poin yang menyatu di bagian bawah banner status halaman detail laporan.
 class ReportPointBannerStrip extends StatelessWidget {
   final ReportPointInfo info;
   final Color? dividerColor;
@@ -44,7 +44,13 @@ class ReportPointBannerStrip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(style.icon, size: 14, color: style.iconColor),
+                  AkarSvgIcon(
+                    style.icon,
+                    style: AkarIconStyle.bold,
+                    size: 14,
+                    color: style.iconColor,
+                    cutoutColor: style.chipBg,
+                  ),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
@@ -90,7 +96,7 @@ class ReportPointBannerStrip extends StatelessWidget {
     Color chipText,
     Color iconColor,
     Color titleColor,
-    IconData icon,
+    AkarIconName icon,
   })
   _resolveStyle(ReportPointState state, AppColorScheme colors) {
     return switch (state) {
@@ -100,7 +106,7 @@ class ReportPointBannerStrip extends StatelessWidget {
         chipText: colors.warningDark,
         iconColor: colors.earth,
         titleColor: colors.warningDark,
-        icon: Icons.workspace_premium_rounded,
+        icon: AkarIconName.award,
       ),
       ReportPointState.pending => (
         chipBg: colors.surface,
@@ -108,7 +114,7 @@ class ReportPointBannerStrip extends StatelessWidget {
         chipText: colors.textPrimary,
         iconColor: colors.earth,
         titleColor: colors.primaryDark,
-        icon: Icons.hourglass_top_rounded,
+        icon: AkarIconName.hourglass,
       ),
       ReportPointState.notEligible => (
         chipBg: colors.errorLight,
@@ -116,7 +122,7 @@ class ReportPointBannerStrip extends StatelessWidget {
         chipText: colors.errorDark,
         iconColor: colors.error,
         titleColor: colors.errorDark,
-        icon: Icons.block_rounded,
+        icon: AkarIconName.cancel,
       ),
     };
   }

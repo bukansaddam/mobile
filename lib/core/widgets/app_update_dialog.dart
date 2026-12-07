@@ -2,6 +2,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/services/app_update_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +71,7 @@ class AppUpdateDialog {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             RosetteBadge(
-              icon: Icons.system_update_rounded,
+              icon: AkarIconName.sync,
               badgeColor: isForce ? colors.warningLight : colors.primaryLight,
               iconColor: isForce ? colors.warningDark : colors.primaryDark,
             ),

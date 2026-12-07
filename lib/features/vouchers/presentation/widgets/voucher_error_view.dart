@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 
-/// Tampilan kesalahan saat gagal memuat daftar voucher.
 class VoucherErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
@@ -28,12 +28,14 @@ class VoucherErrorView extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: colors.errorLight,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.error_outline_rounded,
+              child: AkarSvgIcon(
+                AkarIconName.error,
+                style: AkarIconStyle.bulk,
                 color: colors.error,
                 size: 36,
               ),
@@ -61,7 +63,11 @@ class VoucherErrorView extends StatelessWidget {
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
+              icon: AkarSvgIcon(
+                AkarIconName.refresh,
+                size: 18,
+                color: colors.onPrimary,
+              ),
               label: const Text('Coba Lagi'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: colors.primary,

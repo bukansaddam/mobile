@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
@@ -150,9 +151,10 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                         color: colors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.camera_alt_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.camera,
                         color: colors.primary,
+                        size: 24,
                       ),
                     ),
                     title: Text(
@@ -178,9 +180,10 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                         color: colors.info.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.photo_library_rounded,
+                      child: AkarSvgIcon(
+                        AkarIconName.gallery,
                         color: colors.info,
+                        size: 24,
                       ),
                     ),
                     title: Text(
@@ -373,8 +376,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.info_outline_rounded,
+                          AkarSvgIcon(
+                            AkarIconName.info,
                             color: colors.primary,
                             size: 22,
                           ),
@@ -429,8 +432,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                     : colors.surfaceVariant,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(
-                                Icons.recycling_rounded,
+                              child: AkarSvgIcon(
+                                AkarIconName.delete,
                                 color: _selectedLocation != null
                                     ? colors.primary
                                     : colors.textHint,
@@ -482,8 +485,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                                   mainAxisSize:
                                                       MainAxisSize.min,
                                                   children: [
-                                                    Icon(
-                                                      Icons.near_me_rounded,
+                                                    AkarSvgIcon(
+                                                      AkarIconName.navigation,
                                                       size: 11,
                                                       color: colors.info,
                                                     ),
@@ -522,8 +525,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                       ),
                                     ),
                             ),
-                            Icon(
-                              Icons.search_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.search,
                               color: colors.textSecondary,
                               size: 20,
                             ),
@@ -551,9 +554,10 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                           value: _selectedJenisSampah,
                           isExpanded: true,
                           dropdownColor: colors.surface,
-                          icon: Icon(
-                            Icons.keyboard_arrow_down_rounded,
+                          icon: AkarSvgIcon(
+                            AkarIconName.chevronDown,
                             color: colors.textSecondary,
+                            size: 24,
                           ),
                           items: BankSampahConstants.jenisSampahList.map((
                             jenis,
@@ -626,8 +630,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                 color: colors.primaryLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(
-                                Icons.event_rounded,
+                              child: AkarSvgIcon(
+                                AkarIconName.calendar,
                                 color: colors.primary,
                                 size: 20,
                               ),
@@ -645,8 +649,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                 ),
                               ),
                             ),
-                            Icon(
-                              Icons.edit_calendar_rounded,
+                            AkarSvgIcon(
+                              AkarIconName.edit,
                               color: colors.textSecondary,
                               size: 20,
                             ),
@@ -834,8 +838,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: IconButton(
-                                    icon: const Icon(
-                                      Icons.refresh_rounded,
+                                    icon: const AkarSvgIcon(
+                                      AkarIconName.refresh,
                                       color: photoActionFg,
                                       size: 20,
                                     ),
@@ -850,8 +854,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: IconButton(
-                                    icon: const Icon(
-                                      Icons.delete_outline_rounded,
+                                    icon: const AkarSvgIcon(
+                                      AkarIconName.delete,
                                       color: photoDeleteFg,
                                       size: 20,
                                     ),
@@ -892,8 +896,8 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                                   color: colors.primaryLight,
                                   shape: BoxShape.circle,
                                 ),
-                                child: Icon(
-                                  Icons.add_a_photo_rounded,
+                                child: AkarSvgIcon(
+                                  AkarIconName.camera,
                                   color: colors.primary,
                                   size: 26,
                                 ),
@@ -1038,36 +1042,36 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
 
   Widget _getJenisIconWidget(String jenis) {
     final colors = context.appColors;
-    IconData icon;
+    AkarIconName icon;
     Color color;
     switch (jenis.toLowerCase()) {
       case 'organik':
-        icon = Icons.eco_rounded;
+        icon = AkarIconName.sprout;
         color = colors.primary;
         break;
       case 'anorganik':
-        icon = Icons.recycling_rounded;
+        icon = AkarIconName.delete;
         color = colors.info;
         break;
       case 'botol plastik':
-        icon = Icons.local_drink_rounded;
+        icon = AkarIconName.bottle;
         color = colors.info;
         break;
       case 'kardus':
-        icon = Icons.inventory_2_rounded;
+        icon = AkarIconName.box;
         color = colors.warning;
         break;
       case 'kertas':
-        icon = Icons.newspaper_rounded;
+        icon = AkarIconName.newspaper;
         color = colors.indigo;
         break;
       case 'plastik kemasan':
-        icon = Icons.shopping_bag_rounded;
+        icon = AkarIconName.shoppingBag;
         color = colors.error;
         break;
       case 'campuran kering':
       default:
-        icon = Icons.delete_sweep_rounded;
+        icon = AkarIconName.delete;
         color = colors.success;
         break;
     }
@@ -1078,7 +1082,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(icon, color: color, size: 16),
+      child: AkarSvgIcon(icon, color: color, size: 16),
     );
   }
 }
