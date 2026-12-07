@@ -69,6 +69,34 @@ abstract class JagaTanahRemoteDatasource {
     String? idempotencyKey,
     bool skipMediaPreparation = false,
   });
+
+  Future<ComplaintReportModel> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<void> deleteReport(String id);
 }
 
 class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
@@ -409,15 +437,13 @@ class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
     bool skipMediaPreparation = false,
   }) async {
     try {
-      final prepared = skipMediaPreparation
-          ? attachments
-          : await ImageCompressHelper.prepareMediaFiles(
-              attachments,
-              latitude: latitude,
-              longitude: longitude,
-              address: address,
-              resolveDeviceLocationIfMissing: address.trim().isEmpty,
-            );
+      final prepared = await _prepareMedia(
+        attachments,
+        latitude: latitude,
+        longitude: longitude,
+        address: address,
+        skipMediaPreparation: skipMediaPreparation,
+      );
       final trimmedKey = idempotencyKey?.trim();
       final requestOptions = (trimmedKey != null && trimmedKey.isNotEmpty)
           ? _uploadOptions.copyWith(
@@ -456,9 +482,7 @@ class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
           ),
           options: requestOptions,
         ),
-        fromJson: (json) => ComplaintReportModel.fromJson(
-          json is Map ? Map<String, dynamic>.from(json) : const {},
-        ),
+        fromJson: _parseReportModel,
       );
 
       if (!response.success) {
@@ -469,6 +493,168 @@ class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
       AppLogger.e('[JAGA_TANAH_DS] Error in createReport: $e', e, s);
       rethrow;
     }
+  }
+
+  @override
+  Future<ComplaintReportModel> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final endpoint = ApiConstants.jagaTanahReportDetail(id);
+      final prepared = attachments.isEmpty
+          ? attachments
+          : await _prepareMedia(
+              attachments,
+              latitude: latitude,
+              longitude: longitude,
+              address: address,
+              skipMediaPreparation: skipMediaPreparation,
+            );
+
+      final response = await handleRequest<ComplaintReportModel>(
+        () async {
+          if (prepared.isEmpty) {
+            return dio.patch(
+              endpoint,
+              data: _buildReportFields(
+                title: title,
+                description: description,
+                address: address,
+                latitude: latitude,
+                longitude: longitude,
+                categoryId: categoryId,
+                subCategoryId: subCategoryId,
+                type: type,
+                locationAccess: locationAccess,
+                fieldCondition: fieldCondition,
+                dominantLandCover: dominantLandCover,
+                visibleUsage: visibleUsage,
+                usageLevel: usageLevel,
+                maintenanceStatus: maintenanceStatus,
+                conditionInfoSource: conditionInfoSource,
+                tenureInfoSource: tenureInfoSource,
+                possessionMarkers: possessionMarkers,
+                conflictInfo: conflictInfo,
+                boundaryGeojson: boundaryGeojson,
+                estimatedArea: estimatedArea,
+                encodeGeojsonAsString: false,
+              ),
+            );
+          }
+
+          return dio.patch(
+            endpoint,
+            data: await _createFormData(
+              title: title,
+              description: description,
+              address: address,
+              latitude: latitude,
+              longitude: longitude,
+              attachments: prepared,
+              categoryId: categoryId,
+              subCategoryId: subCategoryId,
+              type: type,
+              locationAccess: locationAccess,
+              fieldCondition: fieldCondition,
+              dominantLandCover: dominantLandCover,
+              visibleUsage: visibleUsage,
+              usageLevel: usageLevel,
+              maintenanceStatus: maintenanceStatus,
+              conditionInfoSource: conditionInfoSource,
+              tenureInfoSource: tenureInfoSource,
+              possessionMarkers: possessionMarkers,
+              conflictInfo: conflictInfo,
+              boundaryGeojson: boundaryGeojson,
+              estimatedArea: estimatedArea,
+            ),
+            options: _uploadOptions.copyWith(contentType: 'multipart/form-data'),
+          );
+        },
+        fromJson: _parseReportModel,
+      );
+
+      if (!response.success) {
+        throwResponseError(
+          response,
+          fallbackMessage: 'Gagal memperbarui laporan Jaga Tanah',
+        );
+      }
+      return response.data ?? const ComplaintReportModel();
+    } catch (e, s) {
+      AppLogger.e('[JAGA_TANAH_DS] Error in updateReport: $e', e, s);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteReport(String id) async {
+    try {
+      final response = await handleRequest<void>(
+        () => dio.delete(ApiConstants.jagaTanahReportDetail(id)),
+      );
+      if (!response.success) {
+        throwResponseError(
+          response,
+          fallbackMessage: 'Gagal menghapus laporan Jaga Tanah',
+        );
+      }
+    } catch (e, s) {
+      AppLogger.e('[JAGA_TANAH_DS] Error in deleteReport: $e', e, s);
+      rethrow;
+    }
+  }
+
+  Future<List<File>> _prepareMedia(
+    List<File> attachments, {
+    required double latitude,
+    required double longitude,
+    required String address,
+    required bool skipMediaPreparation,
+  }) {
+    if (skipMediaPreparation || attachments.isEmpty) {
+      return Future.value(attachments);
+    }
+    return ImageCompressHelper.prepareMediaFiles(
+      attachments,
+      latitude: latitude,
+      longitude: longitude,
+      address: address,
+      resolveDeviceLocationIfMissing: address.trim().isEmpty,
+    );
+  }
+
+  ComplaintReportModel _parseReportModel(dynamic json) {
+    if (json is Map) {
+      final map = Map<String, dynamic>.from(json);
+      final nested = map['report'] ?? map['jaga_tanah'] ?? map['jagaTanah'];
+      if (nested is Map) {
+        return ComplaintReportModel.fromJson(Map<String, dynamic>.from(nested));
+      }
+      return ComplaintReportModel.fromJson(map);
+    }
+    return const ComplaintReportModel();
   }
 
   /// Parses flat + nested category payload into a deduplicated parent tree.
@@ -543,6 +729,69 @@ class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
     );
   }
 
+  Map<String, dynamic> _buildReportFields({
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    required int categoryId,
+    int? subCategoryId,
+    required String type,
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool encodeGeojsonAsString = true,
+  }) {
+    final data = <String, dynamic>{
+      'title': title.trim(),
+      'latitude': latitude,
+      'longitude': longitude,
+      'category_id': categoryId,
+    };
+    if (subCategoryId != null) {
+      data['sub_category_id'] = subCategoryId;
+    }
+    if (boundaryGeojson != null && boundaryGeojson.isNotEmpty) {
+      data['boundary_geojson'] = encodeGeojsonAsString
+          ? jsonEncode(boundaryGeojson)
+          : boundaryGeojson;
+    }
+
+    final optionalTextFields = <String, String?>{
+      'description': description,
+      'address': address,
+      'type': type,
+      'estimated_area': estimatedArea,
+      'location_access': locationAccess,
+      'field_condition': fieldCondition,
+      'dominant_land_cover': dominantLandCover,
+      'visible_usage': visibleUsage,
+      'usage_level': usageLevel,
+      'maintenance_status': maintenanceStatus,
+      'condition_info_source': conditionInfoSource,
+      'tenure_info_source': tenureInfoSource,
+      'possession_markers': possessionMarkers,
+      'conflict_info': conflictInfo,
+    };
+    for (final entry in optionalTextFields.entries) {
+      final trimmed = entry.value?.trim() ?? '';
+      if (trimmed.isNotEmpty) {
+        data[entry.key] = trimmed;
+      }
+    }
+    return data;
+  }
+
   Future<FormData> _createFormData({
     required String title,
     required String description,
@@ -571,42 +820,30 @@ class JagaTanahRemoteDatasourceImpl extends BaseRemoteDataSource
       files.add(await _multipartFile(file));
     }
 
-    final data = <String, dynamic>{
-      'title': title.trim(),
-      'latitude': latitude,
-      'longitude': longitude,
-      'category_id': categoryId,
-      _attachmentsField: files,
-    };
-    if (subCategoryId != null) {
-      data['sub_category_id'] = subCategoryId;
-    }
-    if (boundaryGeojson != null && boundaryGeojson.isNotEmpty) {
-      data['boundary_geojson'] = jsonEncode(boundaryGeojson);
-    }
-
-    final optionalTextFields = <String, String?>{
-      'description': description,
-      'address': address,
-      'type': type,
-      'estimated_area': estimatedArea,
-      'location_access': locationAccess,
-      'field_condition': fieldCondition,
-      'dominant_land_cover': dominantLandCover,
-      'visible_usage': visibleUsage,
-      'usage_level': usageLevel,
-      'maintenance_status': maintenanceStatus,
-      'condition_info_source': conditionInfoSource,
-      'tenure_info_source': tenureInfoSource,
-      'possession_markers': possessionMarkers,
-      'conflict_info': conflictInfo,
-    };
-    for (final entry in optionalTextFields.entries) {
-      final trimmed = entry.value?.trim() ?? '';
-      if (trimmed.isNotEmpty) {
-        data[entry.key] = trimmed;
-      }
-    }
+    final data = _buildReportFields(
+      title: title,
+      description: description,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      categoryId: categoryId,
+      subCategoryId: subCategoryId,
+      type: type,
+      locationAccess: locationAccess,
+      fieldCondition: fieldCondition,
+      dominantLandCover: dominantLandCover,
+      visibleUsage: visibleUsage,
+      usageLevel: usageLevel,
+      maintenanceStatus: maintenanceStatus,
+      conditionInfoSource: conditionInfoSource,
+      tenureInfoSource: tenureInfoSource,
+      possessionMarkers: possessionMarkers,
+      conflictInfo: conflictInfo,
+      boundaryGeojson: boundaryGeojson,
+      estimatedArea: estimatedArea,
+      encodeGeojsonAsString: true,
+    );
+    data[_attachmentsField] = files;
 
     return FormData.fromMap(data);
   }

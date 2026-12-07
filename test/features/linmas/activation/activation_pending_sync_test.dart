@@ -46,6 +46,27 @@ class _FakeRepository implements ActivationRepository {
     submitCalls++;
     return submitResult;
   }
+
+  @override
+  Future<Either<Failure, ActivationSubmissionEntity>> updateActivationReport({
+    required int participantId,
+    required int submissionId,
+    List<File> attachments = const [],
+    String? notes,
+    String? receiverNik,
+    String? receiverName,
+    bool skipMediaPreparation = false,
+  }) async {
+    return const Right(ActivationSubmissionEntity(id: 1));
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteActivationReport({
+    required int participantId,
+    required int submissionId,
+  }) async {
+    return const Right(null);
+  }
 }
 
 class _FakeAuthLocal extends Fake implements AuthLocalDatasource {

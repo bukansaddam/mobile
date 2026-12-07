@@ -39,4 +39,23 @@ abstract class ComplaintRepository {
   });
 
   Future<Either<Failure, ComplaintReportEntity>> getComplaintDetail(String id);
+
+  Future<Either<Failure, ComplaintReportEntity>> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<Either<Failure, void>> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  });
 }

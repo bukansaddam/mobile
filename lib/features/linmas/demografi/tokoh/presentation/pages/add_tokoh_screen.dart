@@ -888,9 +888,9 @@ class _AddTokohScreenState extends State<AddTokohScreen> {
         ),
         BlocListener<OrganisasiBloc, OrganisasiState>(
           listener: (context, state) {
-            if (state is OrganisasiActionSuccess) {
-              final newId = int.tryParse(state.organisasi.id ?? '') ?? 0;
-              if (newId > 0 && state.organisasi.nama == _selectedOrganisasi) {
+            if (state is OrganisasiActionSuccess && state.organisasi != null) {
+              final newId = int.tryParse(state.organisasi!.id ?? '') ?? 0;
+              if (newId > 0 && state.organisasi!.nama == _selectedOrganisasi) {
                 setState(() {
                   _selectedOrganisasiId = newId;
                 });

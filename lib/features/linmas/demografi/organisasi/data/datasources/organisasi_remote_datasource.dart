@@ -15,10 +15,17 @@ abstract class OrganisasiRemoteDatasource {
   });
   Future<OrganisasiModel> addOrganisasi(OrganisasiModel model);
   Future<OrganisasiModel> updateOrganisasi(String id, OrganisasiModel model);
+  Future<void> deleteOrganisasi(String id);
 }
 
 class OrganisasiRemoteDatasourceImpl extends BaseRemoteDataSource
     implements OrganisasiRemoteDatasource {
+  final Dio? _dioOverride;
+
+  OrganisasiRemoteDatasourceImpl({Dio? dio}) : _dioOverride = dio;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
   @override
   Future<OrganisasiResponseModel> getOrganisasiList({
     int? page,
@@ -117,5 +124,20 @@ class OrganisasiRemoteDatasourceImpl extends BaseRemoteDataSource
     } else {
       throw Exception(response.message ?? 'Gagal memperbarui organisasi');
     }
+  }
+
+  @override
+  Future<void> deleteOrganisasi(String id) async {
+    final response = await handleRequest<void>(
+      () => dio.delete(ApiConstants.figureOrganizationDetail(id)),
+    );
+
+    if (response.success) {
+      return;
+    }
+    throwResponseError(
+      response,
+      fallbackMessage: 'Gagal menghapus organisasi',
+    );
   }
 }

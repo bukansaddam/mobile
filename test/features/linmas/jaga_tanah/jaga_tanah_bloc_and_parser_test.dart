@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,9 +13,11 @@ import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detai
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_region_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/repositories/jaga_tanah_repository.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/delete_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_my_jaga_tanah_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -88,6 +91,20 @@ class _FakeJagaTanahRepository implements JagaTanahRepository {
   int listCalls = 0;
   int categoryCalls = 0;
   int createCalls = 0;
+  int updateCalls = 0;
+  int deleteCalls = 0;
+  Completer<Either<Failure, ComplaintReportEntity>>? pendingUpdateCompleter;
+  Completer<Either<Failure, void>>? pendingDeleteCompleter;
+  Either<Failure, ComplaintReportEntity> updateResult = const Right(
+    ComplaintReportEntity(
+      id: '89',
+      ticketNumber: 'JGT-2611200001',
+      title: 'Laporan Diperbarui',
+    ),
+  );
+  Either<Failure, void> deleteResult = const Right(null);
+  String? lastUpdateId;
+  String? lastDeleteId;
   String? lastStatusFilter;
   String? lastCategoryFilter;
   String? lastTitle;
@@ -234,6 +251,71 @@ class _FakeJagaTanahRepository implements JagaTanahRepository {
     lastEstimatedArea = estimatedArea;
     lastIdempotencyKey = idempotencyKey;
     return createResult;
+  }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateReport({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    required int categoryId,
+    int? subCategoryId,
+    String type = 'point',
+    String? locationAccess,
+    String? fieldCondition,
+    String? dominantLandCover,
+    String? visibleUsage,
+    String? usageLevel,
+    String? maintenanceStatus,
+    String? conditionInfoSource,
+    String? tenureInfoSource,
+    String? possessionMarkers,
+    String? conflictInfo,
+    Map<String, dynamic>? boundaryGeojson,
+    String? estimatedArea,
+    bool skipMediaPreparation = false,
+  }) async {
+    updateCalls++;
+    lastUpdateId = id;
+    lastTitle = title;
+    lastDescription = description;
+    lastAddress = address;
+    lastLatitude = latitude;
+    lastLongitude = longitude;
+    lastAttachments = attachments;
+    lastCategoryId = categoryId;
+    lastSubCategoryId = subCategoryId;
+    lastType = type;
+    lastLocationAccess = locationAccess;
+    lastFieldCondition = fieldCondition;
+    lastDominantLandCover = dominantLandCover;
+    lastVisibleUsage = visibleUsage;
+    lastUsageLevel = usageLevel;
+    lastMaintenanceStatus = maintenanceStatus;
+    lastConditionInfoSource = conditionInfoSource;
+    lastTenureInfoSource = tenureInfoSource;
+    lastPossessionMarkers = possessionMarkers;
+    lastConflictInfo = conflictInfo;
+    lastBoundaryGeojson = boundaryGeojson;
+    lastEstimatedArea = estimatedArea;
+    if (pendingUpdateCompleter != null) {
+      return pendingUpdateCompleter!.future;
+    }
+    return updateResult;
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteReport(String id) async {
+    deleteCalls++;
+    lastDeleteId = id;
+    if (pendingDeleteCompleter != null) {
+      return pendingDeleteCompleter!.future;
+    }
+    return deleteResult;
   }
 }
 
@@ -1081,5 +1163,311 @@ void main() {
       expect(fromJsonString.polygonPoints, hasLength(3));
       expect(fromJsonString.estimatedArea, '± 235 m²');
     });
+  });
+
+  group('JagaTanahRemoteDatasourceImpl.updateReport', () {
+    test(
+      'mengirim JSON PATCH tanpa attachments[] saat attachments kosong dan menyertakan boundary_geojson',
+      () async {
+        RequestOptions? capturedOptions;
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+          ..httpClientAdapter = _FakeDioAdapter((options) async {
+            capturedOptions = options;
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'data': {
+                  'id': 89,
+                  'ticketNumber': 'JGT-2611200001',
+                  'title': 'Laporan Revisi',
+                },
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          });
+        final datasource = JagaTanahRemoteDatasourceImpl(dio: dio);
+
+        const boundary = {
+          'type': 'Polygon',
+          'coordinates': [
+            [
+              [106.8477, -6.1719],
+              [106.8483, -6.1719],
+              [106.8483, -6.1715],
+              [106.8477, -6.1719],
+            ],
+          ],
+        };
+
+        final result = await datasource.updateReport(
+          id: '89',
+          title: 'Laporan Revisi',
+          description: 'Catatan revisi',
+          address: 'Jl. Merdeka No. 1',
+          latitude: -6.1717,
+          longitude: 106.848,
+          attachments: const [],
+          categoryId: 21,
+          subCategoryId: 22,
+          type: 'geometries',
+          locationAccess: 'Jalan lingkungan',
+          fieldCondition: 'Sebagian dimanfaatkan',
+          dominantLandCover: 'Semak belukar',
+          visibleUsage: 'Perkebunan',
+          usageLevel: 'Rendah (< 25% dari luas)',
+          maintenanceStatus: 'Kurang terpelihara',
+          conditionInfoSource: 'Pengamatan langsung oleh Aslinmas',
+          tenureInfoSource: 'Papan di lokasi',
+          possessionMarkers: 'Ada papan, tanpa pagar',
+          conflictInfo: 'Tidak ada informasi',
+          boundaryGeojson: boundary,
+          estimatedArea: '± 2.900 m²',
+          skipMediaPreparation: true,
+        );
+
+        expect(result.id?.toString(), '89');
+        expect(result.title, 'Laporan Revisi');
+        expect(capturedOptions, isNotNull);
+        expect(capturedOptions!.method, 'PATCH');
+        expect(
+          capturedOptions!.path,
+          ApiConstants.jagaTanahReportDetail('89'),
+        );
+        expect(capturedOptions!.data, isA<Map<String, dynamic>>());
+        final payload = capturedOptions!.data as Map<String, dynamic>;
+        expect(payload.containsKey('attachments[]'), isFalse);
+        expect(payload.containsKey('attachments'), isFalse);
+        expect(payload['title'], 'Laporan Revisi');
+        expect(payload['category_id'], 21);
+        expect(payload['sub_category_id'], 22);
+        expect(payload['type'], 'geometries');
+        expect(payload['estimated_area'], '± 2.900 m²');
+        expect(payload['boundary_geojson'], equals(boundary));
+        expect(payload['location_access'], 'Jalan lingkungan');
+        expect(payload['conflict_info'], 'Tidak ada informasi');
+      },
+    );
+
+    test(
+      'mengirim FormData PATCH dengan attachments[] dan boundary_geojson saat ada lampiran baru',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync('jgt_patch_');
+        addTearDown(() => tempDir.deleteSync(recursive: true));
+        final photo = File('${tempDir.path}/new_photo.jpg')
+          ..writeAsBytesSync(const [0xFF, 0xD8, 0xFF, 0xE0]);
+
+        RequestOptions? capturedOptions;
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+          ..httpClientAdapter = _FakeDioAdapter((options) async {
+            capturedOptions = options;
+            return ResponseBody.fromString(
+              jsonEncode({
+                'success': true,
+                'data': {'id': 89, 'ticketNumber': 'JGT-2611200001'},
+              }),
+              200,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          });
+        final datasource = JagaTanahRemoteDatasourceImpl(dio: dio);
+
+        const boundary = {
+          'type': 'Polygon',
+          'coordinates': [
+            [
+              [106.8477, -6.1719],
+              [106.8483, -6.1719],
+              [106.8483, -6.1715],
+              [106.8477, -6.1719],
+            ],
+          ],
+        };
+
+        await datasource.updateReport(
+          id: '89',
+          title: 'Laporan Foto Baru',
+          description: 'Dengan foto baru',
+          address: 'Jl. Merdeka',
+          latitude: -6.1717,
+          longitude: 106.848,
+          attachments: [photo],
+          categoryId: 20,
+          type: 'geometries',
+          boundaryGeojson: boundary,
+          estimatedArea: '± 2.900 m²',
+          skipMediaPreparation: true,
+        );
+
+        expect(capturedOptions!.method, 'PATCH');
+        expect(capturedOptions!.data, isA<FormData>());
+        final formData = capturedOptions!.data as FormData;
+        final fields = Map.fromEntries(formData.fields);
+        expect(formData.files.map((e) => e.key), contains('attachments[]'));
+        expect(jsonDecode(fields['boundary_geojson']!), equals(boundary));
+      },
+    );
+  });
+
+  group('JagaTanahRemoteDatasourceImpl.deleteReport', () {
+    test(
+      'mengirim DELETE /api/jaga-tanah-reports/{id} dan memetakan 403/409/422',
+      () async {
+        RequestOptions? capturedOptions;
+        var nextStatus = 200;
+        var nextBody = <String, dynamic>{'success': true, 'message': 'Dihapus'};
+
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'))
+          ..httpClientAdapter = _FakeDioAdapter((options) async {
+            capturedOptions = options;
+            return ResponseBody.fromString(
+              jsonEncode(nextBody),
+              nextStatus,
+              headers: {
+                Headers.contentTypeHeader: [Headers.jsonContentType],
+              },
+            );
+          });
+        final datasource = JagaTanahRemoteDatasourceImpl(dio: dio);
+
+        await datasource.deleteReport('89');
+        expect(capturedOptions!.method, 'DELETE');
+        expect(
+          capturedOptions!.path,
+          ApiConstants.jagaTanahReportDetail('89'),
+        );
+
+        nextStatus = 403;
+        nextBody = {'success': false, 'message': 'Tidak diizinkan.'};
+        await expectLater(
+          datasource.deleteReport('89'),
+          throwsA(isA<UnauthorizedException>()),
+        );
+
+        nextStatus = 409;
+        nextBody = {'success': false, 'message': 'Status sudah diproses.'};
+        await expectLater(
+          datasource.deleteReport('89'),
+          throwsA(
+            isA<ServerException>().having((e) => e.statusCode, 'statusCode', 409),
+          ),
+        );
+
+        nextStatus = 422;
+        nextBody = {'success': false, 'message': 'Laporan tidak dapat dihapus.'};
+        await expectLater(
+          datasource.deleteReport('89'),
+          throwsA(isA<ValidationException>()),
+        );
+      },
+    );
+  });
+
+  group('CreateJagaTanahBloc.UpdateJagaTanahReportEvent', () {
+    test(
+      'memperbarui laporan, mencegah double-submit (callCount == 1), dan menangani failure',
+      () async {
+        final repository = _FakeJagaTanahRepository()
+          ..pendingUpdateCompleter =
+              Completer<Either<Failure, ComplaintReportEntity>>();
+        final bloc = CreateJagaTanahBloc(
+          createReport: CreateJagaTanahReportUsecase(repository),
+          updateReport: UpdateJagaTanahReportUsecase(repository),
+          getCategories: GetJagaTanahCategoriesUsecase(repository),
+        );
+        addTearDown(bloc.close);
+
+        const event = UpdateJagaTanahReportEvent(
+          id: '89',
+          title: 'Laporan Diperbarui',
+          description: 'Deskripsi baru',
+          address: 'Jl. Diponegoro No. 5',
+          latitude: -7.5,
+          longitude: 112.6,
+          categoryId: 21,
+          subCategoryId: 22,
+          locationAccess: 'Jalan aspal / utama',
+        );
+
+        bloc.add(event);
+        bloc.add(event);
+        await bloc.stream.firstWhere((s) => s.isSubmitting);
+
+        repository.pendingUpdateCompleter!.complete(
+          const Right(
+            ComplaintReportEntity(
+              id: '89',
+              ticketNumber: 'JGT-2611200001',
+              title: 'Laporan Diperbarui',
+            ),
+          ),
+        );
+
+        var state = await bloc.stream.firstWhere(
+          (s) => s.submitStatus == CreateJagaTanahSubmitStatus.success,
+        );
+        expect(repository.updateCalls, 1);
+        expect(repository.lastUpdateId, '89');
+        expect(repository.lastTitle, 'Laporan Diperbarui');
+        expect(state.submittedReport?.title, 'Laporan Diperbarui');
+
+        repository.pendingUpdateCompleter = null;
+        repository.updateResult = const Left(
+          ServerFailure('Laporan sudah diverifikasi.'),
+        );
+        bloc.add(event);
+        state = await bloc.stream.firstWhere(
+          (s) => s.submitStatus == CreateJagaTanahSubmitStatus.failure,
+        );
+        expect(state.errorMessage, 'Laporan sudah diverifikasi.');
+        expect(state.isQueuedOffline, isFalse);
+      },
+    );
+  });
+
+  group('JagaTanahDetailBloc.DeleteJagaTanahReportEvent', () {
+    test(
+      'menghapus laporan, mencegah double-submit (callCount == 1), dan menangani failure',
+      () async {
+        final repository = _FakeJagaTanahRepository()
+          ..pendingDeleteCompleter = Completer<Either<Failure, void>>();
+        final bloc = JagaTanahDetailBloc(
+          getReportDetail: GetJagaTanahDetailUsecase(repository),
+          deleteReport: DeleteJagaTanahReportUsecase(repository),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const DeleteJagaTanahReportEvent('89'));
+        bloc.add(const DeleteJagaTanahReportEvent('89'));
+        await bloc.stream.firstWhere((s) => s.isDeleting);
+
+        repository.pendingDeleteCompleter!.complete(const Right(null));
+        var state = await bloc.stream.firstWhere((s) => s.isDeleted);
+        expect(repository.deleteCalls, 1);
+        expect(repository.lastDeleteId, '89');
+        expect(state.isDeleting, isFalse);
+
+        final failBloc = JagaTanahDetailBloc(
+          getReportDetail: GetJagaTanahDetailUsecase(repository),
+          deleteReport: DeleteJagaTanahReportUsecase(repository),
+        );
+        addTearDown(failBloc.close);
+        repository.pendingDeleteCompleter = null;
+        repository.deleteResult = const Left(
+          ServerFailure('Laporan tidak bisa dihapus.'),
+        );
+
+        failBloc.add(const DeleteJagaTanahReportEvent('89'));
+        state = await failBloc.stream.firstWhere(
+          (s) => !s.isDeleting && s.deleteErrorMessage != null,
+        );
+        expect(state.isDeleted, isFalse);
+        expect(state.deleteErrorMessage, 'Laporan tidak bisa dihapus.');
+      },
+    );
   });
 }

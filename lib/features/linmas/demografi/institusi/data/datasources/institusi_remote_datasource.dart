@@ -17,6 +17,7 @@ abstract class InstitusiRemoteDatasource {
   });
   Future<InstitusiModel> addInstitusi(InstitusiModel model);
   Future<InstitusiModel> updateInstitusi(String id, InstitusiModel model);
+  Future<void> deleteInstitusi(String id);
   Future<List<InstitusiCategoryModel>> getCategories({
     String domain = 'institution',
   });
@@ -24,6 +25,12 @@ abstract class InstitusiRemoteDatasource {
 
 class InstitusiRemoteDatasourceImpl extends BaseRemoteDataSource
     implements InstitusiRemoteDatasource {
+  final Dio? _dioOverride;
+
+  InstitusiRemoteDatasourceImpl({Dio? dio}) : _dioOverride = dio;
+
+  @override
+  Dio get dio => _dioOverride ?? super.dio;
   @override
   Future<InstitusiResponseModel> getInstitusiList({
     int? page,
@@ -125,6 +132,21 @@ class InstitusiRemoteDatasourceImpl extends BaseRemoteDataSource
     } else {
       throw Exception(response.message ?? 'Gagal memperbarui institusi');
     }
+  }
+
+  @override
+  Future<void> deleteInstitusi(String id) async {
+    final response = await handleRequest<void>(
+      () => dio.delete(ApiConstants.figureInstitutionDetail(id)),
+    );
+
+    if (response.success) {
+      return;
+    }
+    throwResponseError(
+      response,
+      fallbackMessage: 'Gagal menghapus institusi',
+    );
   }
 
   @override

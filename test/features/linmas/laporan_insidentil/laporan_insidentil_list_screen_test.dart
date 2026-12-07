@@ -13,6 +13,7 @@ import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_cat
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:akar/features/masyarakat/complaint/domain/repositories/complaint_repository.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/delete_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_complaint_detail_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_incident_categories_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_my_complaints_usecase.dart';
@@ -44,6 +45,9 @@ class _FakeComplaintRepository implements ComplaintRepository {
   Either<Failure, ComplaintReportEntity>? detailResponse;
   int fetchCalls = 0;
   int categoryFetchCalls = 0;
+  int deleteCalls = 0;
+  String? lastDeletedId;
+  bool? lastDeletedInsidentil;
   String? lastStatusFilter;
   String? lastCategoryFilter;
 
@@ -105,6 +109,34 @@ class _FakeComplaintRepository implements ComplaintRepository {
     String? query,
   }) {
     throw UnimplementedError();
+  }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  }) async {
+    deleteCalls++;
+    lastDeletedId = id;
+    lastDeletedInsidentil = isInsidentil;
+    return const Right(null);
   }
 }
 
@@ -784,6 +816,153 @@ void main() {
         expect(find.text('Opened Detail'), findsOneWidget);
         expect(capturedShowPoints, equals('1'));
         expect(capturedItem?.statusCode, equals('verified'));
+      },
+    );
+
+    testWidgets(
+      'LaporanInsidentilListScreen meneruskan isInsidentil=1 ke detail dan me-refresh saat detail pop true',
+      (tester) async {
+        final repository = _FakeComplaintRepository()
+          ..response = const Right(
+            ComplaintPaginatedEntity(
+              data: [
+                ComplaintReportEntity(
+                  id: '302',
+                  ticketNumber: 'INC-302',
+                  title: 'Lampu Mati Total',
+                  category: 'Lingkungan',
+                  status: 'pending',
+                  statusLabel: 'Menunggu Verifikasi',
+                ),
+              ],
+              currentPage: 1,
+              lastPage: 1,
+              total: 1,
+            ),
+          );
+        final bloc = MyComplaintListBloc(
+          getMyComplaints: GetMyComplaintsUsecase(repository),
+        );
+        addTearDown(bloc.close);
+
+        String? capturedShowPoints;
+        String? capturedIsInsidentil;
+        final router = GoRouter(
+          initialLocation: AppRouter.laporanInsidentilPath,
+          routes: [
+            GoRoute(
+              path: AppRouter.laporanInsidentilPath,
+              name: AppRouter.laporanInsidentil,
+              builder: (context, state) => BlocProvider.value(
+                value: bloc,
+                child: const LaporanInsidentilListScreen(),
+              ),
+            ),
+            GoRoute(
+              path: AppRouter.complaintDetailPath,
+              name: AppRouter.complaintDetail,
+              builder: (context, state) {
+                capturedShowPoints = state.uri.queryParameters['showPoints'];
+                capturedIsInsidentil =
+                    state.uri.queryParameters['isInsidentil'];
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Mutate Detail'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+        bloc.add(const FetchMyComplaintsEvent(isInsidentil: true));
+        await tester.pumpAndSettle();
+        final callsBefore = repository.fetchCalls;
+
+        await tester.tap(find.text('Lampu Mati Total'));
+        await tester.pumpAndSettle();
+
+        expect(capturedShowPoints, equals('1'));
+        expect(capturedIsInsidentil, equals('1'));
+
+        await tester.tap(find.text('Mutate Detail'));
+        await tester.pumpAndSettle();
+
+        expect(repository.fetchCalls, callsBefore + 1);
+      },
+    );
+
+    testWidgets(
+      'ComplaintDetailPage dengan isInsidentil true mengirim DeleteComplaintEvent dengan isInsidentil true',
+      (tester) async {
+        final repository = _FakeComplaintRepository()
+          ..detailResponse = const Right(
+            ComplaintReportEntity(
+              id: '888',
+              ticketNumber: 'INC-888',
+              title: 'Pohon Tumbang',
+              description: 'Menutup jalan',
+              category: 'Bencana Alam',
+              address: 'Jl. Merdeka',
+              status: 'pending',
+              statusLabel: 'Menunggu Verifikasi',
+            ),
+          );
+
+        if (sl.isRegistered<ComplaintDetailBloc>()) {
+          sl.unregister<ComplaintDetailBloc>();
+        }
+        sl.registerFactory<ComplaintDetailBloc>(
+          () => ComplaintDetailBloc(
+            getComplaintDetail: GetComplaintDetailUsecase(repository),
+            deleteComplaint: DeleteComplaintUsecase(repository),
+          ),
+        );
+        addTearDown(() {
+          if (sl.isRegistered<ComplaintDetailBloc>()) {
+            sl.unregister<ComplaintDetailBloc>();
+          }
+        });
+
+        final item = ComplaintItem.fromReport(
+          const ComplaintReportEntity(
+            id: '888',
+            ticketNumber: 'INC-888',
+            title: 'Pohon Tumbang',
+            description: 'Menutup jalan',
+            category: 'Bencana Alam',
+            address: 'Jl. Merdeka',
+            status: 'pending',
+            statusLabel: 'Menunggu Verifikasi',
+          ),
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: ComplaintDetailPage(
+              item: item,
+              showPoints: true,
+              isInsidentil: true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hapus Laporan Insidentil?'), findsOneWidget);
+        await tester.tap(find.text('Hapus').last);
+        await tester.pumpAndSettle();
+
+        expect(repository.deleteCalls, 1);
+        expect(repository.lastDeletedId, '888');
+        expect(repository.lastDeletedInsidentil, isTrue);
       },
     );
   });

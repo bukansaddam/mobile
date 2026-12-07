@@ -1,11 +1,18 @@
+import 'package:akar/core/di/injection_container.dart';
+import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/core/theme/app_text_styles.dart';
+import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
+import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_detail_labels.dart';
+import 'package:akar/features/linmas/jaga_tanah/presentation/pages/create_jaga_tanah_page.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/pages/jaga_tanah_fullscreen_map_page.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_field.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_media_strip.dart';
@@ -15,6 +22,7 @@ import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_status_view.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -122,30 +130,107 @@ class JagaTanahDetailPage extends StatelessWidget {
     } catch (_) {}
   }
 
+  Future<void> _confirmDelete(
+    BuildContext context,
+    JagaTanahDetailEntity detail,
+    String effectiveId,
+  ) async {
+    final displayTitle = detail.title.trim().isNotEmpty
+        ? detail.title.trim()
+        : detail.displayTicket;
+    final confirmed = await AppDialogs.showConfirmation(
+      context,
+      title: 'Hapus Laporan Jaga Tanah?',
+      message:
+          'Laporan "$displayTitle" akan dihapus permanen dan tidak dapat dikembalikan.',
+      confirmText: 'Hapus',
+      cancelText: 'Batal',
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    context.read<JagaTanahDetailBloc>().add(
+      DeleteJagaTanahReportEvent(effectiveId),
+    );
+  }
+
+  Future<void> _openEdit(
+    BuildContext context,
+    JagaTanahDetailEntity detail,
+  ) async {
+    final router = GoRouter.maybeOf(context);
+    final bool? edited;
+    if (router != null) {
+      edited = await AppRouter.toTambahJagaTanah(
+        context,
+        initialDetail: detail,
+      );
+    } else {
+      edited = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => BlocProvider<CreateJagaTanahBloc>(
+            create: (_) =>
+                sl<CreateJagaTanahBloc>()
+                  ..add(const LoadJagaTanahCategoriesEvent()),
+            child: CreateJagaTanahPage(
+              initialDetail: detail,
+              mapPreviewBuilder: mapPreviewBuilder,
+            ),
+          ),
+        ),
+      );
+    }
+    if (edited == true && context.mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: const AppPageBar(title: 'Detail Laporan Jaga Tanah'),
-      body: BlocConsumer<JagaTanahDetailBloc, JagaTanahDetailState>(
-        listenWhen: (previous, current) =>
-            current.status == JagaTanahDetailStatus.failure &&
-            (previous.status != current.status ||
-                previous.isRefreshing != current.isRefreshing),
-        listener: (context, state) {
-          if (state.detail != null || initialItem != null) {
-            AppToast.showWarning(
-              context,
-              message:
-                  state.errorMessage ??
-                  'Gagal memuat detail terbaru laporan Jaga Tanah.',
-            );
-          }
-        },
-        builder: (context, state) {
-          final detail = _resolveDisplayDetail(state);
+    return BlocConsumer<JagaTanahDetailBloc, JagaTanahDetailState>(
+      listenWhen: (previous, current) =>
+          (current.status == JagaTanahDetailStatus.failure &&
+              (previous.status != current.status ||
+                  previous.isRefreshing != current.isRefreshing)) ||
+          (!previous.isDeleted && current.isDeleted) ||
+          (current.deleteErrorMessage != null &&
+              previous.deleteErrorMessage != current.deleteErrorMessage),
+      listener: (context, state) {
+        if (!state.isDeleted &&
+            state.deleteErrorMessage != null &&
+            state.deleteErrorMessage!.isNotEmpty) {
+          AppToast.showError(context, message: state.deleteErrorMessage!);
+          return;
+        }
+        if (state.isDeleted) {
+          AppToast.showSuccess(
+            context,
+            message: 'Laporan Jaga Tanah berhasil dihapus',
+          );
+          Navigator.of(context).pop(true);
+          return;
+        }
+        if (state.status == JagaTanahDetailStatus.failure &&
+            (state.detail != null || initialItem != null)) {
+          AppToast.showWarning(
+            context,
+            message:
+                state.errorMessage ??
+                'Gagal memuat detail terbaru laporan Jaga Tanah.',
+          );
+        }
+      },
+      builder: (context, state) {
+        final detail = _resolveDisplayDetail(state);
+        final effectiveId = detail != null && detail.id.trim().isNotEmpty
+            ? detail.id.trim()
+            : reportId.trim();
+        final canModify =
+            detail != null &&
+            ReportMutationPolicy.canModifyStatus(detail.status) &&
+            effectiveId.isNotEmpty;
 
+        Widget buildBody() {
           if (detail == null && state.isLoading) {
             return const ReportCardShimmerList(
               semanticLabel: 'Memuat detail laporan Jaga Tanah...',
@@ -495,8 +580,115 @@ class JagaTanahDetailPage extends StatelessWidget {
               ),
             ),
           );
-        },
-      ),
+        }
+
+        return PopScope(
+          canPop: !state.isDeleting,
+          child: Scaffold(
+            backgroundColor: colors.background,
+            appBar: AppPageBar(
+              title: 'Detail Laporan Jaga Tanah',
+              isBackEnabled: !state.isDeleting,
+            ),
+            bottomNavigationBar: canModify
+                ? Container(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      border: Border(top: BorderSide(color: colors.divider)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: state.isDeleting
+                                  ? null
+                                  : () => _confirmDelete(
+                                      context,
+                                      detail,
+                                      effectiveId,
+                                    ),
+                              icon: state.isDeleting
+                                  ? SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: colors.error,
+                                      ),
+                                    )
+                                  : AkarSvgIcon(
+                                      AkarIconName.delete,
+                                      color: colors.error,
+                                      size: 18,
+                                    ),
+                              label: Text(
+                                state.isDeleting ? 'Menghapus...' : 'Hapus',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.button.copyWith(
+                                  color: colors.error,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: colors.errorLight,
+                                foregroundColor: colors.error,
+                                side: BorderSide(color: colors.errorBorder),
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed:
+                                  state.isDeleting || state.detail == null
+                                  ? null
+                                  : () => _openEdit(context, detail),
+                              icon: AkarSvgIcon(
+                                AkarIconName.edit,
+                                color: colors.onPrimary,
+                                size: 18,
+                              ),
+                              label: Text(
+                                'Edit',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.button.copyWith(
+                                  color: colors.onPrimary,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: colors.primary,
+                                foregroundColor: colors.onPrimary,
+                                minimumSize: const Size(48, 48),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : null,
+            body: buildBody(),
+          ),
+        );
+      },
     );
   }
 }

@@ -43,10 +43,10 @@ class TokohFailure extends TokohState {
 class TokohActionLoading extends TokohState {}
 
 class TokohActionSuccess extends TokohState {
-  final TokohEntity tokoh;
+  final TokohEntity? tokoh;
   final String message;
 
-  const TokohActionSuccess({required this.tokoh, required this.message});
+  const TokohActionSuccess({this.tokoh, required this.message});
 
   @override
   List<Object?> get props => [tokoh, message];

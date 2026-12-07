@@ -81,6 +81,7 @@ import 'package:akar/features/linmas/demografi/tokoh/data/datasources/tokoh_remo
 import 'package:akar/features/linmas/demografi/tokoh/data/repositories/tokoh_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/repositories/tokoh_repository.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/add_tokoh_usecase.dart';
+import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/delete_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/get_tokoh_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/domain/usecases/update_tokoh_usecase.dart';
 import 'package:akar/features/linmas/demografi/tokoh/presentation/bloc/tokoh_bloc/tokoh_bloc.dart';
@@ -88,6 +89,7 @@ import 'package:akar/features/linmas/demografi/organisasi/data/datasources/organ
 import 'package:akar/features/linmas/demografi/organisasi/data/repositories/organisasi_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/repositories/organisasi_repository.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/add_organisasi_usecase.dart';
+import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/delete_organisasi_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/get_organisasi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/update_organisasi_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/presentation/bloc/organisasi_bloc/organisasi_bloc.dart';
@@ -95,6 +97,7 @@ import 'package:akar/features/linmas/demografi/institusi/data/datasources/instit
 import 'package:akar/features/linmas/demografi/institusi/data/repositories/institusi_repository_impl.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/repositories/institusi_repository.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/add_institusi_usecase.dart';
+import 'package:akar/features/linmas/demografi/institusi/domain/usecases/delete_institusi_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_categories_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/get_institusi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/institusi/domain/usecases/update_institusi_usecase.dart';
@@ -107,6 +110,7 @@ import 'package:akar/features/linmas/bank_sampah/domain/usecases/add_bank_sampah
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/delete_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_locations_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/usecases/get_bank_sampah_reports_usecase.dart';
+import 'package:akar/features/linmas/bank_sampah/domain/usecases/update_bank_sampah_report_usecase.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_local_datasource.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_assistance_repository_impl.dart';
@@ -123,10 +127,12 @@ import 'package:akar/features/linmas/jaga_tanah/data/datasources/jaga_tanah_remo
 import 'package:akar/features/linmas/jaga_tanah/data/repositories/jaga_tanah_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/repositories/jaga_tanah_repository.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/create_jaga_tanah_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/delete_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_categories_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_my_jaga_tanah_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_tanah/domain/usecases/update_jaga_tanah_report_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_list_bloc/jaga_tanah_list_bloc.dart';
@@ -159,9 +165,11 @@ import 'package:akar/features/linmas/activation/data/datasources/activation_pend
 import 'package:akar/features/linmas/activation/data/datasources/activation_remote_datasource.dart';
 import 'package:akar/features/linmas/activation/data/repositories/activation_repository_impl.dart';
 import 'package:akar/features/linmas/activation/domain/repositories/activation_repository.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/delete_activation_report_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_runs_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/get_activation_submissions_usecase.dart';
 import 'package:akar/features/linmas/activation/domain/usecases/submit_activation_report_usecase.dart';
+import 'package:akar/features/linmas/activation/domain/usecases/update_activation_report_usecase.dart';
 
 // Announcement
 import 'package:akar/features/linmas/announcement/data/datasources/announcement_remote_datasource.dart';
@@ -179,6 +187,7 @@ import 'package:akar/features/masyarakat/complaint/data/repositories/location_re
 import 'package:akar/features/masyarakat/complaint/domain/repositories/complaint_repository.dart';
 import 'package:akar/features/masyarakat/complaint/domain/repositories/location_repository.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/create_complaint_usecase.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/delete_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_address_from_latlng_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_complaint_detail_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_current_location_usecase.dart';
@@ -187,6 +196,7 @@ import 'package:akar/features/masyarakat/complaint/domain/usecases/get_location_
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_my_complaints_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_public_complaints_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/search_coordinates_usecase.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/update_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_detail_bloc/complaint_detail_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_list_bloc/complaint_list_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/create_complaint_bloc/create_complaint_bloc.dart';
@@ -472,6 +482,7 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<AddTokohUsecase>(() => AddTokohUsecase(sl()));
   sl.registerLazySingleton<UpdateTokohUsecase>(() => UpdateTokohUsecase(sl()));
+  sl.registerLazySingleton<DeleteTokohUsecase>(() => DeleteTokohUsecase(sl()));
   sl.registerLazySingleton<GetOrganisasiListUsecase>(
     () => GetOrganisasiListUsecase(sl()),
   );
@@ -480,6 +491,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<UpdateOrganisasiUsecase>(
     () => UpdateOrganisasiUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteOrganisasiUsecase>(
+    () => DeleteOrganisasiUsecase(sl()),
   );
   sl.registerLazySingleton<GetInstitusiListUsecase>(
     () => GetInstitusiListUsecase(sl()),
@@ -493,11 +507,17 @@ Future<void> init() async {
   sl.registerLazySingleton<UpdateInstitusiUsecase>(
     () => UpdateInstitusiUsecase(sl()),
   );
+  sl.registerLazySingleton<DeleteInstitusiUsecase>(
+    () => DeleteInstitusiUsecase(sl()),
+  );
   sl.registerLazySingleton<GetBankSampahReportsUsecase>(
     () => GetBankSampahReportsUsecase(sl()),
   );
   sl.registerLazySingleton<AddBankSampahReportUsecase>(
     () => AddBankSampahReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<UpdateBankSampahReportUsecase>(
+    () => UpdateBankSampahReportUsecase(sl()),
   );
   sl.registerLazySingleton<DeleteBankSampahReportUsecase>(
     () => DeleteBankSampahReportUsecase(sl()),
@@ -529,6 +549,12 @@ Future<void> init() async {
   sl.registerLazySingleton<CreateComplaintUsecase>(
     () => CreateComplaintUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateComplaintUsecase>(
+    () => UpdateComplaintUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteComplaintUsecase>(
+    () => DeleteComplaintUsecase(sl()),
+  );
   sl.registerLazySingleton<GetMyComplaintsUsecase>(
     () => GetMyComplaintsUsecase(sl()),
   );
@@ -549,6 +575,12 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<CreateJagaTanahReportUsecase>(
     () => CreateJagaTanahReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<UpdateJagaTanahReportUsecase>(
+    () => UpdateJagaTanahReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteJagaTanahReportUsecase>(
+    () => DeleteJagaTanahReportUsecase(sl()),
   );
   sl.registerLazySingleton<GetJagaTanahDetailUsecase>(
     () => GetJagaTanahDetailUsecase(sl()),
@@ -626,12 +658,20 @@ Future<void> init() async {
   sl.registerLazySingleton<SubmitActivationReportUsecase>(
     () => SubmitActivationReportUsecase(sl()),
   );
+  sl.registerLazySingleton<UpdateActivationReportUsecase>(
+    () => UpdateActivationReportUsecase(sl()),
+  );
+  sl.registerLazySingleton<DeleteActivationReportUsecase>(
+    () => DeleteActivationReportUsecase(sl()),
+  );
 
   sl.registerFactory<ActivationBloc>(
     () => ActivationBloc(
       getActivationRunsUsecase: sl(),
       getActivationSubmissionsUsecase: sl(),
       submitActivationReportUsecase: sl(),
+      updateActivationReportUsecase: sl(),
+      deleteActivationReportUsecase: sl(),
       pendingReportStore: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
@@ -656,6 +696,7 @@ Future<void> init() async {
       getTokohListUsecase: sl<GetTokohListUsecase>(),
       addTokohUsecase: sl<AddTokohUsecase>(),
       updateTokohUsecase: sl<UpdateTokohUsecase>(),
+      deleteTokohUsecase: sl<DeleteTokohUsecase>(),
     ),
   );
   sl.registerFactory<OrganisasiBloc>(
@@ -663,6 +704,7 @@ Future<void> init() async {
       getOrganisasiListUsecase: sl(),
       addOrganisasiUsecase: sl(),
       updateOrganisasiUsecase: sl(),
+      deleteOrganisasiUsecase: sl(),
     ),
   );
   sl.registerFactory<InstitusiBloc>(
@@ -670,6 +712,7 @@ Future<void> init() async {
       getInstitusiListUsecase: sl<GetInstitusiListUsecase>(),
       addInstitusiUsecase: sl<AddInstitusiUsecase>(),
       updateInstitusiUsecase: sl<UpdateInstitusiUsecase>(),
+      deleteInstitusiUsecase: sl<DeleteInstitusiUsecase>(),
       getCategoriesUsecase: sl<GetInstitusiCategoriesUsecase>(),
     ),
   );
@@ -677,6 +720,7 @@ Future<void> init() async {
     () => BankSampahBloc(
       getReportsUsecase: sl(),
       addReportUsecase: sl(),
+      updateReportUsecase: sl(),
       deleteReportUsecase: sl(),
       getLocationsUsecase: sl(),
       addLocationUsecase: sl(),
@@ -702,6 +746,7 @@ Future<void> init() async {
   sl.registerFactory<CreateComplaintBloc>(
     () => CreateComplaintBloc(
       createComplaint: sl(),
+      updateComplaint: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
     ),
@@ -711,7 +756,10 @@ Future<void> init() async {
         MyComplaintListBloc(getMyComplaints: sl(), getIncidentCategories: sl()),
   );
   sl.registerFactory<ComplaintDetailBloc>(
-    () => ComplaintDetailBloc(getComplaintDetail: sl()),
+    () => ComplaintDetailBloc(
+      getComplaintDetail: sl(),
+      deleteComplaint: sl(),
+    ),
   );
   sl.registerFactory<ComplaintListBloc>(
     () => ComplaintListBloc(getComplaints: sl()),
@@ -722,13 +770,17 @@ Future<void> init() async {
   sl.registerFactory<CreateJagaTanahBloc>(
     () => CreateJagaTanahBloc(
       createReport: sl(),
+      updateReport: sl(),
       getCategories: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
     ),
   );
   sl.registerFactory<JagaTanahDetailBloc>(
-    () => JagaTanahDetailBloc(getReportDetail: sl()),
+    () => JagaTanahDetailBloc(
+      getReportDetail: sl(),
+      deleteReport: sl(),
+    ),
   );
   sl.registerFactory<PipAssistanceBloc>(
     () => PipAssistanceBloc(getRecord: sl(), submitProfile: sl()),

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:akar/core/bloc/bloc_transformers.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/entities/organisasi_entity.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/add_organisasi_usecase.dart';
+import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/delete_organisasi_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/get_organisasi_list_usecase.dart';
 import 'package:akar/features/linmas/demografi/organisasi/domain/usecases/update_organisasi_usecase.dart';
 
@@ -15,6 +17,7 @@ class OrganisasiBloc extends Bloc<OrganisasiEvent, OrganisasiState> {
   final GetOrganisasiListUsecase getOrganisasiListUsecase;
   final AddOrganisasiUsecase addOrganisasiUsecase;
   final UpdateOrganisasiUsecase updateOrganisasiUsecase;
+  final DeleteOrganisasiUsecase deleteOrganisasiUsecase;
 
   List<OrganisasiEntity> listOrganisasi = [];
   int? page = 1;
@@ -70,6 +73,7 @@ class OrganisasiBloc extends Bloc<OrganisasiEvent, OrganisasiState> {
     required this.getOrganisasiListUsecase,
     required this.addOrganisasiUsecase,
     required this.updateOrganisasiUsecase,
+    required this.deleteOrganisasiUsecase,
   }) : super(OrganisasiInitial()) {
     on<GetOrganisasiEvent>(_onGetOrganisasi);
     on<RefreshOrganisasiEvent>(_onRefreshOrganisasi);
@@ -77,6 +81,10 @@ class OrganisasiBloc extends Bloc<OrganisasiEvent, OrganisasiState> {
     on<ResetOrganisasiFilterEvent>(_onResetFilter);
     on<CreateOrganisasiEvent>(_onCreateOrganisasi);
     on<UpdateOrganisasiEvent>(_onUpdateOrganisasi);
+    on<DeleteOrganisasiEvent>(
+      _onDeleteOrganisasi,
+      transformer: droppableTransformer(),
+    );
 
     add(const RefreshOrganisasiEvent());
   }
@@ -271,6 +279,34 @@ class OrganisasiBloc extends Bloc<OrganisasiEvent, OrganisasiState> {
             message: 'Organisasi berhasil diperbarui',
           ),
         );
+      },
+    );
+  }
+
+  Future<void> _onDeleteOrganisasi(
+    DeleteOrganisasiEvent event,
+    Emitter<OrganisasiState> emit,
+  ) async {
+    if (state is OrganisasiActionLoading) return;
+    emit(OrganisasiActionLoading());
+    final result = await deleteOrganisasiUsecase.call(event.id);
+
+    result.fold(
+      (failure) {
+        emit(OrganisasiActionFailure(failure.message));
+      },
+      (_) {
+        final initialLength = listOrganisasi.length;
+        listOrganisasi.removeWhere((item) => item.id == event.id);
+        if (listOrganisasi.length < initialLength && total > 0) {
+          total -= 1;
+        }
+        emit(
+          const OrganisasiActionSuccess(
+            message: 'Data organisasi berhasil dihapus',
+          ),
+        );
+        add(const RefreshOrganisasiEvent());
       },
     );
   }

@@ -29,6 +29,7 @@ extension ActivationSortOptionExtension on ActivationSortOption {
 class ActivationState extends Equatable {
   final List<ActivationActivity> activities;
   final List<PendingActivationReportModel> pendingReports;
+  final Map<String, List<ActivationSubmissionEntity>> submissionsByParticipant;
   final String searchQuery;
   final ActivationCategory? selectedCategoryFilter;
   final ActivationStatus? selectedStatusFilter;
@@ -37,12 +38,15 @@ class ActivationState extends Equatable {
   final bool isLoadingMore;
   final bool isLoadingSubmissions;
   final bool isSyncingPending;
+  final bool isMutatingSubmission;
+  final String? submissionActionError;
   final int currentPage;
   final bool hasMore;
 
   const ActivationState({
     this.activities = const [],
     this.pendingReports = const [],
+    this.submissionsByParticipant = const {},
     this.searchQuery = '',
     this.selectedCategoryFilter,
     this.selectedStatusFilter,
@@ -51,9 +55,15 @@ class ActivationState extends Equatable {
     this.isLoadingMore = false,
     this.isLoadingSubmissions = false,
     this.isSyncingPending = false,
+    this.isMutatingSubmission = false,
+    this.submissionActionError,
     this.currentPage = 1,
     this.hasMore = true,
   });
+
+  List<ActivationSubmissionEntity> submissionsForParticipant(
+    String participantId,
+  ) => submissionsByParticipant[participantId] ?? const [];
 
   bool get hasActiveFilter =>
       selectedCategoryFilter != null ||
@@ -111,6 +121,7 @@ class ActivationState extends Equatable {
   ActivationState copyWith({
     List<ActivationActivity>? activities,
     List<PendingActivationReportModel>? pendingReports,
+    Map<String, List<ActivationSubmissionEntity>>? submissionsByParticipant,
     String? searchQuery,
     ActivationCategory? selectedCategoryFilter,
     bool clearCategory = false,
@@ -121,12 +132,17 @@ class ActivationState extends Equatable {
     bool? isLoadingMore,
     bool? isLoadingSubmissions,
     bool? isSyncingPending,
+    bool? isMutatingSubmission,
+    String? submissionActionError,
+    bool clearSubmissionActionError = false,
     int? currentPage,
     bool? hasMore,
   }) {
     return ActivationState(
       activities: activities ?? this.activities,
       pendingReports: pendingReports ?? this.pendingReports,
+      submissionsByParticipant:
+          submissionsByParticipant ?? this.submissionsByParticipant,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedCategoryFilter: clearCategory
           ? null
@@ -139,6 +155,10 @@ class ActivationState extends Equatable {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       isLoadingSubmissions: isLoadingSubmissions ?? this.isLoadingSubmissions,
       isSyncingPending: isSyncingPending ?? this.isSyncingPending,
+      isMutatingSubmission: isMutatingSubmission ?? this.isMutatingSubmission,
+      submissionActionError: clearSubmissionActionError
+          ? null
+          : (submissionActionError ?? this.submissionActionError),
       currentPage: currentPage ?? this.currentPage,
       hasMore: hasMore ?? this.hasMore,
     );
@@ -148,6 +168,7 @@ class ActivationState extends Equatable {
   List<Object?> get props => [
     activities,
     pendingReports,
+    submissionsByParticipant,
     searchQuery,
     selectedCategoryFilter,
     selectedStatusFilter,
@@ -156,6 +177,8 @@ class ActivationState extends Equatable {
     isLoadingMore,
     isLoadingSubmissions,
     isSyncingPending,
+    isMutatingSubmission,
+    submissionActionError,
     currentPage,
     hasMore,
   ];

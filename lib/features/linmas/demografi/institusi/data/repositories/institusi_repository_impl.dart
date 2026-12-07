@@ -60,6 +60,19 @@ class InstitusiRepositoryImpl implements InstitusiRepository {
   }
 
   @override
+  Future<Either<Failure, bool>> deleteInstitusi(String id) async {
+    if (id.trim().isEmpty) {
+      return const Left(ValidationFailure('ID institusi tidak valid.'));
+    }
+    try {
+      await remoteDatasource.deleteInstitusi(id);
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
+
+  @override
   Future<Either<Failure, List<InstitusiCategoryEntity>>> getCategories({
     String domain = 'institution',
   }) async {

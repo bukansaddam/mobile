@@ -19,6 +19,8 @@ abstract class InstitusiRepository {
     InstitusiEntity entity,
   );
 
+  Future<Either<Failure, bool>> deleteInstitusi(String id);
+
   Future<Either<Failure, List<InstitusiCategoryEntity>>> getCategories({
     String domain = 'institution',
   });

@@ -45,6 +45,25 @@ abstract class ComplaintRemoteDatasource {
   });
 
   Future<ComplaintReportDetailModel> getComplaintDetail(String id);
+
+  Future<ComplaintReportModel> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  });
+
+  Future<void> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  });
 }
 
 class ComplaintRemoteDatasourceImpl extends BaseRemoteDataSource
@@ -120,9 +139,7 @@ class ComplaintRemoteDatasourceImpl extends BaseRemoteDataSource
           ),
           options: requestOptions,
         ),
-        fromJson: (json) => ComplaintReportModel.fromJson(
-          json is Map ? Map<String, dynamic>.from(json) : const {},
-        ),
+        fromJson: _parseReportModel,
       );
 
       if (!response.success) {
@@ -270,6 +287,145 @@ class ComplaintRemoteDatasourceImpl extends BaseRemoteDataSource
     return response.data ?? const ComplaintReportDetailModel();
   }
 
+  @override
+  Future<ComplaintReportModel> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final endpoint = isInsidentil
+          ? ApiConstants.incidentReportDetail(id)
+          : ApiConstants.reportDetail(id);
+      final prepared = attachments.isEmpty || skipMediaPreparation
+          ? attachments
+          : await ImageCompressHelper.prepareMediaFiles(
+              attachments,
+              latitude: latitude,
+              longitude: longitude,
+              address: address,
+              resolveDeviceLocationIfMissing: address.trim().isEmpty,
+            );
+
+      final response = await handleRequest<ComplaintReportModel>(
+        () async {
+          if (prepared.isEmpty) {
+            return dio.patch(
+              endpoint,
+              data: _buildComplaintPayload(
+                title: title,
+                description: description,
+                address: address,
+                latitude: latitude,
+                longitude: longitude,
+                category: category,
+                categoryId: categoryId,
+                isInsidentil: isInsidentil,
+              ),
+            );
+          }
+          return dio.patch(
+            endpoint,
+            data: await _createFormData(
+              title: title,
+              description: description,
+              address: address,
+              latitude: latitude,
+              longitude: longitude,
+              attachments: prepared,
+              category: category,
+              categoryId: categoryId,
+              isInsidentil: isInsidentil,
+            ),
+            options: _uploadOptions.copyWith(contentType: 'multipart/form-data'),
+          );
+        },
+        fromJson: _parseReportModel,
+      );
+
+      if (!response.success) {
+        throwResponseError(
+          response,
+          fallbackMessage: 'Gagal memperbarui pengaduan',
+        );
+      }
+      return response.data ?? const ComplaintReportModel();
+    } catch (e, s) {
+      AppLogger.e('[COMPLAINT_DS] Error in updateComplaint: $e', e, s);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  }) async {
+    try {
+      final endpoint = isInsidentil
+          ? ApiConstants.incidentReportDetail(id)
+          : ApiConstants.reportDetail(id);
+      final response = await handleRequest<void>(() => dio.delete(endpoint));
+      if (!response.success) {
+        throwResponseError(
+          response,
+          fallbackMessage: 'Gagal menghapus pengaduan',
+        );
+      }
+    } catch (e, s) {
+      AppLogger.e('[COMPLAINT_DS] Error in deleteComplaint: $e', e, s);
+      rethrow;
+    }
+  }
+
+  ComplaintReportModel _parseReportModel(dynamic json) {
+    return ComplaintReportModel.fromJson(
+      json is Map ? Map<String, dynamic>.from(json) : const {},
+    );
+  }
+
+  Map<String, dynamic> _buildComplaintPayload({
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+  }) {
+    final data = <String, dynamic>{
+      'title': title,
+      'description': description,
+      'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+    if (isInsidentil) {
+      if (categoryId != null) {
+        data['report_category_id'] = categoryId;
+      } else if (category != null && int.tryParse(category) != null) {
+        data['report_category_id'] = int.parse(category);
+      }
+    } else {
+      if (category != null && category.trim().isNotEmpty) {
+        data['category'] = category.trim();
+      }
+      if (categoryId != null) {
+        data['category_id'] = categoryId;
+      }
+    }
+    return data;
+  }
+
   Future<FormData> _createFormData({
     required String title,
     required String description,
@@ -286,28 +442,17 @@ class ComplaintRemoteDatasourceImpl extends BaseRemoteDataSource
       files.add(await _multipartFile(file));
     }
 
-    final data = <String, dynamic>{
-      'title': title,
-      'description': description,
-      'address': address,
-      'latitude': latitude,
-      'longitude': longitude,
-      _attachmentsField: files,
-    };
-    if (isInsidentil) {
-      if (categoryId != null) {
-        data['report_category_id'] = categoryId;
-      } else if (category != null && int.tryParse(category) != null) {
-        data['report_category_id'] = int.parse(category);
-      }
-    } else {
-      if (category != null && category.trim().isNotEmpty) {
-        data['category'] = category.trim();
-      }
-      if (categoryId != null) {
-        data['category_id'] = categoryId;
-      }
-    }
+    final data = _buildComplaintPayload(
+      title: title,
+      description: description,
+      address: address,
+      latitude: latitude,
+      longitude: longitude,
+      category: category,
+      categoryId: categoryId,
+      isInsidentil: isInsidentil,
+    );
+    data[_attachmentsField] = files;
 
     return FormData.fromMap(data);
   }

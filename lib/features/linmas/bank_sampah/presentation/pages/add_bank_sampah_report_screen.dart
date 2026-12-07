@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
@@ -20,7 +21,9 @@ import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_b
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_search_sheet.dart';
 
 class AddBankSampahReportScreen extends StatefulWidget {
-  const AddBankSampahReportScreen({super.key});
+  final BankSampahReportEntity? initialReport;
+
+  const AddBankSampahReportScreen({super.key, this.initialReport});
 
   @override
   State<AddBankSampahReportScreen> createState() =>
@@ -40,29 +43,74 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
   File? _selectedPhoto;
   DateTime _selectedDate = DateTime.now();
 
+  bool get _isEditMode => widget.initialReport != null;
+
   @override
   void initState() {
     super.initState();
+    final initial = widget.initialReport;
+    if (initial != null) {
+      if (initial.bankSampahId.isNotEmpty) {
+        _selectedLocation = BankSampahLocationEntity(
+          id: initial.bankSampahId,
+          nama: initial.bankSampahNama,
+          alamat: initial.bankSampahRegion,
+        );
+      }
+      final trimmedJenis = initial.jenisSampah.trim();
+      if (trimmedJenis.isNotEmpty) {
+        final matchedJenis = BankSampahConstants.jenisSampahList.firstWhere(
+          (j) => j.toLowerCase() == trimmedJenis.toLowerCase(),
+          orElse: () => trimmedJenis,
+        );
+        _selectedJenisSampah = matchedJenis;
+      }
+      if (initial.beratKg > 0) {
+        _beratController.text = initial.beratKg.truncateToDouble() == initial.beratKg
+            ? initial.beratKg.toStringAsFixed(0)
+            : initial.beratKg.toString();
+        _calculatedNilai = initial.beratKg * BankSampahConstants.hargaPerKg;
+      }
+      _catatanController.text = initial.catatan;
+      _selectedDate = initial.createdAt;
+    }
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final bloc = context.read<BankSampahBloc>();
       bloc.add(const UpdateBankSampahUserLocationEvent(silent: true));
-      if (mounted &&
-          _selectedLocation == null &&
-          bloc.listLocations.isNotEmpty) {
-        final validLocs = bloc.listLocations
-            .where((l) => int.tryParse(l.id) != null)
-            .toList();
+      if (!mounted || bloc.listLocations.isEmpty) return;
+      _syncSelectedLocationFromList(bloc);
+    });
+  }
+
+  void _syncSelectedLocationFromList(BankSampahBloc bloc) {
+    if (bloc.listLocations.isEmpty) return;
+    if (_isEditMode) {
+      final targetId = widget.initialReport!.bankSampahId;
+      final matched = bloc.listLocations
+          .cast<BankSampahLocationEntity?>()
+          .firstWhere((l) => l?.id == targetId, orElse: () => null);
+      if (matched != null && matched != _selectedLocation) {
         setState(() {
-          _selectedLocation =
-              bloc.nearestLocation != null &&
-                  int.tryParse(bloc.nearestLocation!.id) != null
-              ? bloc.nearestLocation
-              : (validLocs.isNotEmpty
-                    ? validLocs.first
-                    : bloc.listLocations.first);
+          _selectedLocation = matched;
         });
       }
-    });
+      return;
+    }
+    if (_selectedLocation == null) {
+      final validLocs = bloc.listLocations
+          .where((l) => int.tryParse(l.id) != null)
+          .toList();
+      setState(() {
+        _selectedLocation =
+            bloc.nearestLocation != null &&
+                int.tryParse(bloc.nearestLocation!.id) != null
+            ? bloc.nearestLocation
+            : (validLocs.isNotEmpty
+                  ? validLocs.first
+                  : bloc.listLocations.first);
+      });
+    }
   }
 
   @override
@@ -243,8 +291,29 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
 
     final authState = context.read<AuthBloc>().state;
     final petugasNama = authState.user?.name ?? 'Petugas Aslinmas';
+    final bloc = context.read<BankSampahBloc>();
 
-    context.read<BankSampahBloc>().add(
+    if (_isEditMode) {
+      bloc.add(
+        UpdateBankSampahReportEvent(
+          widget.initialReport!.copyWith(
+            bankSampahId: _selectedLocation!.id,
+            bankSampahNama: _selectedLocation!.nama,
+            bankSampahRegion: _selectedLocation!.kelurahan,
+            jenisSampah: _selectedJenisSampah,
+            beratKg: parsedBerat,
+            nilaiRupiah: _calculatedNilai,
+            fotoPath: _selectedPhoto?.path,
+            catatan: _catatanController.text.trim(),
+            petugasNama: petugasNama,
+            createdAt: _selectedDate,
+          ),
+        ),
+      );
+      return;
+    }
+
+    bloc.add(
       CreateBankSampahReportEvent(
         BankSampahReportEntity(
           id: '',
@@ -273,31 +342,23 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
     return BlocConsumer<BankSampahBloc, BankSampahState>(
       listener: (context, state) {
         final bloc = context.read<BankSampahBloc>();
-        if (_selectedLocation == null && bloc.listLocations.isNotEmpty) {
-          final validLocs = bloc.listLocations
-              .where((l) => int.tryParse(l.id) != null)
-              .toList();
-          if (validLocs.isNotEmpty) {
-            setState(() {
-              _selectedLocation =
-                  bloc.nearestLocation != null &&
-                      int.tryParse(bloc.nearestLocation!.id) != null
-                  ? bloc.nearestLocation
-                  : validLocs.first;
-            });
-          }
+        if (bloc.listLocations.isNotEmpty) {
+          _syncSelectedLocationFromList(bloc);
         }
 
         if (state is BankSampahActionSuccess) {
           final parsedBerat =
               double.tryParse(_beratController.text.replaceAll(',', '.')) ??
               0.0;
+          final actionVerb = _isEditMode ? 'diperbarui' : 'ditambahkan';
           AppToast.showSuccess(
             context,
             message:
-                'Laporan Bank Sampah ($_selectedJenisSampah - ${parsedBerat}kg) berhasil ditambahkan!',
+                'Laporan Bank Sampah ($_selectedJenisSampah - ${parsedBerat}kg) berhasil $actionVerb!',
           );
-          context.pop();
+          if (GoRouter.maybeOf(context)?.canPop() ?? false) {
+            context.pop();
+          }
         } else if (state is BankSampahActionFailure) {
           AppToast.showError(context, message: state.message);
         }
@@ -311,7 +372,11 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
         final isSubmitting = state is BankSampahActionLoading;
         return Scaffold(
           backgroundColor: colors.background,
-          appBar: const AppPageBar(title: 'Tambah Laporan Sampah'),
+          appBar: AppPageBar(
+            title: _isEditMode
+                ? 'Ubah Laporan Sampah'
+                : 'Tambah Laporan Sampah',
+          ),
           bottomNavigationBar: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -330,6 +395,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: colors.primary,
                   foregroundColor: colors.onPrimary,
+                  minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -345,9 +411,9 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                           color: colors.onPrimary,
                         ),
                       )
-                    : const Text(
-                        'Simpan Laporan',
-                        style: TextStyle(
+                    : Text(
+                        _isEditMode ? 'Simpan Perubahan' : 'Simpan Laporan',
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -358,6 +424,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
           body: GestureDetector(
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
             child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(20.0),
               child: Form(
                 key: _formKey,
@@ -404,6 +471,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                           context,
                           initialSelected: _selectedLocation,
                         );
+                        if (!mounted) return;
                         if (selected != null) {
                           setState(() {
                             _selectedLocation = selected;
@@ -559,9 +627,13 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                             color: colors.textSecondary,
                             size: 24,
                           ),
-                          items: BankSampahConstants.jenisSampahList.map((
-                            jenis,
-                          ) {
+                          items: <String>[
+                            ...BankSampahConstants.jenisSampahList,
+                            if (!BankSampahConstants.jenisSampahList.contains(
+                              _selectedJenisSampah,
+                            ))
+                              _selectedJenisSampah,
+                          ].map((jenis) {
                             return DropdownMenuItem<String>(
                               value: jenis,
                               child: Row(
@@ -604,6 +676,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
                             const Duration(days: 30),
                           ),
                         );
+                        if (!mounted) return;
                         if (picked != null) {
                           setState(() {
                             _selectedDate = picked;
@@ -809,118 +882,12 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
 
                     _buildSectionHeader('Foto Sampah (Opsional)'),
                     const SizedBox(height: 8),
-                    if (_selectedPhoto != null)
-                      Stack(
-                        children: [
-                          Container(
-                            height: 180,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: colors.borderStrong),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Image.file(
-                                _selectedPhoto!,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 10,
-                            right: 10,
-                            child: Row(
-                              children: [
-                                Container(
-                                  decoration: const BoxDecoration(
-                                    color: photoActionBg,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: IconButton(
-                                    icon: const AkarSvgIcon(
-                                      AkarIconName.refresh,
-                                      color: photoActionFg,
-                                      size: 20,
-                                    ),
-                                    tooltip: 'Ganti Foto',
-                                    onPressed: _showImageSourceDialog,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  decoration: const BoxDecoration(
-                                    color: photoActionBg,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: IconButton(
-                                    icon: const AkarSvgIcon(
-                                      AkarIconName.delete,
-                                      color: photoDeleteFg,
-                                      size: 20,
-                                    ),
-                                    tooltip: 'Hapus Foto',
-                                    onPressed: () {
-                                      setState(() {
-                                        _selectedPhoto = null;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      InkWell(
-                        onTap: _showImageSourceDialog,
-                        borderRadius: BorderRadius.circular(16),
-                        child: Container(
-                          width: double.infinity,
-                          height: 130,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: colors.borderStrong,
-                              style: BorderStyle.solid,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: colors.primaryLight,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: AkarSvgIcon(
-                                  AkarIconName.camera,
-                                  color: colors.primary,
-                                  size: 26,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Ambil Foto / Pilih dari Galeri',
-                                style: AppTextStyles.bodyMedium.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Kamera atau Galeri (Opsional)',
-                                style: AppTextStyles.caption.copyWith(
-                                  color: colors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    ..._buildPhotoSection(
+                      colors: colors,
+                      photoActionBg: photoActionBg,
+                      photoActionFg: photoActionFg,
+                      photoDeleteFg: photoDeleteFg,
+                    ),
 
                     const SizedBox(height: 20),
 
@@ -969,6 +936,185 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
         );
       },
     );
+  }
+
+  List<Widget> _buildPhotoSection({
+    required AppColorScheme colors,
+    required Color photoActionBg,
+    required Color photoActionFg,
+    required Color photoDeleteFg,
+  }) {
+    final initial = widget.initialReport;
+    final existingLocalPath = initial?.fotoPath;
+    final hasExistingLocal =
+        existingLocalPath != null &&
+        existingLocalPath.isNotEmpty &&
+        File(existingLocalPath).existsSync();
+    final existingUrl = initial?.displayPhotoUrl ?? initial?.fotoUrl;
+    final hasExistingUrl = existingUrl != null && existingUrl.isNotEmpty;
+
+    if (_selectedPhoto != null) {
+      return [
+        Stack(
+          children: [
+            Container(
+              height: 180,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: colors.borderStrong),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.file(_selectedPhoto!, fit: BoxFit.cover),
+              ),
+            ),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: photoActionBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: AkarSvgIcon(
+                        AkarIconName.refresh,
+                        color: photoActionFg,
+                        size: 20,
+                      ),
+                      tooltip: 'Ganti Foto',
+                      onPressed: _showImageSourceDialog,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: photoActionBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: AkarSvgIcon(
+                        AkarIconName.delete,
+                        color: photoDeleteFg,
+                        size: 20,
+                      ),
+                      tooltip: 'Hapus Foto',
+                      onPressed: () {
+                        setState(() {
+                          _selectedPhoto = null;
+                        });
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+
+    if (hasExistingLocal || hasExistingUrl) {
+      return [
+        Stack(
+          children: [
+            Container(
+              height: 180,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: colors.borderStrong),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: hasExistingLocal
+                    ? Image.file(File(existingLocalPath), fit: BoxFit.cover)
+                    : AppNetworkImage(
+                        imageUrl: existingUrl!,
+                        height: 180,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        errorIcon: AkarIconName.brokenImage,
+                      ),
+              ),
+            ),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: photoActionBg,
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: AkarSvgIcon(
+                    AkarIconName.refresh,
+                    color: photoActionFg,
+                    size: 20,
+                  ),
+                  tooltip: 'Ganti Foto',
+                  onPressed: _showImageSourceDialog,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+
+    return [
+      InkWell(
+        onTap: _showImageSourceDialog,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: double.infinity,
+          height: 130,
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: colors.borderStrong,
+              style: BorderStyle.solid,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.primaryLight,
+                  shape: BoxShape.circle,
+                ),
+                child: AkarSvgIcon(
+                  AkarIconName.camera,
+                  color: colors.primary,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Ambil Foto / Pilih dari Galeri',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Kamera atau Galeri (Opsional)',
+                style: AppTextStyles.caption.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
   }
 
   Widget _buildPresetChip(String label, VoidCallback onTap) {

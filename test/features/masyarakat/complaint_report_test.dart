@@ -1,12 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:akar/core/constants/api_constants.dart';
+import 'package:akar/core/di/injection_container.dart';
+import 'package:akar/core/errors/exceptions.dart';
 import 'package:akar/core/errors/failures.dart';
+import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/features/masyarakat/complaint/data/datasources/complaint_remote_datasource.dart';
 import 'package:akar/features/masyarakat/complaint/data/models/complaint_report_model.dart';
+import 'package:akar/features/masyarakat/complaint/data/repositories/complaint_repository_impl.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/models/complaint_item.dart';
 import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_category_option.dart';
 import 'package:akar/features/masyarakat/complaint/data/mappers/complaint_report_mapper.dart';
 import 'package:akar/features/masyarakat/complaint/domain/repositories/complaint_repository.dart';
+import 'package:akar/features/masyarakat/complaint/domain/usecases/delete_complaint_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_complaint_detail_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_incident_categories_usecase.dart';
 import 'package:akar/features/masyarakat/complaint/domain/usecases/get_my_complaints_usecase.dart';
@@ -14,7 +24,10 @@ import 'package:akar/features/masyarakat/complaint/domain/usecases/get_public_co
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_list_bloc/complaint_list_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/complaint_detail_bloc/complaint_detail_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/my_complaint_list_bloc/my_complaint_list_bloc.dart';
+import 'package:akar/features/masyarakat/complaint/presentation/pages/complaint_detail_page.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _listResponse = {
   'success': true,
@@ -102,10 +115,42 @@ const _detailResponse = {
   },
 };
 
+class _FakeDioAdapter implements HttpClientAdapter {
+  _FakeDioAdapter(this.onFetch);
+
+  final Future<ResponseBody> Function(RequestOptions options) onFetch;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => onFetch(options);
+
+  @override
+  void close({bool force = false}) {}
+}
+
+ResponseBody _jsonResponse(Map<String, dynamic> body, {int statusCode = 200}) {
+  return ResponseBody.fromString(
+    jsonEncode(body),
+    statusCode,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+}
+
 class _FakeRepository implements ComplaintRepository {
   Either<Failure, ComplaintPaginatedEntity>? listResult;
   Either<Failure, ComplaintReportEntity>? detailResult;
+  Either<Failure, ComplaintReportEntity>? updateResult;
+  Either<Failure, void> deleteResult = const Right(null);
   int listCalls = 0;
+  int deleteCalls = 0;
+  String? lastDeletedId;
+  bool? lastDeletedInsidentil;
+  Completer<void>? deleteGate;
 
   ComplaintReportEntity report(String id) => ComplaintReportEntity(
     id: id,
@@ -207,6 +252,37 @@ class _FakeRepository implements ComplaintRepository {
     bool skipMediaPreparation = false,
   }) {
     throw UnimplementedError();
+  }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  }) async {
+    return updateResult ?? Right(report(id));
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  }) async {
+    deleteCalls++;
+    lastDeletedId = id;
+    lastDeletedInsidentil = isInsidentil;
+    if (deleteGate != null) {
+      await deleteGate!.future;
+    }
+    return deleteResult;
   }
 }
 
@@ -708,5 +784,593 @@ void main() {
       final entity = detail.toDomain();
       expect(entity.pointsAwarded, 2);
     });
+  });
+
+  group('ComplaintRemoteDatasourceImpl Edit & Delete', () {
+    test(
+      'updateComplaint sends PATCH JSON without attachments[] when attachments is empty',
+      () async {
+        RequestOptions? capturedRequest;
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+        dio.httpClientAdapter = _FakeDioAdapter((options) async {
+          capturedRequest = options;
+          return _jsonResponse({
+            'success': true,
+            'data': {
+              'id': 1256,
+              'ticketNumber': 'PGD-2026-01256',
+              'title': 'Judul Diubah',
+              'description': 'Deskripsi Diubah Lengkap',
+              'status': 'pending',
+              'address': 'Jl. Baru No. 5',
+              'latitude': -6.21,
+              'longitude': 106.81,
+            },
+          });
+        });
+
+        final ds = ComplaintRemoteDatasourceImpl(dio: dio);
+        final updated = await ds.updateComplaint(
+          id: '1256',
+          title: 'Judul Diubah',
+          description: 'Deskripsi Diubah Lengkap',
+          address: 'Jl. Baru No. 5',
+          latitude: -6.21,
+          longitude: 106.81,
+          category: 'Lingkungan',
+          isInsidentil: false,
+        );
+
+        expect(capturedRequest, isNotNull);
+        expect(capturedRequest!.method, 'PATCH');
+        expect(capturedRequest!.path, ApiConstants.reportDetail('1256'));
+        expect(capturedRequest!.data, isA<Map<String, dynamic>>());
+        final payload = capturedRequest!.data as Map<String, dynamic>;
+        expect(payload['title'], 'Judul Diubah');
+        expect(payload['description'], 'Deskripsi Diubah Lengkap');
+        expect(payload['address'], 'Jl. Baru No. 5');
+        expect(payload['latitude'], -6.21);
+        expect(payload['longitude'], 106.81);
+        expect(payload['category'], 'Lingkungan');
+        expect(payload.containsKey('attachments[]'), isFalse);
+        expect(updated.id, 1256);
+        expect(updated.title, 'Judul Diubah');
+      },
+    );
+
+    test(
+      'updateComplaint hits /api/incident-reports/{id} and sends FormData when attachments non-empty',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp(
+          'complaint_patch_',
+        );
+        addTearDown(() async {
+          if (tempDir.existsSync()) {
+            await tempDir.delete(recursive: true);
+          }
+        });
+        final photo = File('${tempDir.path}/foto.jpg')
+          ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
+
+        RequestOptions? capturedRequest;
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+        dio.httpClientAdapter = _FakeDioAdapter((options) async {
+          capturedRequest = options;
+          return _jsonResponse({
+            'success': true,
+            'data': {
+              'id': 900,
+              'ticketNumber': 'INC-2026-00900',
+              'title': 'Pohon Tumbang Update',
+              'status': 'pending',
+            },
+          });
+        });
+
+        final ds = ComplaintRemoteDatasourceImpl(dio: dio);
+        final updated = await ds.updateComplaint(
+          id: '900',
+          title: 'Pohon Tumbang Update',
+          description: 'Sudah dibersihkan sebagian',
+          address: 'Jl. Merdeka',
+          latitude: -6.2,
+          longitude: 106.8,
+          attachments: [photo],
+          categoryId: 6,
+          isInsidentil: true,
+          skipMediaPreparation: true,
+        );
+
+        expect(capturedRequest, isNotNull);
+        expect(capturedRequest!.method, 'PATCH');
+        expect(
+          capturedRequest!.path,
+          ApiConstants.incidentReportDetail('900'),
+        );
+        expect(capturedRequest!.data, isA<FormData>());
+        final formData = capturedRequest!.data as FormData;
+        expect(formData.files.any((f) => f.key == 'attachments[]'), isTrue);
+        expect(
+          formData.fields.any(
+            (f) => f.key == 'report_category_id' && f.value == '6',
+          ),
+          isTrue,
+        );
+        expect(updated.ticketNumber, 'INC-2026-00900');
+      },
+    );
+
+    test(
+      'deleteComplaint hits Dumas & Insidentil endpoints and surfaces 403/409/422',
+      () async {
+        RequestOptions? capturedRequest;
+        var statusCode = 200;
+        var responseBody = <String, dynamic>{
+          'success': true,
+          'message': 'Deleted',
+        };
+
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+        dio.httpClientAdapter = _FakeDioAdapter((options) async {
+          capturedRequest = options;
+          return _jsonResponse(responseBody, statusCode: statusCode);
+        });
+        final ds = ComplaintRemoteDatasourceImpl(dio: dio);
+
+        await ds.deleteComplaint(id: '1256', isInsidentil: false);
+        expect(capturedRequest?.method, 'DELETE');
+        expect(capturedRequest?.path, ApiConstants.reportDetail('1256'));
+
+        await ds.deleteComplaint(id: '900', isInsidentil: true);
+        expect(capturedRequest?.method, 'DELETE');
+        expect(
+          capturedRequest?.path,
+          ApiConstants.incidentReportDetail('900'),
+        );
+
+        statusCode = 403;
+        responseBody = {
+          'success': false,
+          'message': 'Anda tidak berhak menghapus laporan ini',
+        };
+        await expectLater(
+          ds.deleteComplaint(id: '1256'),
+          throwsA(
+            isA<UnauthorizedException>().having(
+              (e) => e.message,
+              'message',
+              contains('Anda tidak berhak menghapus laporan ini'),
+            ),
+          ),
+        );
+
+        statusCode = 409;
+        responseBody = {
+          'success': false,
+          'message': 'Laporan sudah diproses',
+        };
+        await expectLater(
+          ds.deleteComplaint(id: '1256'),
+          throwsA(
+            isA<ServerException>()
+                .having((e) => e.statusCode, 'statusCode', 409)
+                .having((e) => e.message, 'message', contains('Laporan sudah diproses')),
+          ),
+        );
+
+        statusCode = 422;
+        responseBody = {
+          'success': false,
+          'message': 'Validasi hapus gagal',
+        };
+        await expectLater(
+          ds.deleteComplaint(id: '1256'),
+          throwsA(
+            isA<ValidationException>().having(
+              (e) => e.message,
+              'message',
+              contains('Validasi hapus gagal'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'ComplaintRepositoryImpl.deleteComplaint maps 403/409/422 exceptions to Failure',
+      () async {
+        var statusCode = 422;
+        var msg = 'Data tidak valid';
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
+        dio.httpClientAdapter = _FakeDioAdapter((options) async {
+          return _jsonResponse(
+            {'success': false, 'message': msg},
+            statusCode: statusCode,
+          );
+        });
+        final repo = ComplaintRepositoryImpl(
+          remoteDatasource: ComplaintRemoteDatasourceImpl(dio: dio),
+        );
+
+        final res422 = await repo.deleteComplaint(id: '10');
+        expect(res422.left, isA<ValidationFailure>());
+        expect(res422.left.message, 'Data tidak valid');
+
+        statusCode = 409;
+        msg = 'Konflik status';
+        final res409 = await repo.deleteComplaint(id: '10');
+        expect(res409.left, isA<ServerFailure>());
+        expect((res409.left as ServerFailure).statusCode, 409);
+      },
+    );
+  });
+
+  group('ComplaintDetailBloc DeleteComplaintEvent', () {
+    test(
+      'DeleteComplaintEvent emits deleting -> deleted and guards double tap',
+      () async {
+        final gate = Completer<void>();
+        final repository = _FakeRepository()..deleteGate = gate;
+        final bloc = ComplaintDetailBloc(
+          getComplaintDetail: GetComplaintDetailUsecase(repository),
+          deleteComplaint: DeleteComplaintUsecase(repository),
+        );
+        addTearDown(bloc.close);
+
+        final emitted = <ComplaintDetailState>[];
+        final sub = bloc.stream.listen(emitted.add);
+        addTearDown(sub.cancel);
+
+        bloc.add(const DeleteComplaintEvent(id: '1256', isInsidentil: true));
+        bloc.add(const DeleteComplaintEvent(id: '1256', isInsidentil: true));
+        await pumpEventQueue();
+
+        expect(repository.deleteCalls, 1);
+
+        gate.complete();
+        await expectLater(
+          bloc.stream,
+          emitsThrough(isA<ComplaintDetailDeleted>()),
+        );
+        await pumpEventQueue();
+
+        expect(repository.deleteCalls, 1);
+        expect(repository.lastDeletedId, '1256');
+        expect(repository.lastDeletedInsidentil, isTrue);
+        expect(emitted.whereType<ComplaintDetailDeleting>().length, 1);
+        expect(emitted.whereType<ComplaintDetailDeleted>().length, 1);
+      },
+    );
+
+    test(
+      'DeleteComplaintEvent failure preserves loaded report without mutating data',
+      () async {
+        final repository = _FakeRepository()
+          ..detailResult = const Right(
+            ComplaintReportEntity(
+              id: '1256',
+              ticketNumber: 'PGD-2026-01256',
+              title: 'Jalan Rusak',
+              status: 'pending',
+            ),
+          )
+          ..deleteResult = const Left(
+            ServerFailure('Laporan sedang diverifikasi', statusCode: 409),
+          );
+        final bloc = ComplaintDetailBloc(
+          getComplaintDetail: GetComplaintDetailUsecase(repository),
+          deleteComplaint: DeleteComplaintUsecase(repository),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const FetchComplaintDetailEvent('1256'));
+        await bloc.stream.firstWhere((s) => s is ComplaintDetailLoaded);
+
+        bloc.add(const DeleteComplaintEvent(id: '1256'));
+        final failState = await bloc.stream.firstWhere(
+          (s) => s is ComplaintDetailDeleteFailure,
+        ) as ComplaintDetailDeleteFailure;
+
+        expect(failState.message, 'Laporan sedang diverifikasi');
+        expect(failState.report?.id, '1256');
+        expect(failState.report?.title, 'Jalan Rusak');
+      },
+    );
+  });
+
+  group('ComplaintDetailPage Edit & Hapus visibility & confirmation', () {
+    ComplaintItem buildItem(ComplaintStatus status, {String statusCode = ''}) {
+      return ComplaintItem(
+        id: 'PGD-2026-00100',
+        reportId: '100',
+        title: 'Lampu Jalan Padam',
+        category: 'Lingkungan',
+        dateTime: DateTime(2026, 11, 20, 9, 0),
+        description: 'Lampu jalan mati sejak kemarin malam.',
+        location: 'Jl. Melati No. 3',
+        latitude: -6.21,
+        longitude: 106.81,
+        attachments: const [],
+        status: status,
+        statusCode: statusCode,
+        statusHistory: [
+          ComplaintStatusHistory(
+            status: status,
+            dateTime: DateTime(2026, 11, 20, 9, 0),
+            note: 'Laporan dibuat.',
+          ),
+        ],
+        icon: AkarIconName.sprout,
+      );
+    }
+
+    testWidgets(
+      'menampilkan tombol Edit & Hapus hanya untuk status pending/received dan menyembunyikannya untuk status lain',
+      (tester) async {
+        final repository = _FakeRepository();
+        if (sl.isRegistered<ComplaintDetailBloc>()) {
+          sl.unregister<ComplaintDetailBloc>();
+        }
+        sl.registerFactory<ComplaintDetailBloc>(
+          () => ComplaintDetailBloc(
+            getComplaintDetail: GetComplaintDetailUsecase(repository),
+            deleteComplaint: DeleteComplaintUsecase(repository),
+          ),
+        );
+        addTearDown(() {
+          if (sl.isRegistered<ComplaintDetailBloc>()) {
+            sl.unregister<ComplaintDetailBloc>();
+          }
+        });
+
+        for (final status in [
+          ComplaintStatus.pending,
+          ComplaintStatus.received,
+        ]) {
+          final code = status == ComplaintStatus.pending ? 'pending' : 'new';
+          repository.detailResult = Right(
+            ComplaintReportEntity(
+              id: '100',
+              ticketNumber: 'PGD-2026-00100',
+              title: 'Lampu Jalan Padam',
+              description: 'Lampu jalan mati sejak kemarin malam.',
+              status: code,
+            ),
+          );
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: ComplaintDetailPage(
+                key: ValueKey('editable-$code'),
+                item: buildItem(status, statusCode: code),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Edit'), findsOneWidget);
+          expect(find.text('Hapus'), findsOneWidget);
+
+          final editSize = tester.getSize(find.widgetWithText(ElevatedButton, 'Edit'));
+          final deleteSize = tester.getSize(find.widgetWithText(OutlinedButton, 'Hapus'));
+          expect(editSize.height, greaterThanOrEqualTo(48));
+          expect(deleteSize.height, greaterThanOrEqualTo(48));
+        }
+
+        for (final status in [
+          ComplaintStatus.verified,
+          ComplaintStatus.inProgress,
+          ComplaintStatus.completed,
+          ComplaintStatus.rejected,
+        ]) {
+          final code = complaintStatusCode(status);
+          repository.detailResult = Right(
+            ComplaintReportEntity(
+              id: '100',
+              ticketNumber: 'PGD-2026-00100',
+              title: 'Lampu Jalan Padam',
+              description: 'Lampu jalan mati sejak kemarin malam.',
+              status: code,
+            ),
+          );
+
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.lightTheme,
+              home: ComplaintDetailPage(
+                key: ValueKey('editable-$code'),
+                item: buildItem(status, statusCode: code),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Edit'), findsNothing);
+          expect(find.text('Hapus'), findsNothing);
+        }
+      },
+    );
+
+    testWidgets(
+      'tap Hapus menampilkan konfirmasi lalu memicu delete dan pop true, aman di 320dp 2.0x Light/Dark',
+      (tester) async {
+        final repository = _FakeRepository()
+          ..detailResult = const Right(
+            ComplaintReportEntity(
+              id: '100',
+              ticketNumber: 'PGD-2026-00100',
+              title: 'Lampu Jalan Padam',
+              description: 'Lampu jalan mati sejak kemarin malam.',
+              status: 'pending',
+            ),
+          );
+
+        if (sl.isRegistered<ComplaintDetailBloc>()) {
+          sl.unregister<ComplaintDetailBloc>();
+        }
+        sl.registerFactory<ComplaintDetailBloc>(
+          () => ComplaintDetailBloc(
+            getComplaintDetail: GetComplaintDetailUsecase(repository),
+            deleteComplaint: DeleteComplaintUsecase(repository),
+          ),
+        );
+        addTearDown(() {
+          if (sl.isRegistered<ComplaintDetailBloc>()) {
+            sl.unregister<ComplaintDetailBloc>();
+          }
+          tester.binding.setSurfaceSize(null);
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+        });
+
+        for (final theme in [AppTheme.lightTheme, AppTheme.darkTheme]) {
+          tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+          await tester.binding.setSurfaceSize(const Size(320, 640));
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: theme,
+              home: ComplaintDetailPage(
+                item: buildItem(ComplaintStatus.pending, statusCode: 'pending'),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        await tester.binding.setSurfaceSize(const Size(400, 800));
+
+        bool? poppedResult;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () async {
+                    poppedResult = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ComplaintDetailPage(
+                          item: buildItem(
+                            ComplaintStatus.pending,
+                            statusCode: 'pending',
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Detail'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Detail'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hapus Pengaduan?'), findsOneWidget);
+        await tester.tap(find.text('Hapus').last);
+        await tester.pumpAndSettle();
+
+        expect(repository.deleteCalls, 1);
+        expect(repository.lastDeletedId, '100');
+        expect(repository.lastDeletedInsidentil, isFalse);
+        expect(poppedResult, isTrue);
+      },
+    );
+
+    testWidgets(
+      'mengunci PopScope saat proses hapus berlangsung di ComplaintDetailPage',
+      (tester) async {
+        final gate = Completer<void>();
+        final repository = _FakeRepository()
+          ..deleteGate = gate
+          ..detailResult = const Right(
+            ComplaintReportEntity(
+              id: '100',
+              ticketNumber: 'PGD-2026-00100',
+              title: 'Lampu Jalan Padam',
+              description: 'Lampu jalan mati sejak kemarin malam.',
+              status: 'pending',
+            ),
+          );
+
+        if (sl.isRegistered<ComplaintDetailBloc>()) {
+          sl.unregister<ComplaintDetailBloc>();
+        }
+        sl.registerFactory<ComplaintDetailBloc>(
+          () => ComplaintDetailBloc(
+            getComplaintDetail: GetComplaintDetailUsecase(repository),
+            deleteComplaint: DeleteComplaintUsecase(repository),
+          ),
+        );
+        addTearDown(() {
+          if (!gate.isCompleted) gate.complete();
+          if (sl.isRegistered<ComplaintDetailBloc>()) {
+            sl.unregister<ComplaintDetailBloc>();
+          }
+        });
+
+        bool? poppedResult;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightTheme,
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () async {
+                    poppedResult = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ComplaintDetailPage(
+                          item: buildItem(
+                            ComplaintStatus.pending,
+                            statusCode: 'pending',
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('Buka Detail'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Buka Detail'));
+        await tester.pumpAndSettle();
+
+        final popScopeFinder = find.descendant(
+          of: find.byType(ComplaintDetailPage),
+          matching: find.byType(PopScope),
+        );
+        expect(popScopeFinder, findsOneWidget);
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isTrue);
+
+        await tester.tap(find.text('Hapus'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hapus').last);
+        await tester.pump();
+
+        expect(tester.widget<PopScope>(popScopeFinder).canPop, isFalse);
+
+        final navState = tester.state<NavigatorState>(find.byType(Navigator));
+        await navState.maybePop();
+        await tester.pump();
+        expect(find.byType(ComplaintDetailPage), findsOneWidget);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(poppedResult, isTrue);
+      },
+    );
   });
 }

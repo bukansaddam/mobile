@@ -57,8 +57,14 @@ class _ComplaintListPageState extends State<ComplaintListPage> {
     _searchDebounce = Timer(const Duration(milliseconds: 400), _fetch);
   }
 
-  void _showDetailBottomSheet(BuildContext context, ComplaintItem item) {
-    ComplaintDetailPage.show(context, item);
+  Future<void> _showDetailBottomSheet(
+    BuildContext context,
+    ComplaintItem item,
+  ) async {
+    final changed = await ComplaintDetailPage.show(context, item);
+    if (changed == true && mounted) {
+      _fetch(isRefresh: true);
+    }
   }
 
   void _showFilterBottomSheet(BuildContext context) {

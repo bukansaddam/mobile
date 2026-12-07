@@ -5,11 +5,14 @@ import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_attachment_tile.dart';
+import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_detail_media_strip.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_field_label.dart';
+import 'package:akar/features/masyarakat/complaint/domain/entities/complaint_report_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JagaTanahAttachmentSection extends StatelessWidget {
   final List<String> attachments;
+  final List<ComplaintAttachmentEntity> existingAttachments;
   final int maxAttachments;
   final bool hasVideo;
   final bool isRequired;
@@ -21,6 +24,7 @@ class JagaTanahAttachmentSection extends StatelessWidget {
   const JagaTanahAttachmentSection({
     super.key,
     required this.attachments,
+    this.existingAttachments = const [],
     required this.maxAttachments,
     required this.hasVideo,
     this.isRequired = false,
@@ -34,6 +38,12 @@ class JagaTanahAttachmentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final canAddMore = attachments.length < maxAttachments;
+    final hasExisting = existingAttachments.isNotEmpty;
+    final countText = hasExisting && attachments.isEmpty
+        ? '${existingAttachments.length} tersimpan'
+        : hasExisting
+        ? '${attachments.length}/$maxAttachments baru · ${existingAttachments.length} tersimpan'
+        : '${attachments.length}/$maxAttachments lampiran';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,7 +61,7 @@ class JagaTanahAttachmentSection extends StatelessWidget {
                 isRequired: isRequired,
               ),
               Text(
-                '${attachments.length}/$maxAttachments lampiran',
+                countText,
                 style: AppTextStyles.labelMedium.copyWith(
                   fontWeight: FontWeight.w700,
                   color: !canAddMore ? colors.earth : colors.textSecondary,
@@ -62,7 +72,9 @@ class JagaTanahAttachmentSection extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Maksimal 1 video, sisanya foto. Diambil langsung dari kamera.',
+          hasExisting
+              ? 'Lampiran tersimpan ditampilkan di bawah. Tambah foto/video baru jika ingin memperbarui.'
+              : 'Maksimal 1 video, sisanya foto. Diambil langsung dari kamera.',
           style: AppTextStyles.caption.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: 10),
@@ -201,6 +213,17 @@ class JagaTanahAttachmentSection extends StatelessWidget {
                   },
                 );
               }),
+              ...existingAttachments.map(
+                (attachment) => Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: JagaTanahDetailMediaStrip.buildThumbnail(
+                    context,
+                    attachment: attachment,
+                    allAttachments: existingAttachments,
+                    size: 86,
+                  ),
+                ),
+              ),
             ],
           ),
         ),

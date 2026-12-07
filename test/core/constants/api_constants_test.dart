@@ -34,6 +34,7 @@ void main() {
     test('reports endpoint decodes accurately', () {
       expect(ApiConstants.reports, '/api/reports');
       expect(ApiConstants.incidentReports, '/api/incident-reports');
+      expect(ApiConstants.incidentReportDetail(77), '/api/incident-reports/77');
       expect(ApiConstants.incidentReportsMe, '/api/incident-reports/me');
       expect(ApiConstants.jagaTanahReports, '/api/jaga-tanah-reports');
       expect(ApiConstants.jagaTanahReportsMe, '/api/jaga-tanah-reports/me');
@@ -51,6 +52,10 @@ void main() {
         ApiConstants.participantSubmissions(123),
         '/api/activations/participants/123/submissions',
       );
+      expect(
+        ApiConstants.participantSubmissionDetail(123, 456),
+        '/api/activations/participants/123/submissions/456',
+      );
     });
 
     test('tracking endpoint decodes accurately', () {
@@ -58,12 +63,25 @@ void main() {
       expect(ApiConstants.tracking, '/api/positions/me');
     });
 
+    test('figures endpoint decodes accurately', () {
+      expect(ApiConstants.figures, '/api/figure');
+      expect(ApiConstants.figureDetail(10), '/api/figure/10');
+    });
+
     test('organizations endpoint decodes accurately', () {
       expect(ApiConstants.figureOrganizations, '/api/figure/organizations');
+      expect(
+        ApiConstants.figureOrganizationDetail(20),
+        '/api/figure/organizations/20',
+      );
     });
 
     test('institutions endpoint decodes accurately', () {
       expect(ApiConstants.figureInstitutions, '/api/figure/institutions');
+      expect(
+        ApiConstants.figureInstitutionDetail(30),
+        '/api/figure/institutions/30',
+      );
     });
 
     test('categories endpoint decodes accurately', () {
@@ -105,6 +123,14 @@ void main() {
     test('voucher endpoints decode accurately', () {
       expect(ApiConstants.vouchersMe, '/api/vouchers/me');
       expect(ApiConstants.vouchersRedeem, '/api/vouchers/redeem');
+    });
+
+    test('bank sampah endpoints decode accurately', () {
+      expect(ApiConstants.bankSampahDeposits, '/api/bank-sampah/deposits');
+      expect(
+        ApiConstants.bankSampahDepositDetail(42),
+        '/api/bank-sampah/deposits/42',
+      );
     });
   });
 }

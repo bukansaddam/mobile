@@ -115,4 +115,56 @@ class ComplaintRepositoryImpl implements ComplaintRepository {
       return Left(ServerFailure(ErrorUtils.parseErrorMessage(e)));
     }
   }
+
+  @override
+  Future<Either<Failure, ComplaintReportEntity>> updateComplaint({
+    required String id,
+    required String title,
+    required String description,
+    required String address,
+    required double latitude,
+    required double longitude,
+    List<File> attachments = const [],
+    String? category,
+    int? categoryId,
+    bool isInsidentil = false,
+    bool skipMediaPreparation = false,
+  }) async {
+    try {
+      final model = await remoteDatasource.updateComplaint(
+        id: id,
+        title: title,
+        description: description,
+        address: address,
+        latitude: latitude,
+        longitude: longitude,
+        attachments: attachments,
+        category: category,
+        categoryId: categoryId,
+        isInsidentil: isInsidentil,
+        skipMediaPreparation: skipMediaPreparation,
+      );
+      return Right(model.toDomain());
+    } on FileSecurityException catch (e) {
+      return Left(ValidationFailure(e.message));
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteComplaint({
+    required String id,
+    bool isInsidentil = false,
+  }) async {
+    try {
+      await remoteDatasource.deleteComplaint(
+        id: id,
+        isInsidentil: isInsidentil,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
 }

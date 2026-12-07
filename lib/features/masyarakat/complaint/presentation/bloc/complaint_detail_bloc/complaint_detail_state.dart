@@ -32,3 +32,26 @@ class ComplaintDetailFailure extends ComplaintDetailState {
   @override
   List<Object?> get props => [message];
 }
+
+class ComplaintDetailDeleting extends ComplaintDetailState {
+  final ComplaintReportEntity? report;
+
+  const ComplaintDetailDeleting({this.report});
+
+  @override
+  List<Object?> get props => [report];
+}
+
+class ComplaintDetailDeleted extends ComplaintDetailState {
+  const ComplaintDetailDeleted();
+}
+
+class ComplaintDetailDeleteFailure extends ComplaintDetailState {
+  final String message;
+  final ComplaintReportEntity? report;
+
+  const ComplaintDetailDeleteFailure(this.message, {this.report});
+
+  @override
+  List<Object?> get props => [message, report];
+}

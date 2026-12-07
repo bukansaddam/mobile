@@ -60,4 +60,17 @@ class TokohRepositoryImpl implements TokohRepository {
       return Left(ServerFailure(ErrorUtils.parseErrorMessage(e)));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> deleteTokoh(String id) async {
+    if (id.trim().isEmpty) {
+      return const Left(ValidationFailure('ID tokoh tidak valid.'));
+    }
+    try {
+      await remoteDatasource.deleteTokoh(id);
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
 }

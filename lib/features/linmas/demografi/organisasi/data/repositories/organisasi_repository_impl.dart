@@ -56,4 +56,17 @@ class OrganisasiRepositoryImpl implements OrganisasiRepository {
       return Left(ServerFailure(ErrorUtils.parseErrorMessage(e)));
     }
   }
+
+  @override
+  Future<Either<Failure, bool>> deleteOrganisasi(String id) async {
+    if (id.trim().isEmpty) {
+      return const Left(ValidationFailure('ID organisasi tidak valid.'));
+    }
+    try {
+      await remoteDatasource.deleteOrganisasi(id);
+      return const Right(true);
+    } catch (e) {
+      return Left(ErrorUtils.toFailure(e));
+    }
+  }
 }

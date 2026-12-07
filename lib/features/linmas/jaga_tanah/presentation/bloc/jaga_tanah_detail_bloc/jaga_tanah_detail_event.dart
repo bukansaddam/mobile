@@ -16,3 +16,12 @@ class FetchJagaTanahDetailEvent extends JagaTanahDetailEvent {
   @override
   List<Object?> get props => [id, isRefresh];
 }
+
+class DeleteJagaTanahReportEvent extends JagaTanahDetailEvent {
+  final String id;
+
+  const DeleteJagaTanahReportEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}

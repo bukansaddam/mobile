@@ -64,8 +64,13 @@ class _MyComplaintHistoryPageState extends State<MyComplaintHistoryPage> {
     }).toList()..sort((a, b) => b.dateTime.compareTo(a.dateTime));
   }
 
-  void _openDetail(BuildContext context, ComplaintItem item) {
-    ComplaintDetailPage.show(context, item);
+  Future<void> _openDetail(BuildContext context, ComplaintItem item) async {
+    final mutated = await ComplaintDetailPage.show(context, item);
+    if (mutated == true && context.mounted) {
+      context.read<MyComplaintListBloc>().add(
+        const FetchMyComplaintsEvent(isRefresh: true),
+      );
+    }
   }
 
   void _showFilterBottomSheet(BuildContext context) {

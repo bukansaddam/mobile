@@ -12,8 +12,9 @@ import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampa
 
 class BankSampahCard extends StatelessWidget {
   final BankSampahReportEntity report;
+  final VoidCallback? onTap;
 
-  const BankSampahCard({super.key, required this.report});
+  const BankSampahCard({super.key, required this.report, this.onTap});
 
   Color _getJenisColor(String jenis, AppColorScheme colors) {
     switch (jenis.toLowerCase()) {
@@ -93,7 +94,7 @@ class BankSampahCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: () => BankSampahDetailSheet.show(context, report: report),
+        onTap: onTap ?? () => BankSampahDetailSheet.show(context, report: report),
         borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
