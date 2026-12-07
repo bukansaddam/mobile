@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
-import 'package:akar/core/widgets/jaga_demo_widgets.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
@@ -393,96 +395,45 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
                         ? 'Deskripsi kendala wajib diisi'
                         : null,
                   ),
-                  const SizedBox(height: 14),
-                  PipFieldLabel(
-                    label: 'Lampiran Bukti Foto',
-                    isRequired: false,
-                    trailing: JagaStatusBadge(
-                      label: 'Opsional',
-                      foregroundColor: colors.textSecondary,
-                      backgroundColor: colors.surface,
-                    ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Lampiran Foto',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.titleMedium.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${_attachmentPath == null ? 0 : 1}/1 lampiran',
+                        style: AppTextStyles.labelSmall.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _attachmentPath != null
+                              ? colors.warning
+                              : colors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Lampirkan foto buku tabungan, tangkapan layar, atau dokumen pendukung.',
+                    'Opsional. Lampirkan foto buku tabungan, tangkapan layar, atau dokumen pendukung.',
                     style: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textSecondary,
+                      color: colors.textMuted,
                       fontSize: 11.5,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  if (_attachmentPath != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.primaryLight,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: colors.primaryBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          AkarSvgIcon(
-                            AkarIconName.dokumen,
-                            style: AkarIconStyle.bulk,
-                            size: 20,
-                            color: colors.primaryDark,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _attachmentPath!.split(RegExp(r'[/\\]')).last,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.labelMedium.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () =>
-                                setState(() => _attachmentPath = null),
-                            tooltip: 'Hapus lampiran',
-                            icon: AkarSvgIcon(
-                              AkarIconName.delete,
-                              style: AkarIconStyle.outline,
-                              size: 18,
-                              color: colors.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else
-                    OutlinedButton.icon(
-                      onPressed: _pickPhoto,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 46),
-                        backgroundColor: colors.surface,
-                        foregroundColor: colors.primaryDark,
-                        side: BorderSide(
-                          color: colors.borderStrong,
-                          width: 1.2,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      icon: AkarSvgIcon(
-                        AkarIconName.camera,
-                        style: AkarIconStyle.outline,
-                        size: 18,
-                        color: colors.primaryDark,
-                      ),
-                      label: const Text(
-                        'Lampirkan Foto Bukti',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                  const SizedBox(height: 10),
+                  _buildPhotoAttachmentArea(context, colors),
                   const SizedBox(height: 14),
                   const PipFieldLabel(label: 'No. HP / WhatsApp Aktif'),
                   const SizedBox(height: 8),
@@ -528,7 +479,7 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
               top: false,
               child: SizedBox(
                 height: 50,
-                child: ElevatedButton.icon(
+                child: ElevatedButton(
                   onPressed: isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colors.primary,
@@ -539,28 +490,172 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
                     ),
                     textStyle: AppTextStyles.button,
                   ),
-                  icon: isSubmitting
+                  child: isSubmitting
                       ? SizedBox(
-                          width: 18,
-                          height: 18,
+                          width: 22,
+                          height: 22,
                           child: CircularProgressIndicator(
-                            strokeWidth: 2,
+                            strokeWidth: 2.2,
                             color: colors.onPrimary,
                           ),
                         )
-                      : AkarSvgIcon(
-                          AkarIconName.send,
-                          style: AkarIconStyle.outline,
-                          size: 18,
-                          color: colors.onPrimary,
-                        ),
-                  label: const Text('Kirim Pengaduan'),
+                      : const Text('Kirim Pengaduan'),
                 ),
               ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPhotoAttachmentArea(
+    BuildContext context,
+    AppColorScheme colors,
+  ) {
+    final path = _attachmentPath?.trim();
+    if (path == null || path.isEmpty) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: Material(
+          color: colors.surfaceElevated,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: _pickPhoto,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              width: 86,
+              height: 86,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colors.borderStrong, width: 1.5),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AkarSvgIcon(
+                    AkarIconName.camera,
+                    style: AkarIconStyle.bold,
+                    size: 26,
+                    color: colors.textMuted,
+                    cutoutColor: colors.surfaceElevated,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Foto',
+                    style: AppTextStyles.labelSmall.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final file = File(path);
+    final fileName = path.split(RegExp(r'[/\\]')).last;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            GestureDetector(
+              onTap: () => FullscreenImageViewer.show(
+                context,
+                imagePathOrUrl: path,
+                title: fileName,
+              ),
+              child: Container(
+                width: 86,
+                height: 86,
+                decoration: BoxDecoration(
+                  color: colors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: colors.border),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: file.existsSync()
+                      ? Image.file(
+                          file,
+                          fit: BoxFit.cover,
+                          cacheWidth: 300,
+                          cacheHeight: 300,
+                          errorBuilder: (_, _, _) => Center(
+                            child: Icon(
+                              Icons.broken_image_rounded,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        )
+                      : Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                AkarSvgIcon(
+                                  AkarIconName.gallery,
+                                  style: AkarIconStyle.bulk,
+                                  size: 22,
+                                  color: colors.textMuted,
+                                ),
+                                const SizedBox(height: 4),
+                                Flexible(
+                                  child: Text(
+                                    fileName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      fontSize: 9.5,
+                                      color: colors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: -8,
+              right: -8,
+              child: Tooltip(
+                message: 'Hapus lampiran',
+                child: InkWell(
+                  onTap: () => setState(() => _attachmentPath = null),
+                  customBorder: const CircleBorder(),
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: colors.errorSolid,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: colors.onErrorSolid,
+                      size: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

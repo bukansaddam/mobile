@@ -19,8 +19,11 @@ class PipComplaintLoaded extends PipComplaintState {
   final PipComplaintSummary summary;
   final List<PipComplaintTicket> items;
   final PipComplaintStatus? activeFilter;
+  final PipComplaintCategory? categoryFilter;
+  final String searchQuery;
   final int currentPage;
   final bool hasMore;
+  final bool isFiltering;
   final bool isLoadingMore;
   final String? loadMoreError;
   final bool isSubmitting;
@@ -35,8 +38,11 @@ class PipComplaintLoaded extends PipComplaintState {
     required this.summary,
     required this.items,
     required this.activeFilter,
+    this.categoryFilter,
+    this.searchQuery = '',
     this.currentPage = 1,
     this.hasMore = false,
+    this.isFiltering = false,
     this.isLoadingMore = false,
     this.loadMoreError,
     this.isSubmitting = false,
@@ -51,6 +57,8 @@ class PipComplaintLoaded extends PipComplaintState {
   factory PipComplaintLoaded.fromPage({
     required PipComplaintPage page,
     required PipComplaintStatus? activeFilter,
+    PipComplaintCategory? categoryFilter,
+    String searchQuery = '',
     bool isSubmitting = false,
     PipComplaintTicket? createdTicket,
     PipComplaintTicket? selectedDetail,
@@ -61,6 +69,8 @@ class PipComplaintLoaded extends PipComplaintState {
       summary: page.summary,
       items: page.items,
       activeFilter: activeFilter,
+      categoryFilter: categoryFilter,
+      searchQuery: searchQuery,
       currentPage: page.currentPage,
       hasMore: page.hasMore,
       isSubmitting: isSubmitting,
@@ -73,7 +83,44 @@ class PipComplaintLoaded extends PipComplaintState {
 
   List<PipComplaintTicket> get allTickets => items;
 
-  List<PipComplaintTicket> get filteredTickets => items;
+  int get activeFilterCount =>
+      (activeFilter != null ? 1 : 0) + (categoryFilter != null ? 1 : 0);
+
+  bool get hasActiveFilter => activeFilterCount > 0;
+
+  List<PipComplaintTicket> get filteredTickets {
+    final normalizedQuery = searchQuery.trim().toLowerCase();
+    if (activeFilter == null &&
+        categoryFilter == null &&
+        normalizedQuery.isEmpty) {
+      return items;
+    }
+    return items
+        .where((ticket) {
+          if (activeFilter != null && ticket.status != activeFilter) {
+            return false;
+          }
+          if (categoryFilter != null && ticket.category != categoryFilter) {
+            return false;
+          }
+          if (normalizedQuery.isNotEmpty) {
+            final matchesTitle = ticket.title.toLowerCase().contains(
+              normalizedQuery,
+            );
+            final matchesCode = ticket.ticketCode.toLowerCase().contains(
+              normalizedQuery,
+            );
+            final matchesCategory = ticket.category.label
+                .toLowerCase()
+                .contains(normalizedQuery);
+            if (!matchesTitle && !matchesCode && !matchesCategory) {
+              return false;
+            }
+          }
+          return true;
+        })
+        .toList(growable: false);
+  }
 
   int get totalCount => summary.total;
 
@@ -86,8 +133,12 @@ class PipComplaintLoaded extends PipComplaintState {
     List<PipComplaintTicket>? items,
     PipComplaintStatus? activeFilter,
     bool clearActiveFilter = false,
+    PipComplaintCategory? categoryFilter,
+    bool clearCategoryFilter = false,
+    String? searchQuery,
     int? currentPage,
     bool? hasMore,
+    bool? isFiltering,
     bool? isLoadingMore,
     String? loadMoreError,
     bool clearLoadMoreError = false,
@@ -109,8 +160,13 @@ class PipComplaintLoaded extends PipComplaintState {
       activeFilter: clearActiveFilter
           ? null
           : (activeFilter ?? this.activeFilter),
+      categoryFilter: clearCategoryFilter
+          ? null
+          : (categoryFilter ?? this.categoryFilter),
+      searchQuery: searchQuery ?? this.searchQuery,
       currentPage: currentPage ?? this.currentPage,
       hasMore: hasMore ?? this.hasMore,
+      isFiltering: isFiltering ?? this.isFiltering,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       loadMoreError: clearLoadMoreError
           ? null
@@ -136,8 +192,11 @@ class PipComplaintLoaded extends PipComplaintState {
     summary,
     items,
     activeFilter,
+    categoryFilter,
+    searchQuery,
     currentPage,
     hasMore,
+    isFiltering,
     isLoadingMore,
     loadMoreError,
     isSubmitting,

@@ -4,6 +4,8 @@ import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_c
 abstract class PipComplaintRepository {
   Future<Either<Failure, PipComplaintPage>> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   });

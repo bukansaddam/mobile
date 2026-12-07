@@ -306,11 +306,19 @@ void main() {
       final ds = PipRemoteDatasourceImpl(dioClient: dio);
       final page = (await ds.getComplaints(
         status: PipComplaintStatus.selesai,
+        category: PipComplaintCategory.danaBelumCair,
+        search: '  rekening  ',
         page: 2,
         perPage: 20,
       )).toEntity();
 
-      expect(capturedQuery, {'page': 2, 'per_page': 20, 'status': 'selesai'});
+      expect(capturedQuery, {
+        'page': 2,
+        'per_page': 20,
+        'status': 'selesai',
+        'category': 'dana_belum_cair',
+        'search': 'rekening',
+      });
       expect(page.summary.total, 5);
       expect(page.summary.openCount, 3);
       expect(page.summary.completedCount, 2);

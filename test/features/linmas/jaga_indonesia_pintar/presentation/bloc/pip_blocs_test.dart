@@ -75,21 +75,34 @@ class _StubBlocRemote implements PipRemoteDatasource {
     return _record;
   }
 
+  PipComplaintStatus? lastStatusQuery;
+  PipComplaintCategory? lastCategoryQuery;
+  String? lastSearchQuery;
+
   @override
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async {
-    final filtered = status == null
-        ? _tickets
-        : _tickets
-              .where(
-                (t) => status == PipComplaintStatus.diproses
-                    ? t.status.isOpen
-                    : t.status == status,
-              )
-              .toList(growable: false);
+    lastStatusQuery = status;
+    lastCategoryQuery = category;
+    lastSearchQuery = search;
+    final query = search?.trim().toLowerCase() ?? '';
+    final filtered = _tickets
+        .where((t) {
+          if (status != null && t.status != status) return false;
+          if (category != null && t.category != category) return false;
+          if (query.isNotEmpty) {
+            final matchesTitle = t.title.toLowerCase().contains(query);
+            final matchesCode = t.ticketCode.toLowerCase().contains(query);
+            if (!matchesTitle && !matchesCode) return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
     return PipComplaintPageModel(
       summary: PipComplaintSummaryModel(
         total: _tickets.length,
@@ -269,7 +282,7 @@ void main() {
       await completer.future;
     });
 
-    test('PipComplaintBloc creates ticket, preserves server summary on filter, and loads detail', () async {
+    test('PipComplaintBloc creates ticket, filters locally by status/category/search, preserves summary, and loads detail', () async {
       complaintBloc.add(const LoadPipComplaintsEvent());
       await expectLater(
         complaintBloc.stream,
@@ -299,29 +312,89 @@ void main() {
         ),
       );
 
-      // Filter to selesai: items empty, but server summary still keeps total=1 & openCount=1
-      complaintBloc.add(const FilterPipComplaintsEvent(PipComplaintStatus.selesai));
+      // Filter to selesai: filteredTickets empty, summary keeps total=1 & openCount=1
+      complaintBloc.add(
+        const ApplyPipComplaintFilterEvent(
+          status: PipComplaintStatus.selesai,
+          category: null,
+        ),
+      );
       await expectLater(
         complaintBloc.stream,
         emitsThrough(
           isA<PipComplaintLoaded>()
+              .having((s) => s.isFiltering, 'done', isFalse)
               .having((s) => s.filteredTickets, 'selesai only', isEmpty)
+              .having((s) => s.activeFilterCount, 'filter count', 1)
               .having((s) => s.totalCount, 'total from summary', 1)
               .having((s) => s.activeOpenCount, 'open from summary', 1),
         ),
       );
+      expect(remoteDatasource.lastStatusQuery, PipComplaintStatus.selesai);
+      expect(remoteDatasource.lastCategoryQuery, isNull);
 
-      complaintBloc.add(const FilterPipComplaintsEvent(PipComplaintStatus.diproses));
+      // Filter by exact status terkirim + matching category
+      complaintBloc.add(
+        const ApplyPipComplaintFilterEvent(
+          status: PipComplaintStatus.terkirim,
+          category: PipComplaintCategory.danaBelumCair,
+        ),
+      );
       await expectLater(
         complaintBloc.stream,
         emitsThrough(
-          isA<PipComplaintLoaded>().having(
-            (s) => s.filteredTickets.length,
-            'open tickets',
-            1,
-          ),
+          isA<PipComplaintLoaded>()
+              .having((s) => s.isFiltering, 'done', isFalse)
+              .having((s) => s.filteredTickets.length, 'matched ticket', 1)
+              .having((s) => s.activeFilterCount, 'two filters', 2),
         ),
       );
+      expect(remoteDatasource.lastStatusQuery, PipComplaintStatus.terkirim);
+      expect(
+        remoteDatasource.lastCategoryQuery,
+        PipComplaintCategory.danaBelumCair,
+      );
+
+      // Search by ticket code and mismatch query
+      complaintBloc.add(const SearchPipComplaintsEvent('tidak-cocok'));
+      await expectLater(
+        complaintBloc.stream,
+        emitsThrough(
+          isA<PipComplaintLoaded>()
+              .having((s) => s.isFiltering, 'done', isFalse)
+              .having((s) => s.filteredTickets, 'search mismatch', isEmpty),
+        ),
+      );
+      expect(remoteDatasource.lastSearchQuery, 'tidak-cocok');
+
+      complaintBloc.add(const SearchPipComplaintsEvent('#PIP-2026-001'));
+      await expectLater(
+        complaintBloc.stream,
+        emitsThrough(
+          isA<PipComplaintLoaded>()
+              .having((s) => s.isFiltering, 'done', isFalse)
+              .having((s) => s.filteredTickets.length, 'search by code', 1),
+        ),
+      );
+      expect(remoteDatasource.lastSearchQuery, '#PIP-2026-001');
+
+      // Reset filter & search
+      complaintBloc.add(const SearchPipComplaintsEvent(''));
+      complaintBloc.add(
+        const ApplyPipComplaintFilterEvent(status: null, category: null),
+      );
+      await expectLater(
+        complaintBloc.stream,
+        emitsThrough(
+          isA<PipComplaintLoaded>()
+              .having((s) => s.isFiltering, 'done', isFalse)
+              .having((s) => s.activeFilterCount, 'cleared', 0)
+              .having((s) => s.filteredTickets.length, 'all back', 1),
+        ),
+      );
+      expect(remoteDatasource.lastSearchQuery, isNull);
+      expect(remoteDatasource.lastStatusQuery, isNull);
+      expect(remoteDatasource.lastCategoryQuery, isNull);
 
       final detailDone = Completer<void>();
       complaintBloc.add(LoadPipComplaintDetailEvent('1', completer: detailDone));

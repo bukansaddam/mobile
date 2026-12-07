@@ -25,6 +25,25 @@ class FilterPipComplaintsEvent extends PipComplaintEvent {
   List<Object?> get props => [filter];
 }
 
+class SearchPipComplaintsEvent extends PipComplaintEvent {
+  final String query;
+
+  const SearchPipComplaintsEvent(this.query);
+
+  @override
+  List<Object?> get props => [query];
+}
+
+class ApplyPipComplaintFilterEvent extends PipComplaintEvent {
+  final PipComplaintStatus? status;
+  final PipComplaintCategory? category;
+
+  const ApplyPipComplaintFilterEvent({this.status, this.category});
+
+  @override
+  List<Object?> get props => [status, category];
+}
+
 class LoadMorePipComplaintsEvent extends PipComplaintEvent {
   const LoadMorePipComplaintsEvent();
 }

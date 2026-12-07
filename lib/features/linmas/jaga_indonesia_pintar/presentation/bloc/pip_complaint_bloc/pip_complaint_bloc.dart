@@ -17,6 +17,7 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
   final GetPipComplaintsUsecase getComplaints;
   final GetPipComplaintDetailUsecase getComplaintDetail;
   final CreatePipComplaintUsecase createComplaint;
+  int _requestGeneration = 0;
 
   PipComplaintBloc({
     required this.getComplaints,
@@ -25,6 +26,8 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
   }) : super(const PipComplaintInitial()) {
     on<LoadPipComplaintsEvent>(_onLoad);
     on<FilterPipComplaintsEvent>(_onFilter);
+    on<SearchPipComplaintsEvent>(_onSearch);
+    on<ApplyPipComplaintFilterEvent>(_onApplyFilter);
     on<LoadMorePipComplaintsEvent>(_onLoadMore);
     on<LoadPipComplaintDetailEvent>(_onLoadDetail);
     on<CreatePipComplaintEvent>(_onCreate);
@@ -39,20 +42,31 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
       final previousFilter = current is PipComplaintLoaded
           ? current.activeFilter
           : null;
+      final previousCategory = current is PipComplaintLoaded
+          ? current.categoryFilter
+          : null;
+      final previousQuery = current is PipComplaintLoaded
+          ? current.searchQuery
+          : '';
       if (current is PipComplaintInitial || current is PipComplaintError) {
         emit(const PipComplaintLoading());
       }
 
+      final generation = ++_requestGeneration;
       final result = await getComplaints(
         status: previousFilter,
+        category: previousCategory,
+        search: previousQuery.isEmpty ? null : previousQuery,
         page: 1,
         perPage: _defaultPerPage,
       );
+      if (generation != _requestGeneration) return;
       result.fold(
         (failure) {
           if (current is PipComplaintLoaded) {
             emit(
               current.copyWith(
+                isFiltering: false,
                 errorMessage: failure.message,
                 clearCreatedTicket: true,
               ),
@@ -65,6 +79,8 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
           PipComplaintLoaded.fromPage(
             page: page,
             activeFilter: previousFilter,
+            categoryFilter: previousCategory,
+            searchQuery: previousQuery,
             selectedDetail: current is PipComplaintLoaded
                 ? current.selectedDetail
                 : null,
@@ -86,23 +102,86 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
     if (current is! PipComplaintLoaded) return;
     if (current.activeFilter == event.filter) return;
 
-    emit(
-      current.copyWith(
-        activeFilter: event.filter,
-        clearActiveFilter: event.filter == null,
-        clearErrorMessage: true,
-        clearLoadMoreError: true,
-      ),
+    await _fetchWithCriteria(
+      emit: emit,
+      current: current,
+      status: event.filter,
+      category: current.categoryFilter,
+      searchQuery: current.searchQuery,
     );
+  }
+
+  Future<void> _onSearch(
+    SearchPipComplaintsEvent event,
+    Emitter<PipComplaintState> emit,
+  ) async {
+    final current = state;
+    if (current is! PipComplaintLoaded) return;
+    final trimmed = event.query.trim();
+    if (current.searchQuery == trimmed) return;
+
+    await _fetchWithCriteria(
+      emit: emit,
+      current: current,
+      status: current.activeFilter,
+      category: current.categoryFilter,
+      searchQuery: trimmed,
+    );
+  }
+
+  Future<void> _onApplyFilter(
+    ApplyPipComplaintFilterEvent event,
+    Emitter<PipComplaintState> emit,
+  ) async {
+    final current = state;
+    if (current is! PipComplaintLoaded) return;
+    if (current.activeFilter == event.status &&
+        current.categoryFilter == event.category) {
+      return;
+    }
+
+    await _fetchWithCriteria(
+      emit: emit,
+      current: current,
+      status: event.status,
+      category: event.category,
+      searchQuery: current.searchQuery,
+    );
+  }
+
+  Future<void> _fetchWithCriteria({
+    required Emitter<PipComplaintState> emit,
+    required PipComplaintLoaded current,
+    required PipComplaintStatus? status,
+    required PipComplaintCategory? category,
+    required String searchQuery,
+  }) async {
+    final generation = ++_requestGeneration;
+    final pendingState = current.copyWith(
+      activeFilter: status,
+      clearActiveFilter: status == null,
+      categoryFilter: category,
+      clearCategoryFilter: category == null,
+      searchQuery: searchQuery,
+      isFiltering: true,
+      clearErrorMessage: true,
+      clearLoadMoreError: true,
+    );
+    emit(pendingState);
 
     final result = await getComplaints(
-      status: event.filter,
+      status: status,
+      category: category,
+      search: searchQuery.isEmpty ? null : searchQuery,
       page: 1,
       perPage: _defaultPerPage,
     );
+    if (generation != _requestGeneration) return;
+
     result.fold(
       (failure) => emit(
-        current.copyWith(
+        pendingState.copyWith(
+          isFiltering: false,
           errorMessage: failure.message,
           clearCreatedTicket: true,
         ),
@@ -110,7 +189,9 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
       (page) => emit(
         PipComplaintLoaded.fromPage(
           page: page,
-          activeFilter: event.filter,
+          activeFilter: status,
+          categoryFilter: category,
+          searchQuery: searchQuery,
           selectedDetail: current.selectedDetail,
         ),
       ),
@@ -123,15 +204,21 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
   ) async {
     final current = state;
     if (current is! PipComplaintLoaded) return;
-    if (current.isLoadingMore || !current.hasMore) return;
+    if (current.isLoadingMore || current.isFiltering || !current.hasMore) {
+      return;
+    }
 
+    final generation = _requestGeneration;
     emit(current.copyWith(isLoadingMore: true, clearLoadMoreError: true));
 
     final result = await getComplaints(
       status: current.activeFilter,
+      category: current.categoryFilter,
+      search: current.searchQuery.isEmpty ? null : current.searchQuery,
       page: current.currentPage + 1,
       perPage: _defaultPerPage,
     );
+    if (generation != _requestGeneration) return;
     result.fold(
       (failure) => emit(
         current.copyWith(isLoadingMore: false, loadMoreError: failure.message),
@@ -215,6 +302,12 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
     final previousFilter = current is PipComplaintLoaded
         ? current.activeFilter
         : null;
+    final previousCategory = current is PipComplaintLoaded
+        ? current.categoryFilter
+        : null;
+    final previousQuery = current is PipComplaintLoaded
+        ? current.searchQuery
+        : '';
 
     if (current is PipComplaintLoaded) {
       if (current.isSubmitting) return;
@@ -250,6 +343,8 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
             summary: previousSummary,
             items: previousItems,
             activeFilter: previousFilter,
+            categoryFilter: previousCategory,
+            searchQuery: previousQuery,
             currentPage: current is PipComplaintLoaded
                 ? current.currentPage
                 : 1,
@@ -261,11 +356,15 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
         );
       },
       (createdTicket) async {
+        final generation = ++_requestGeneration;
         final refreshed = await getComplaints(
           status: previousFilter,
+          category: previousCategory,
+          search: previousQuery.isEmpty ? null : previousQuery,
           page: 1,
           perPage: _defaultPerPage,
         );
+        if (generation != _requestGeneration) return;
         refreshed.fold(
           (_) => emit(
             PipComplaintLoaded(
@@ -276,6 +375,8 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
               ),
               items: [createdTicket, ...previousItems],
               activeFilter: previousFilter,
+              categoryFilter: previousCategory,
+              searchQuery: previousQuery,
               createdTicket: createdTicket,
             ),
           ),
@@ -283,6 +384,8 @@ class PipComplaintBloc extends Bloc<PipComplaintEvent, PipComplaintState> {
             PipComplaintLoaded.fromPage(
               page: page,
               activeFilter: previousFilter,
+              categoryFilter: previousCategory,
+              searchQuery: previousQuery,
               createdTicket: createdTicket,
             ),
           ),

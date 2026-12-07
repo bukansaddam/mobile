@@ -46,6 +46,8 @@ class _Stub422Remote implements PipRemoteDatasource {
   @override
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) => throw UnimplementedError();

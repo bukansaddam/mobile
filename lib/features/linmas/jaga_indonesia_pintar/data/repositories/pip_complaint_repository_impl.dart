@@ -14,12 +14,16 @@ class PipComplaintRepositoryImpl implements PipComplaintRepository {
   @override
   Future<Either<Failure, PipComplaintPage>> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async {
     try {
       final model = await remoteDatasource.getComplaints(
         status: status,
+        category: category,
+        search: search,
         page: page,
         perPage: perPage,
       );

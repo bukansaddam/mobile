@@ -164,6 +164,8 @@ class FakePipRemoteDatasource implements PipRemoteDatasource {
   @override
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async {
@@ -183,12 +185,18 @@ class FakePipRemoteDatasource implements PipRemoteDatasource {
       completedCount: completedCount,
     );
 
-    final filtered = status == null
-        ? _tickets
-        : _tickets.where((t) {
-            if (status == PipComplaintStatus.diproses) return t.status.isOpen;
-            return t.status == status;
-          }).toList(growable: false);
+    final query = search?.trim().toLowerCase() ?? '';
+    final filtered = _tickets.where((t) {
+      if (status != null && t.status != status) return false;
+      if (category != null && t.category != category) return false;
+      if (query.isNotEmpty) {
+        final matchesTitle = t.title.toLowerCase().contains(query);
+        final matchesCode = t.ticketCode.toLowerCase().contains(query);
+        final matchesDesc = t.description.toLowerCase().contains(query);
+        if (!matchesTitle && !matchesCode && !matchesDesc) return false;
+      }
+      return true;
+    }).toList(growable: false);
 
     final start = (page - 1) * perPage;
     final slice = start >= filtered.length

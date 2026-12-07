@@ -24,6 +24,8 @@ abstract class PipRemoteDatasource {
 
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   });
@@ -140,6 +142,8 @@ class PipRemoteDatasourceImpl extends BaseRemoteDataSource
   @override
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async {
@@ -147,12 +151,16 @@ class PipRemoteDatasourceImpl extends BaseRemoteDataSource
     final token = CancelToken();
     _getComplaintsToken = token;
     try {
+      final trimmedSearch = search?.trim();
       final response = await dio.get(
         ApiConstants.pipComplaints,
         queryParameters: {
           'page': page,
           'per_page': perPage,
           if (status != null) 'status': status.apiKey,
+          if (category != null) 'category': category.apiKey,
+          if (trimmedSearch != null && trimmedSearch.isNotEmpty)
+            'search': trimmedSearch,
         },
         cancelToken: token,
       );

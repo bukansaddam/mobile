@@ -67,6 +67,8 @@ class _StubPipRemote implements PipRemoteDatasource {
   @override
   Future<PipComplaintPageModel> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async => PipComplaintPageModel(

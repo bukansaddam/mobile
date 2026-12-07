@@ -40,6 +40,8 @@ class _StubComplaintRepo implements PipComplaintRepository {
   @override
   Future<Either<Failure, PipComplaintPage>> getComplaints({
     PipComplaintStatus? status,
+    PipComplaintCategory? category,
+    String? search,
     int page = 1,
     int perPage = 20,
   }) async => Right(
