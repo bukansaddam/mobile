@@ -95,13 +95,13 @@
 - **Struktur 8 Kategori Resmi FigCraft (SSOT):**
   - `00 · Cover` (opening page dengan version badge, legend status, & changelog).
   - **Discovery:** `01 · Research & References`, `02 · User Flow & Wireframe` (termasuk starter Lo-Fi `390×844`).
-  - **Design System:** `03 · Foundations` (`AppColorScheme` Light/Dark, `AppSpacing`, `AppRadius`, 14 Text Styles `AppTextStyles/*`, 4 Effect Styles `Elevation/*`, `03B` Governance Rules, & `03C · Layout & Form Patterns`), `04 · Components` (UI Kit Master Components), dan `04b · Icons (98×3)`.
+  - **Design System:** `03 · Foundations` (`AppColorScheme` Light/Dark, `AppSpacing`, `AppRadius`, 14 Text Styles `AppTextStyles/*`, 4 Effect Styles `Elevation/*`, `03B` Governance Rules, & `03C · Layout & Form Patterns`), `04 · Components` (UI Kit Master Components), dan `04b · Icons (99×3)`.
   - **UI Design (Sub-Page per Modul):** `↳ Core & Auth`, `↳ Pengajuan Linmas`, `↳ Jaga Indonesia Pintar` (setiap modul wajib memakai `Handoff/SectionHeader` dengan status `Ready for Dev` / `In Review` / `WIP` serta menaruh wire prototype langsung di sub-page modul tanpa menduplikasi layar).
   - **Prototype & Sandbox:** `05 · Prototype` (Launchpad flow & checklist QA) dan `06 · Archive / Playground` (arsip eksplorasi historis & kanvas eksperimen).
 - **Menu Card Standard (`AkarMenuCard` — Gaya `01C Clean White`):**
   - Seluruh kartu menu grid (`HomeMenuGrid`, `AllServicesSheet`, hub sub-modul) wajib memakai `AkarMenuCard` (`lib/core/widgets/akar_menu_card.dart`): permukaan `colors.surface`, radius `22dp`, tanpa lingkaran glow dan tanpa dot subtitle, badge solid `34×34dp` radius `10dp` berisi ikon SVG `Bold` putih, judul maks 2 baris + subtitle 1 baris, dan watermark SVG `Bulk` miring `-12°`.
 - **3-Style SVG Icon System (`AkarSvgIcon`):**
-  - Ikon fitur dan UI memakai aset SVG `assets/icons/{outline,bold,bulk}/` yang diekspor dari katalog `04b · Icons (98×3)` (97 set SVG unik / 291 file dengan penamaan objek bahasa Inggris universal di `AkarIconName`, plus alias kompatibilitas sementara untuk nama fitur lama) via `AkarSvgIcon` (`lib/core/widgets/akar_svg_icon.dart`). Hanya kontrol form/indikator bawaan Flutter (`radio_button_*`, `check_box_*`, `fiber_manual_record`) yang tetap memakai `Icons.*`.
+  - Ikon fitur dan UI memakai aset SVG `assets/icons/{outline,bold,bulk}/` yang diekspor dari katalog `04b · Icons (99×3)` (98 set SVG unik / 294 file dengan penamaan objek bahasa Inggris universal di `AkarIconName`, plus alias kompatibilitas sementara untuk nama fitur lama) via `AkarSvgIcon` (`lib/core/widgets/akar_svg_icon.dart`). Hanya kontrol form/indikator bawaan Flutter (`radio_button_*`, `check_box_*`, `fiber_manual_record`) yang tetap memakai `Icons.*`.
 - **5 Pilar Design System Governance Rules (Patokan Modul Masa Depan):**
   1. **Token & Dual-Theme:** 100% warna terikat ke `AppColorScheme` (0 hardcoded hex di luar `lib/core/theme/`), wajib Light & Deep Slate Forest Dark, kontras WCAG AA `>= 4.5:1`.
   2. **Grid, Auto Layout & Scale:** Kelipatan grid `4px`, tap target minimal `48×48dp`, uji overflow pada `320×640` `textScale: 1.3`, font `Roboto` terikat `AppTextStyles`.

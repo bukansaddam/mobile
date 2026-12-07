@@ -71,7 +71,11 @@ void main() {
         AkarSvgIcon.assetPathFor(AkarIconName.brokenImage, AkarIconStyle.bulk),
         'assets/icons/bulk/broken_image.svg',
       );
-      expect(AkarIconName.values.length, 97);
+      expect(
+        AkarSvgIcon.assetPathFor(AkarIconName.recycle, AkarIconStyle.bulk),
+        'assets/icons/bulk/recycle.svg',
+      );
+      expect(AkarIconName.values.length, 98);
       for (final name in AkarIconName.values) {
         for (final style in AkarIconStyle.values) {
           final path = AkarSvgIcon.assetPathFor(name, style);

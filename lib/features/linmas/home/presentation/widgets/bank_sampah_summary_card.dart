@@ -250,7 +250,8 @@ class _BankSampahSummaryCardState extends State<BankSampahSummaryCard> {
                 Row(
                   children: [
                     AkarSvgIcon(
-                      AkarIconName.sync,
+                      AkarIconName.recycle,
+                      style: AkarIconStyle.bulk,
                       size: 14,
                       color: colors.warningBorder,
                     ),

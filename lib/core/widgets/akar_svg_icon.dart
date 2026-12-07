@@ -87,6 +87,7 @@ enum AkarIconName {
   qrCode('qr_code'),
   radar('radar'),
   receipt('receipt'),
+  recycle('recycle'),
   refresh('refresh'),
   scale('scale'),
   scan('scan'),
