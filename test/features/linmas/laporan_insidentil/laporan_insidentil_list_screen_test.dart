@@ -5,6 +5,7 @@ import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/pages/laporan_insidentil_list_screen.dart';
 import 'package:akar/features/linmas/laporan_insidentil/presentation/widgets/laporan_insidentil_card.dart';
@@ -162,7 +163,13 @@ void main() {
 
     // 1. Loading state & filter visible by default
     await tester.pumpWidget(buildTestApp(bloc: bloc));
-    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AkarSvgIcon && widget.name == AkarIconName.filter,
+      ),
+      findsOneWidget,
+    );
     bloc.add(const FetchMyComplaintsEvent(isInsidentil: true));
     await tester.pump();
     expect(find.byType(ReportCardShimmerList), findsOneWidget);
@@ -319,7 +326,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Open filter sheet and verify dynamic category error + retry
-      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is AkarSvgIcon && widget.name == AkarIconName.filter,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Filter Laporan'), findsOneWidget);
@@ -417,7 +429,7 @@ void main() {
           note: 'Laporan dibuat.',
         ),
       ],
-      icon: Icons.park_rounded,
+      icon: AkarIconName.sprout,
     );
 
     addTearDown(() => tester.binding.setSurfaceSize(null));

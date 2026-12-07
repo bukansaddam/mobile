@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/core/utils/report_point_policy.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/report_point_badge.dart';
 import 'package:akar/core/widgets/report_point_banner_strip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,12 @@ void main() {
           ),
         );
         expect(find.text('+10 Poin'), findsOneWidget);
-        expect(find.byIcon(Icons.workspace_premium_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.award,
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       }
     });

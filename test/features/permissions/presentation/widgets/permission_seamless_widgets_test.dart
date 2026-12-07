@@ -1,4 +1,5 @@
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/permissions/domain/entities/app_permission_type.dart';
 import 'package:akar/features/permissions/presentation/widgets/permission_completed_view.dart';
 import 'package:akar/features/permissions/presentation/widgets/permission_illustration.dart';
@@ -142,7 +143,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
-        expect(find.byIcon(Icons.my_location_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AkarSvgIcon && widget.name == AkarIconName.gps,
+          ),
+          findsOneWidget,
+        );
       },
     );
   });
@@ -169,7 +176,13 @@ void main() {
           final context = tester.element(find.byType(PermissionNoticeStrip));
           final colors = context.appColors;
 
-          expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
+          expect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is AkarSvgIcon && widget.name == AkarIconName.info,
+            ),
+            findsOneWidget,
+          );
           expect(find.text('Catatan 24/7'), findsOneWidget);
 
           final container = tester.widget<Container>(
@@ -200,7 +213,7 @@ void main() {
               body: Padding(
                 padding: EdgeInsets.all(16),
                 child: PermissionNoticeStrip.warning(
-                  icon: Icons.warning_amber_rounded,
+                  icon: AkarIconName.warning,
                   message:
                       'Izin belum diberikan. Izinkan akses ini agar fitur aplikasi dapat berfungsi dengan baik.',
                 ),
@@ -211,7 +224,13 @@ void main() {
         await tester.pump();
 
         expect(tester.takeException(), isNull);
-        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AkarSvgIcon && widget.name == AkarIconName.warning,
+          ),
+          findsOneWidget,
+        );
         expect(find.textContaining('Izin belum diberikan'), findsOneWidget);
 
         final container = tester.widget<Container>(
@@ -238,7 +257,14 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AkarSvgIcon &&
+                widget.name == AkarIconName.checkCircle,
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Semua Izin Lengkap'), findsOneWidget);
         expect(find.text('Membuka halaman utama aplikasi...'), findsOneWidget);
 

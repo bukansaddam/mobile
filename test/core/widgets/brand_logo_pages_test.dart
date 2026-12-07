@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:akar/core/constants/app_constants.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_brand_logo.dart';
 import 'package:akar/core/widgets/app_logo_badge.dart';
 import 'package:akar/core/widgets/custom_app_bar.dart';
@@ -192,7 +193,12 @@ void main() {
       );
       expect(find.text(AppConstants.appBarTitle), findsOneWidget);
       expect(find.text('Dumas'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.notification,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('3'), findsOneWidget);
 
       final logoFinder = find.byType(AppLogoBadge);
@@ -242,7 +248,12 @@ void main() {
       expect(find.byType(MemberChatAppBarButton), findsNothing);
       expect(find.text(AppConstants.appBarTitle), findsOneWidget);
       expect(find.text('Laporan Aslinmas'), findsOneWidget);
-      expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.notification,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('12'), findsOneWidget);
 
       final logoFinder = find.byType(AppLogoBadge);

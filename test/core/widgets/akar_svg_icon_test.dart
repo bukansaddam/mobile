@@ -46,20 +46,32 @@ void main() {
 
     test('maps every AkarIconName and AkarIconStyle to expected asset path', () {
       expect(
+        AkarSvgIcon.assetPathFor(AkarIconName.checkCircle, AkarIconStyle.bold),
+        'assets/icons/bold/check_circle.svg',
+      );
+      expect(
         AkarSvgIcon.assetPathFor(AkarIconName.cekStatus, AkarIconStyle.bold),
-        'assets/icons/bold/cek_status.svg',
+        'assets/icons/bold/check_circle.svg',
+      );
+      expect(
+        AkarSvgIcon.assetPathFor(
+          AkarIconName.graduationCap,
+          AkarIconStyle.outline,
+        ),
+        'assets/icons/outline/graduation_cap.svg',
       );
       expect(
         AkarSvgIcon.assetPathFor(
           AkarIconName.jagaIndonesiaPintar,
           AkarIconStyle.outline,
         ),
-        'assets/icons/outline/jaga_indonesia_pintar.svg',
+        'assets/icons/outline/graduation_cap.svg',
       );
       expect(
-        AkarSvgIcon.assetPathFor(AkarIconName.hourglass, AkarIconStyle.bulk),
-        'assets/icons/bulk/hourglass.svg',
+        AkarSvgIcon.assetPathFor(AkarIconName.brokenImage, AkarIconStyle.bulk),
+        'assets/icons/bulk/broken_image.svg',
       );
+      expect(AkarIconName.values.length, 97);
       for (final name in AkarIconName.values) {
         for (final style in AkarIconStyle.values) {
           final path = AkarSvgIcon.assetPathFor(name, style);

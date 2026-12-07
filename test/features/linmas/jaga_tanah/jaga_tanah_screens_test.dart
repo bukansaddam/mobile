@@ -5,6 +5,7 @@ import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_category_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
@@ -349,7 +350,12 @@ void main() {
 
       // 1. Loading & filter button visible by default
       await tester.pumpWidget(buildListTestApp(bloc: bloc));
-      expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.filter,
+        ),
+        findsOneWidget,
+      );
 
       bloc.add(const FetchJagaTanahReportsEvent());
       await tester.pump();
@@ -508,7 +514,11 @@ void main() {
       bloc.add(const FetchJagaTanahReportsEvent());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.filter,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Filter Laporan'), findsOneWidget);
@@ -713,8 +723,18 @@ void main() {
       );
       expect(currentProgress(), closeTo(0.20, 0.001));
       expect(find.text('Informasi Laporan'), findsOneWidget);
-      expect(find.byIcon(Icons.category_outlined), findsNothing);
-      expect(find.byIcon(Icons.landscape_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.grid,
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.landPin,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Lokasi dan Data Spasial'), findsNothing);
       expect(find.text('Kondisi Penggunaan & Pemanfaatan'), findsNothing);
       expect(find.text('Informasi Hak & Penguasaan'), findsNothing);
@@ -742,7 +762,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tanah Pemda'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.account_balance_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.bank,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Pilih sub-kategori'), findsOneWidget);
 
       await tester.tap(find.text('Lanjut'));
@@ -853,7 +878,9 @@ void main() {
 
       final videoBtn = find.descendant(
         of: find.byType(JagaTanahAttachmentSection),
-        matching: find.byIcon(Icons.videocam_rounded),
+        matching: find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.video,
+        ),
       );
       expect(videoBtn, findsOneWidget);
       await tester.ensureVisible(videoBtn);
@@ -863,14 +890,18 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(JagaTanahAttachmentSection),
-          matching: find.byIcon(Icons.videocam_rounded),
+          matching: find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.video,
+          ),
         ),
         findsNothing,
       );
       expect(
         find.descendant(
           of: find.byType(JagaTanahAttachmentSection),
-          matching: find.byIcon(Icons.play_circle_fill_rounded),
+          matching: find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.play,
+          ),
         ),
         findsOneWidget,
       );
@@ -973,7 +1004,12 @@ void main() {
       expect(find.byKey(const ValueKey('fake_map_preview')), findsOneWidget);
       expect(find.text('Pin -7.984, 112.622'), findsOneWidget);
       expect(find.text('Ubah Arsiran'), findsNothing);
-      expect(find.byIcon(Icons.fullscreen_rounded), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.fullscreen,
+        ),
+        findsNothing,
+      );
       expect(find.text('JAWA TIMUR'), findsOneWidget);
       expect(find.text('1 foto, 1 video terlampir'), findsOneWidget);
       expect(find.text('Jalan lingkungan'), findsOneWidget);
@@ -1416,7 +1452,7 @@ void main() {
           statusLabel: 'Terverifikasi',
           pointsAwarded: 15,
           statusHistory: const [],
-          icon: Icons.landscape_rounded,
+          icon: AkarIconName.landPin,
         );
 
         // Pastikan fallback manual ComplaintStatus.verified tanpa statusCode tetap terverifikasi

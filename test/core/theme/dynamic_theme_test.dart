@@ -3,6 +3,7 @@ import 'package:akar/core/services/audio_alarm_service.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/core/theme/bloc/theme_bloc.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/theme_mode_selector_tile.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
@@ -506,8 +507,10 @@ void main() {
           AppColorScheme.dark.surface,
         );
 
-        final kertasIcon = tester.widget<Icon>(
-          find.byIcon(Icons.newspaper_rounded),
+        final kertasIcon = tester.widget<AkarSvgIcon>(
+          find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.newspaper,
+          ),
         );
         expect(kertasIcon.color, AppColorScheme.dark.indigo);
         expect(
@@ -533,7 +536,11 @@ void main() {
           ),
         );
 
-        final organikIcon = tester.widget<Icon>(find.byIcon(Icons.eco_rounded));
+        final organikIcon = tester.widget<AkarSvgIcon>(
+          find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.sprout,
+          ),
+        );
         expect(organikIcon.color, AppColorScheme.dark.primary);
         expect(
           tester.widget<Text>(find.text('Ditolak')).style?.color,

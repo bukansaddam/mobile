@@ -1,5 +1,6 @@
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/presensi/domain/entities/presensi_entity.dart';
 import 'package:akar/features/linmas/presensi/domain/repositories/presensi_repository.dart';
@@ -157,7 +158,13 @@ void main() {
         expect(find.text('Perbarui Posisi Keluar'), findsNothing);
         expect(find.byIcon(Icons.login_rounded), findsNothing);
         expect(find.byIcon(Icons.logout_rounded), findsNothing);
-        expect(find.byIcon(Icons.my_location_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AkarSvgIcon && widget.name == AkarIconName.gps,
+          ),
+          findsOneWidget,
+        );
         // AppBar title + panel header + submit button
         expect(find.text('Perbarui Posisi'), findsNWidgets(3));
 

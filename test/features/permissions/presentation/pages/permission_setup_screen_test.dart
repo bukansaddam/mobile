@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
@@ -293,7 +294,13 @@ void main() {
 
         expect(find.text('Langkah 1 dari 3'), findsOneWidget);
         expect(find.text('Coba Izinkan Lagi'), findsOneWidget);
-        expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AkarSvgIcon && widget.name == AkarIconName.warning,
+          ),
+          findsOneWidget,
+        );
       },
     );
 

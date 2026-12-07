@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/domain/entities/ktp_ocr_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
@@ -680,7 +681,11 @@ void main() {
         trackingBloc: trackingBloc,
       );
 
-      await tester.tap(find.byIcon(Icons.logout_rounded));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is AkarSvgIcon && w.name == AkarIconName.logout,
+        ),
+      );
       await _advanceFrames(tester);
 
       expect(find.text('Keluar dari Akun?'), findsOneWidget);
@@ -1384,7 +1389,7 @@ void main() {
       );
 
       // Before selecting a new local photo, edit icon is hidden
-      expect(find.byIcon(Icons.crop_rounded), findsNothing);
+      expect(find.byTooltip('Edit foto profil'), findsNothing);
 
       final pickButton = find.text('Ganti Foto Profil');
       await tester.ensureVisible(pickButton);
@@ -1395,7 +1400,7 @@ void main() {
       await _advanceFrames(tester);
 
       expect(find.text('Foto Profil Baru Dipilih'), findsOneWidget);
-      final editIcon = find.byIcon(Icons.crop_rounded);
+      final editIcon = find.byTooltip('Edit foto profil');
       expect(editIcon, findsOneWidget);
 
       await tester.ensureVisible(editIcon);

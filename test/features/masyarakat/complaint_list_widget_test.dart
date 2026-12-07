@@ -1,5 +1,6 @@
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/widgets/complaint_list_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +48,12 @@ void main() {
           createButton.style?.backgroundColor?.resolve(<WidgetState>{}),
           AppColors.primary,
         );
-        expect(find.byIcon(Icons.add_rounded), findsNothing);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is AkarSvgIcon && w.name == AkarIconName.add,
+          ),
+          findsNothing,
+        );
         expect(find.text('Lihat Aduan Warga'), findsNothing);
       }
 

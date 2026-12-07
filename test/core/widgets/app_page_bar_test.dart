@@ -2,6 +2,7 @@ import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_logo_badge.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
@@ -179,6 +180,9 @@ String? _assetNameOf(WidgetTester tester, Finder finder) {
   return null;
 }
 
+Finder _findSvgIcon(AkarIconName name) =>
+    find.byWidgetPredicate((w) => w is AkarSvgIcon && w.name == name);
+
 void main() {
   group('AppBarCircleButton Widget Tests', () {
     testWidgets(
@@ -193,7 +197,7 @@ void main() {
           ),
         );
 
-        final iconFinder = find.byIcon(Icons.chevron_left_rounded);
+        final iconFinder = _findSvgIcon(AkarIconName.arrowBack);
         expect(iconFinder, findsOneWidget);
 
         final button = tester.widget<IconButton>(find.byType(IconButton));
@@ -216,7 +220,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: AppBarCircleButton(
-                icon: Icons.tune_rounded,
+                icon: AkarIconName.filter,
                 isActive: true,
                 onPressed: () {},
               ),
@@ -224,7 +228,9 @@ void main() {
           ),
         );
 
-        final icon = tester.widget<Icon>(find.byIcon(Icons.tune_rounded));
+        final icon = tester.widget<AkarSvgIcon>(
+          _findSvgIcon(AkarIconName.filter),
+        );
         expect(icon.color, AppColors.white);
 
         final button = tester.widget<IconButton>(find.byType(IconButton));
@@ -243,15 +249,15 @@ void main() {
           const MaterialApp(
             home: Scaffold(
               body: AppBarCircleButton(
-                icon: Icons.chevron_left_rounded,
+                icon: AkarIconName.arrowBack,
                 onPressed: null,
               ),
             ),
           ),
         );
 
-        final icon = tester.widget<Icon>(
-          find.byIcon(Icons.chevron_left_rounded),
+        final icon = tester.widget<AkarSvgIcon>(
+          _findSvgIcon(AkarIconName.arrowBack),
         );
         expect(icon.color, AppColors.textDisabled);
 
@@ -279,7 +285,7 @@ void main() {
                 onBackPressed: () => backTapped = true,
                 actions: [
                   AppBarCircleButton(
-                    icon: Icons.info_outline_rounded,
+                    icon: AkarIconName.info,
                     tooltip: 'Info',
                     onPressed: () => actionTapped = true,
                   ),
@@ -352,8 +358,8 @@ void main() {
         expect(leftCircleRect.left, 14.0);
         expect(360.0 - rightCircleRect.right, 14.0);
 
-        await tester.tap(find.byIcon(Icons.chevron_left_rounded));
-        await tester.tap(find.byIcon(Icons.info_outline_rounded));
+        await tester.tap(_findSvgIcon(AkarIconName.arrowBack));
+        await tester.tap(_findSvgIcon(AkarIconName.info));
         expect(backTapped, isTrue);
         expect(actionTapped, isTrue);
       },
@@ -395,10 +401,12 @@ void main() {
         ),
       );
 
-      final icon = tester.widget<Icon>(find.byIcon(Icons.chevron_left_rounded));
+      final icon = tester.widget<AkarSvgIcon>(
+        _findSvgIcon(AkarIconName.arrowBack),
+      );
       expect(icon.color, AppColors.textDisabled);
 
-      await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+      await tester.tap(_findSvgIcon(AkarIconName.arrowBack));
       expect(backTapped, isFalse);
     });
 
@@ -535,7 +543,7 @@ void main() {
         );
 
         await tester.tap(find.byType(AppLogoBadge));
-        await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+        await tester.tap(_findSvgIcon(AkarIconName.notification));
         expect(logoTapped, isTrue);
         expect(notificationTapped, isTrue);
       },
@@ -584,7 +592,7 @@ void main() {
         );
         expect(find.byType(AppPageBar), findsOneWidget);
         expect(find.text('Riwayat Pengaduan'), findsOneWidget);
-        expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
+        expect(_findSvgIcon(AkarIconName.arrowBack), findsOneWidget);
       },
     );
 
@@ -657,7 +665,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AppPageBar), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+        await tester.tap(_findSvgIcon(AkarIconName.arrowBack));
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
@@ -695,7 +703,7 @@ void main() {
                 title: 'Mode Gelap',
                 actions: [
                   AppBarCircleButton(
-                    icon: Icons.tune_rounded,
+                    icon: AkarIconName.filter,
                     isActive: true,
                     onPressed: () {},
                   ),

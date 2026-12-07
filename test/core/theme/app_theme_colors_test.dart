@@ -3,6 +3,7 @@ import 'package:akar/core/services/audio_alarm_service.dart';
 import 'package:akar/core/services/disaster_alert_service.dart';
 import 'package:akar/core/theme/app_colors.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/widgets/bank_sampah_card.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_status_view.dart';
@@ -124,7 +125,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: JagaTanahStatusView(
-                icon: Icons.landscape_rounded,
+                icon: AkarIconName.landPin,
                 iconColor: AppColors.primary,
                 iconBackgroundColor: AppColors.primaryLight,
                 title: 'Kosong',
@@ -144,7 +145,7 @@ void main() {
           MaterialApp(
             home: Scaffold(
               body: LaporanInsidentilStatusView(
-                icon: Icons.report_problem_rounded,
+                icon: AkarIconName.warning,
                 iconColor: AppColors.primary,
                 iconBackgroundColor: AppColors.primaryLight,
                 title: 'Kosong',
@@ -302,14 +303,14 @@ void main() {
             ),
           );
 
-          final catIcon = tester.widget<Icon>(
+          final catIcon = tester.widget<AkarSvgIcon>(
             find.byWidgetPredicate(
               (w) =>
-                  w is Icon &&
-                  (w.icon == Icons.eco_rounded ||
-                      w.icon == Icons.recycling_rounded ||
-                      w.icon == Icons.inventory_2_rounded ||
-                      w.icon == Icons.shopping_bag_rounded),
+                  w is AkarSvgIcon &&
+                  (w.name == AkarIconName.sprout ||
+                      w.name == AkarIconName.delete ||
+                      w.name == AkarIconName.box ||
+                      w.name == AkarIconName.shoppingBag),
             ),
           );
           expect(catIcon.color, expectedCat);
