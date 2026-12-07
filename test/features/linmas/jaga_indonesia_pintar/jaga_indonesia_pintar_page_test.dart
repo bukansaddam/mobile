@@ -223,6 +223,25 @@ void main() {
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);
+
+        // 3. Pendaftaran Dibuka (started) -> tampil 3 kartu menu & CTA Daftar Sekarang
+        deps.remoteDatasource.setRecord(
+          const PipAssistanceRecord(
+            eligibilityStatus: PipEligibilityStatus.started,
+            stage: PipStage.pendingStudentData,
+            academicYear: '2025/2026',
+          ),
+        );
+        deps.assistanceBloc.add(const RefreshPipAssistanceEvent());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pendaftaran PIP\nSudah Dibuka'), findsOneWidget);
+        expect(find.text('Daftar Sekarang'), findsOneWidget);
+        expect(find.text('Pendaftaran PIP Dibuka'), findsOneWidget);
+        expect(find.text('Cek Status\nPenyaluran'), findsOneWidget);
+        expect(find.text('Riwayat\nPenyaluran'), findsOneWidget);
+        expect(find.text('Data\nSiswa'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
 

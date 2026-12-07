@@ -315,6 +315,8 @@ PipEligibilityStatus _parseEligibilityStatus(String? raw) {
   switch (raw?.trim().toLowerCase()) {
     case 'not_started':
       return PipEligibilityStatus.notStarted;
+    case 'started':
+      return PipEligibilityStatus.started;
     case 'eligible':
       return PipEligibilityStatus.eligible;
     case 'not_eligible':

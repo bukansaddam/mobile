@@ -117,6 +117,16 @@ void main() {
       expect(fallback.requiredDocuments.length, 5);
       expect(fallback.effectiveNotice, PipEligibilityNotice.standard);
       expect(fallback.semesterAmountRupiah, 450000);
+
+      final started = PipAssistanceModel.fromJson({
+        'eligibility_status': 'started',
+        'stage': 'pending_student_data',
+        'academic_year': '2025/2026',
+        'disbursements': [],
+      }).toEntity();
+      expect(started.eligibilityStatus, PipEligibilityStatus.started);
+      expect(started.canAccessProgramMenus, isTrue);
+      expect(started.canEditStudent, isTrue);
     });
 
     test('submitStudentProfile skips unchanged remote URLs and uploads only local files', () async {

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Status kelayakan akun petugas terhadap program PIP pada periode berjalan.
 enum PipEligibilityStatus {
   notStarted,
+  started,
   eligible,
   notEligible,
 }
@@ -300,11 +301,15 @@ class PipAssistanceRecord extends Equatable {
     this.disbursements = const [],
   });
 
+  bool get isStarted => eligibilityStatus == PipEligibilityStatus.started;
+
   bool get isEligible => eligibilityStatus == PipEligibilityStatus.eligible;
+
+  bool get canAccessProgramMenus => isStarted || isEligible;
 
   bool get canEditStudent =>
       canEditStudentOverride ??
-      (isEligible &&
+      (canAccessProgramMenus &&
           (stage == PipStage.pendingStudentData ||
               stage == PipStage.waitingDecree));
 

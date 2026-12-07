@@ -24,8 +24,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Hub Utama fitur **Jaga Indonesia Pintar (Bantuan PIP Anak Petugas)** berbasis Tier 2 Pure BLoC.
-/// Mendukung 3 state kelayakan (`notStarted`, `eligible`, `notEligible`), 3 kartu menu
-/// `01C Clean White` untuk penerima, tile `Pengaduan & Bantuan PIP`, dan Modal S&K.
+/// Mendukung 4 state kelayakan (`notStarted`, `started`, `eligible`, `notEligible`), 3 kartu menu
+/// `01C Clean White` untuk peserta/penerima, tile `Pengaduan & Bantuan PIP`, dan Modal S&K.
 class JagaIndonesiaPintarPage extends StatefulWidget {
   final PipAssistanceBloc? assistanceBloc;
   final PipComplaintBloc? complaintBloc;
@@ -282,8 +282,9 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
                       PipHubBannerCard(
                         record: record,
                         onActionTap: () {
-                          if (record.isEligible &&
-                              record.stage == PipStage.pendingStudentData) {
+                          if (record.canAccessProgramMenus &&
+                              (record.stage == PipStage.pendingStudentData ||
+                                  record.student == null)) {
                             _openStudentForm(record);
                           } else {
                             PipTermsBottomSheet.show(
@@ -296,9 +297,11 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
                       const SizedBox(height: 14),
                       _HubStatusSummaryCard(
                         record: record,
-                        onTap: record.isEligible ? _openStatusPage : null,
+                        onTap: record.canAccessProgramMenus
+                            ? _openStatusPage
+                            : null,
                       ),
-                      if (record.isEligible) ...[
+                      if (record.canAccessProgramMenus) ...[
                         const SizedBox(height: 14),
                         _buildThreeMenuGrid(colors, record),
                       ],
@@ -392,6 +395,8 @@ class _JagaIndonesiaPintarPageState extends State<JagaIndonesiaPintarPage> {
     switch (record.eligibilityStatus) {
       case PipEligibilityStatus.notStarted:
         return 'Tanya jadwal seleksi atau kendala akun PIP';
+      case PipEligibilityStatus.started:
+        return 'Tanya proses pendaftaran atau kendala dokumen PIP';
       case PipEligibilityStatus.notEligible:
         return 'Ajukan sanggah status atau tanya kendala PIP';
       case PipEligibilityStatus.eligible:
@@ -424,6 +429,23 @@ class _HubStatusSummaryCard extends StatelessWidget {
             'Seleksi Belum Dimulai',
             'Periode ${record.academicYear} · Jadwal segera diumumkan',
           ),
+          PipEligibilityStatus.started =>
+            record.student == null ||
+                    record.stage == PipStage.pendingStudentData
+                ? (
+                    AkarIconName.laporanInsidentil,
+                    colors.primaryLight,
+                    colors.primaryDark,
+                    'Pendaftaran PIP Dibuka',
+                    'Periode ${record.academicYear} · Lengkapi data anak untuk ikut seleksi',
+                  )
+                : (
+                    AkarIconName.hourglass,
+                    colors.infoLight,
+                    colors.info,
+                    'Menunggu Hasil Seleksi',
+                    'Data pendaftaran terkirim · Masih dapat diperbarui sebelum penetapan',
+                  ),
           PipEligibilityStatus.notEligible => (
             AkarIconName.info,
             colors.surfaceElevated,
