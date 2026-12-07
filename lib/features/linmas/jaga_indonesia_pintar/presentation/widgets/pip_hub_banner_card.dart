@@ -4,8 +4,8 @@ import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Banner Hero Kelayakan PIP dengan 3 state visual (Belum Mulai Seleksi,
-/// Mendapatkan PIP, dan Tidak Mendapatkan PIP) serta ilustrasi karakter siswa.
+/// Banner Hero Kelayakan PIP dengan 4 state visual (Belum Mulai Seleksi,
+/// Pendaftaran Dibuka, Mendapatkan PIP, dan Tidak Mendapatkan PIP) serta ilustrasi karakter siswa.
 class PipHubBannerCard extends StatelessWidget {
   final PipAssistanceRecord record;
   final VoidCallback onActionTap;
@@ -201,6 +201,23 @@ class PipHubBannerCard extends StatelessWidget {
           ctaLabel: 'Syarat & Ketentuan',
           gradientColors: [colors.info, deepBlue],
           shadowColor: colors.info,
+          artOpacity: 1.0,
+        );
+      case PipEligibilityStatus.started:
+        final needsData =
+            record.student == null ||
+            record.stage == PipStage.pendingStudentData;
+        return _BannerVisualConfig(
+          pillLabel: needsData ? 'Pendaftaran Dibuka' : 'Menunggu Seleksi',
+          title: needsData
+              ? 'Pendaftaran PIP\nSudah Dibuka'
+              : 'Data Pendaftaran\nPIP Terkirim',
+          subtitle: needsData
+              ? 'Lengkapi data anak & dokumen untuk ikut seleksi'
+              : 'Menunggu verifikasi & pengumuman penerima',
+          ctaLabel: needsData ? 'Daftar Sekarang' : 'Selengkapnya',
+          gradientColors: [colors.indigo, colors.primaryDark],
+          shadowColor: colors.indigo,
           artOpacity: 1.0,
         );
       case PipEligibilityStatus.notEligible:

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -373,6 +375,7 @@ class PipStudentTab extends StatelessWidget {
             _StudentDocumentRow(
               doc: requiredDocs[i],
               filePath: student.documents[requiredDocs[i]],
+              fileName: student.displayFileNameFor(requiredDocs[i]),
             ),
           ],
         ],
@@ -384,66 +387,98 @@ class PipStudentTab extends StatelessWidget {
 class _StudentDocumentRow extends StatelessWidget {
   final PipDocumentType doc;
   final String? filePath;
+  final String? fileName;
 
-  const _StudentDocumentRow({required this.doc, required this.filePath});
+  const _StudentDocumentRow({
+    required this.doc,
+    required this.filePath,
+    this.fileName,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final hasFile = filePath != null && filePath!.trim().isNotEmpty;
 
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.border),
-      ),
-      child: Row(
-        children: [
-          _buildThumb(colors, hasFile),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  doc.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
+    return InkWell(
+      onTap: hasFile
+          ? () => FullscreenImageViewer.show(
+              context,
+              imagePathOrUrl: filePath!.trim(),
+              title: doc.label,
+            )
+          : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colors.surfaceVariant,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colors.border),
+        ),
+        child: Row(
+          children: [
+            _buildThumb(colors, hasFile),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    doc.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hasFile ? 'Terunggah' : 'Belum diunggah',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: hasFile ? colors.success : colors.error,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 11.5,
+                  const SizedBox(height: 2),
+                  Text(
+                    hasFile
+                        ? ((fileName != null && fileName!.isNotEmpty)
+                              ? 'Terunggah · $fileName'
+                              : 'Terunggah')
+                        : 'Belum diunggah',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: hasFile ? colors.success : colors.error,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          AkarSvgIcon(
-            hasFile ? AkarIconName.cekStatus : AkarIconName.laporanInsidentil,
-            style: AkarIconStyle.bold,
-            size: 22,
-            color: hasFile ? colors.success : colors.error,
-            cutoutColor: colors.onPrimary,
-          ),
-        ],
+            const SizedBox(width: 8),
+            AkarSvgIcon(
+              hasFile ? AkarIconName.cekStatus : AkarIconName.laporanInsidentil,
+              style: AkarIconStyle.bold,
+              size: 22,
+              color: hasFile ? colors.success : colors.error,
+              cutoutColor: colors.onPrimary,
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildThumb(AppColorScheme colors, bool hasFile) {
     if (hasFile) {
-      final file = File(filePath!);
+      final path = filePath!.trim();
+      if (PipStudentProfile.isRemoteUrl(path)) {
+        return AppNetworkImage(
+          imageUrl: path,
+          width: 44,
+          height: 44,
+          fit: BoxFit.cover,
+          borderRadius: BorderRadius.circular(8),
+          errorWidget: (_, _, _) => _iconBox(colors),
+        );
+      }
+      final file = File(path);
       if (file.existsSync()) {
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),

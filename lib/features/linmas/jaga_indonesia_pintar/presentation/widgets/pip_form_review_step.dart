@@ -19,6 +19,7 @@ class PipFormReviewStep extends StatelessWidget {
   final String parentPhone;
   final List<PipDocumentType> requiredDocuments;
   final Map<PipDocumentType, String> documents;
+  final Map<PipDocumentType, String> documentFileNames;
   final ValueChanged<int> onEditStep;
 
   const PipFormReviewStep({
@@ -33,6 +34,7 @@ class PipFormReviewStep extends StatelessWidget {
     required this.parentPhone,
     required this.requiredDocuments,
     required this.documents,
+    this.documentFileNames = const {},
     required this.onEditStep,
   });
 
@@ -91,6 +93,7 @@ class PipFormReviewStep extends StatelessWidget {
                   child: _ReviewDocumentRow(
                     doc: doc,
                     filePath: documents[doc] ?? '',
+                    fileNameOverride: documentFileNames[doc],
                   ),
                 ),
             ],
@@ -217,12 +220,24 @@ class _ReviewKeyValue extends StatelessWidget {
 class _ReviewDocumentRow extends StatelessWidget {
   final PipDocumentType doc;
   final String filePath;
+  final String? fileNameOverride;
 
-  const _ReviewDocumentRow({required this.doc, required this.filePath});
+  const _ReviewDocumentRow({
+    required this.doc,
+    required this.filePath,
+    this.fileNameOverride,
+  });
 
   String get _fileName {
+    final explicit = fileNameOverride?.trim();
+    if (explicit != null && explicit.isNotEmpty) return explicit;
     final trimmed = filePath.trim();
     if (trimmed.isEmpty) return 'Belum diunggah';
+    final uri = Uri.tryParse(trimmed);
+    if (uri != null && uri.pathSegments.isNotEmpty) {
+      final last = uri.pathSegments.last.trim();
+      if (last.isNotEmpty) return last;
+    }
     final segments = trimmed.split(RegExp(r'[/\\]'));
     return segments.isNotEmpty ? segments.last : trimmed;
   }

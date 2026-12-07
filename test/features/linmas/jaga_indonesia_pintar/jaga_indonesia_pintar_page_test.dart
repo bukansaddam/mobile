@@ -1,13 +1,13 @@
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
-import 'package:akar/features/linmas/jaga_indonesia_pintar/data/datasources/pip_local_datasource.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_assistance_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/data/repositories/pip_complaint_repository_impl.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/create_pip_complaint_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_assistance_record_usecase.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaint_detail_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/get_pip_complaints_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/usecases/submit_pip_student_profile_usecase.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_assistance_bloc/pip_assistance_bloc.dart';
@@ -16,6 +16,8 @@ import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/ja
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/fake_pip_remote_datasource.dart';
 
 class _FakeAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
   _FakeAuthBloc(super.initialState);
@@ -26,17 +28,17 @@ class _FakeAuthBloc extends Bloc<AuthEvent, AuthState> implements AuthBloc {
 
 void main() {
   ({
-    PipLocalDatasourceImpl localDatasource,
+    FakePipRemoteDatasource remoteDatasource,
     PipAssistanceBloc assistanceBloc,
     PipComplaintBloc complaintBloc,
   })
   createDeps() {
-    final localDatasource = PipLocalDatasourceImpl();
+    final remoteDatasource = FakePipRemoteDatasource();
     final assistanceRepo = PipAssistanceRepositoryImpl(
-      localDatasource: localDatasource,
+      remoteDatasource: remoteDatasource,
     );
     final complaintRepo = PipComplaintRepositoryImpl(
-      localDatasource: localDatasource,
+      remoteDatasource: remoteDatasource,
     );
     final assistanceBloc = PipAssistanceBloc(
       getRecord: GetPipAssistanceRecordUsecase(assistanceRepo),
@@ -44,6 +46,7 @@ void main() {
     );
     final complaintBloc = PipComplaintBloc(
       getComplaints: GetPipComplaintsUsecase(complaintRepo),
+      getComplaintDetail: GetPipComplaintDetailUsecase(complaintRepo),
       createComplaint: CreatePipComplaintUsecase(complaintRepo),
     );
     addTearDown(() async {
@@ -51,7 +54,7 @@ void main() {
       await complaintBloc.close();
     });
     return (
-      localDatasource: localDatasource,
+      remoteDatasource: remoteDatasource,
       assistanceBloc: assistanceBloc,
       complaintBloc: complaintBloc,
     );
@@ -100,7 +103,7 @@ void main() {
         addTearDown(() => tester.binding.setSurfaceSize(null));
         final deps = createDeps();
 
-        deps.localDatasource.setComplaintsForTest(const [
+        deps.remoteDatasource.setComplaints(const [
           PipComplaintTicket(
             ticketCode: '#PIP-2025-014',
             category: PipComplaintCategory.danaBelumCair,
@@ -178,7 +181,7 @@ void main() {
         final deps = createDeps();
 
         // 1. Belum Mulai Seleksi
-        deps.localDatasource.setRecordForTest(
+        deps.remoteDatasource.setRecord(
           const PipAssistanceRecord(
             eligibilityStatus: PipEligibilityStatus.notStarted,
             stage: PipStage.pendingStudentData,
@@ -202,7 +205,7 @@ void main() {
         expect(tester.takeException(), isNull);
 
         // 2. Tidak Mendapatkan PIP
-        deps.localDatasource.setRecordForTest(
+        deps.remoteDatasource.setRecord(
           const PipAssistanceRecord(
             eligibilityStatus: PipEligibilityStatus.notEligible,
             stage: PipStage.pendingStudentData,
@@ -219,6 +222,25 @@ void main() {
           find.text('Ajukan sanggah status atau tanya kendala PIP'),
           findsOneWidget,
         );
+        expect(tester.takeException(), isNull);
+
+        // 3. Pendaftaran Dibuka (started) -> tampil 3 kartu menu & CTA Daftar Sekarang
+        deps.remoteDatasource.setRecord(
+          const PipAssistanceRecord(
+            eligibilityStatus: PipEligibilityStatus.started,
+            stage: PipStage.pendingStudentData,
+            academicYear: '2025/2026',
+          ),
+        );
+        deps.assistanceBloc.add(const RefreshPipAssistanceEvent());
+        await tester.pumpAndSettle();
+
+        expect(find.text('Pendaftaran PIP\nSudah Dibuka'), findsOneWidget);
+        expect(find.text('Daftar Sekarang'), findsOneWidget);
+        expect(find.text('Pendaftaran PIP Dibuka'), findsOneWidget);
+        expect(find.text('Cek Status\nPenyaluran'), findsOneWidget);
+        expect(find.text('Riwayat\nPenyaluran'), findsOneWidget);
+        expect(find.text('Data\nSiswa'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

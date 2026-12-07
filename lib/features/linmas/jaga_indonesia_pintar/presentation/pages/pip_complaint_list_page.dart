@@ -1,18 +1,25 @@
+import 'dart:async';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
-import 'package:akar/core/widgets/jaga_demo_widgets.dart';
+import 'package:akar/core/widgets/app_toast.dart';
+import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_assistance_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/domain/entities/pip_complaint_entity.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/bloc/pip_complaint_bloc/pip_complaint_bloc.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/pip_complaint_detail_page.dart';
 import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/pages/pip_complaint_form_page.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_complaint_card.dart';
+import 'package:akar/features/linmas/jaga_indonesia_pintar/presentation/widgets/pip_complaint_filter_sheet.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Halaman Daftar Tiket Pengaduan & Bantuan PIP (Screens 16 Kosong & 17 Terisi).
-class PipComplaintListPage extends StatelessWidget {
+/// Halaman Daftar Tiket Pengaduan & Bantuan PIP (Screens 16 Kosong, 17 Terisi, & 17b Filter).
+/// Menyelaraskan pola Search Bar, Filter Bottom Sheet, Shimmer Loading, Empty View, dan Extended FAB
+/// dengan [LaporanInsidentilListScreen].
+class PipComplaintListPage extends StatefulWidget {
   final PipStudentProfile? activeStudent;
   final String academicYear;
   final PipEligibilityStatus eligibilityStatus;
@@ -26,10 +33,64 @@ class PipComplaintListPage extends StatelessWidget {
     this.pickPhotoOverride,
   });
 
+  @override
+  State<PipComplaintListPage> createState() => _PipComplaintListPageState();
+}
+
+class _PipComplaintListPageState extends State<PipComplaintListPage> {
+  final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
+  Timer? _debounceTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 200) {
+      context.read<PipComplaintBloc>().add(const LoadMorePipComplaintsEvent());
+    }
+  }
+
+  void _dispatchSearch(String query, {bool immediate = false}) {
+    _debounceTimer?.cancel();
+    if (immediate) {
+      context.read<PipComplaintBloc>().add(SearchPipComplaintsEvent(query));
+      return;
+    }
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      context.read<PipComplaintBloc>().add(SearchPipComplaintsEvent(query));
+    });
+  }
+
+  Future<void> _refresh() async {
+    final done = Completer<void>();
+    context.read<PipComplaintBloc>().add(
+      LoadPipComplaintsEvent(completer: done),
+    );
+    await done.future;
+  }
+
   void _openCreateForm(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
     final bloc = context.read<PipComplaintBloc>();
     final defaultCategory =
-        eligibilityStatus == PipEligibilityStatus.notEligible
+        widget.eligibilityStatus == PipEligibilityStatus.notEligible
         ? PipComplaintCategory.sanggahStatus
         : PipComplaintCategory.danaBelumCair;
 
@@ -38,10 +99,10 @@ class PipComplaintListPage extends StatelessWidget {
         builder: (_) => BlocProvider<PipComplaintBloc>.value(
           value: bloc,
           child: PipComplaintFormPage(
-            activeStudent: activeStudent,
-            academicYear: academicYear,
+            activeStudent: widget.activeStudent,
+            academicYear: widget.academicYear,
             initialCategory: defaultCategory,
-            pickPhotoOverride: pickPhotoOverride,
+            pickPhotoOverride: widget.pickPhotoOverride,
           ),
         ),
       ),
@@ -49,9 +110,45 @@ class PipComplaintListPage extends StatelessWidget {
   }
 
   void _openDetail(BuildContext context, PipComplaintTicket ticket) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final bloc = context.read<PipComplaintBloc>();
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => PipComplaintDetailPage(ticket: ticket),
+        builder: (_) => BlocProvider<PipComplaintBloc>.value(
+          value: bloc,
+          child: PipComplaintDetailPage(ticket: ticket),
+        ),
+      ),
+    );
+  }
+
+  void _openFilterSheet(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final colors = context.appColors;
+    final bloc = context.read<PipComplaintBloc>();
+    final current = bloc.state;
+    final initialStatus = current is PipComplaintLoaded
+        ? current.activeFilter
+        : null;
+    final initialCategory = current is PipComplaintLoaded
+        ? current.categoryFilter
+        : null;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => PipComplaintFilterSheet(
+        initialStatus: initialStatus,
+        initialCategory: initialCategory,
+        onApply: (status, category) {
+          bloc.add(
+            ApplyPipComplaintFilterEvent(status: status, category: category),
+          );
+        },
       ),
     );
   }
@@ -63,317 +160,429 @@ class PipComplaintListPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: colors.background,
       appBar: const AppPageBar(title: 'Pengaduan & Bantuan PIP'),
-      body: BlocBuilder<PipComplaintBloc, PipComplaintState>(
+      floatingActionButton: BlocBuilder<PipComplaintBloc, PipComplaintState>(
+        buildWhen: (prev, curr) {
+          final prevHasTickets =
+              prev is PipComplaintLoaded &&
+              (prev.totalCount > 0 || prev.items.isNotEmpty);
+          final currHasTickets =
+              curr is PipComplaintLoaded &&
+              (curr.totalCount > 0 || curr.items.isNotEmpty);
+          return prevHasTickets != currHasTickets;
+        },
         builder: (context, state) {
-          if (state is PipComplaintInitial || state is PipComplaintLoading) {
-            return Center(
-              child: CircularProgressIndicator(color: colors.primary),
-            );
+          if (state is! PipComplaintLoaded ||
+              (state.totalCount == 0 && state.items.isEmpty)) {
+            return const SizedBox.shrink();
           }
-
-          if (state is PipComplaintError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+          return FloatingActionButton.extended(
+            onPressed: () => _openCreateForm(context),
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            elevation: 3,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(
+              'Buat Pengaduan',
+              style: AppTextStyles.button.copyWith(color: colors.onPrimary),
+            ),
+          );
+        },
+      ),
+      body: BlocListener<PipComplaintBloc, PipComplaintState>(
+        listenWhen: (previous, current) {
+          if (current is! PipComplaintLoaded || current.errorMessage == null) {
+            return false;
+          }
+          final prevError = previous is PipComplaintLoaded
+              ? previous.errorMessage
+              : null;
+          return current.items.isNotEmpty && current.errorMessage != prevError;
+        },
+        listener: (context, state) {
+          if (state is PipComplaintLoaded && state.errorMessage != null) {
+            AppToast.showError(context, message: state.errorMessage!);
+          }
+        },
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
                   children: [
-                    Text(
-                      state.message,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: colors.textSecondary,
+                    Expanded(
+                      child: _PipComplaintSearchBar(
+                        controller: _searchController,
+                        onChanged: (value) => _dispatchSearch(value),
+                        onSubmitted: (value) =>
+                            _dispatchSearch(value, immediate: true),
+                        onClear: () {
+                          _searchController.clear();
+                          _dispatchSearch('', immediate: true);
+                        },
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () => context.read<PipComplaintBloc>().add(
-                        const LoadPipComplaintsEvent(),
-                      ),
-                      child: const Text('Coba Lagi'),
+                    const SizedBox(width: 10),
+                    BlocBuilder<PipComplaintBloc, PipComplaintState>(
+                      buildWhen: (prev, curr) {
+                        final prevCount = prev is PipComplaintLoaded
+                            ? prev.activeFilterCount
+                            : 0;
+                        final currCount = curr is PipComplaintLoaded
+                            ? curr.activeFilterCount
+                            : 0;
+                        return prevCount != currCount;
+                      },
+                      builder: (context, state) {
+                        final activeCount = state is PipComplaintLoaded
+                            ? state.activeFilterCount
+                            : 0;
+                        return _PipComplaintFilterButton(
+                          activeCount: activeCount,
+                          onTap: () => _openFilterSheet(context),
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
-            );
-          }
-
-          final loaded = state as PipComplaintLoaded;
-          if (loaded.allTickets.isEmpty) {
-            return RefreshIndicator(
-              onRefresh: () async {
-                context.read<PipComplaintBloc>().add(
-                  const LoadPipComplaintsEvent(),
-                );
-              },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-                child: _buildEmptyState(context, colors),
+              BlocBuilder<PipComplaintBloc, PipComplaintState>(
+                buildWhen: (prev, curr) {
+                  final prevBusy = prev is PipComplaintLoaded && prev.isFiltering;
+                  final currBusy = curr is PipComplaintLoaded && curr.isFiltering;
+                  return prevBusy != currBusy;
+                },
+                builder: (context, state) {
+                  if (state is! PipComplaintLoaded || !state.isFiltering) {
+                    return const SizedBox.shrink();
+                  }
+                  return LinearProgressIndicator(
+                    minHeight: 2,
+                    color: colors.primary,
+                    backgroundColor: colors.primaryLight,
+                  );
+                },
               ),
-            );
-          }
-
-          return Column(
-            children: [
               Expanded(
-                child: RefreshIndicator(
-                  onRefresh: () async {
-                    context.read<PipComplaintBloc>().add(
-                      const LoadPipComplaintsEvent(),
+                child: BlocBuilder<PipComplaintBloc, PipComplaintState>(
+                  builder: (context, state) {
+                    if (state is PipComplaintInitial ||
+                        state is PipComplaintLoading) {
+                      return const ReportCardShimmerList(
+                        semanticLabel: 'Memuat pengaduan PIP...',
+                      );
+                    }
+
+                    if (state is PipComplaintError) {
+                      return RefreshIndicator(
+                        color: colors.primary,
+                        onRefresh: _refresh,
+                        child: _PipComplaintStatusView(
+                          iconWidget: Icon(
+                            Icons.cloud_off_rounded,
+                            size: 38,
+                            color: colors.error,
+                          ),
+                          iconBackgroundColor: colors.errorLight,
+                          title: 'Gagal Memuat Pengaduan',
+                          message: state.message,
+                          actionLabel: 'Coba Lagi',
+                          actionIcon: Icons.refresh_rounded,
+                          onAction: () => context.read<PipComplaintBloc>().add(
+                            const LoadPipComplaintsEvent(),
+                          ),
+                        ),
+                      );
+                    }
+
+                    final loaded = state as PipComplaintLoaded;
+                    final visibleTickets = loaded.filteredTickets;
+
+                    if (visibleTickets.isEmpty) {
+                      final isSearching = loaded.searchQuery.isNotEmpty;
+                      final hasFilter = loaded.hasActiveFilter;
+                      final hasConstraints = isSearching || hasFilter;
+
+                      if (!hasConstraints) {
+                        return RefreshIndicator(
+                          color: colors.primary,
+                          onRefresh: _refresh,
+                          child: _PipComplaintStatusView(
+                            iconWidget: AkarSvgIcon(
+                              AkarIconName.chat,
+                              style: AkarIconStyle.bulk,
+                              size: 36,
+                              color: colors.primaryDark,
+                            ),
+                            iconBackgroundColor: colors.primaryLight,
+                            title: 'Belum Ada Pengaduan PIP',
+                            message:
+                                'Alami kendala data anak, kesalahan SK, dana belum cair, atau ingin sanggah status? Kirim pengaduan agar segera ditindaklanjuti Tim Layanan PIP.',
+                            actionLabel: 'Buat Pengaduan',
+                            actionIcon: Icons.add_rounded,
+                            onAction: () => _openCreateForm(context),
+                            footerNote:
+                                'Setiap pengaduan mendapat nomor tiket resmi dan ditanggapi maks. 2×24 jam kerja.',
+                          ),
+                        );
+                      }
+
+                      final emptyMessage = isSearching && hasFilter
+                          ? 'Tidak ada pengaduan yang cocok dengan "${loaded.searchQuery}" dan filter yang dipilih.'
+                          : isSearching
+                          ? 'Tidak ada pengaduan yang cocok dengan "${loaded.searchQuery}".'
+                          : 'Tidak ada pengaduan yang sesuai dengan filter yang dipilih.';
+                      final actionLabel = isSearching && hasFilter
+                          ? 'Reset Pencarian & Filter'
+                          : isSearching
+                          ? 'Reset Pencarian'
+                          : 'Reset Filter';
+
+                      return RefreshIndicator(
+                        color: colors.primary,
+                        onRefresh: _refresh,
+                        child: _PipComplaintStatusView(
+                          iconWidget: Icon(
+                            Icons.search_off_rounded,
+                            size: 38,
+                            color: colors.primaryDark,
+                          ),
+                          iconBackgroundColor: colors.primaryLight,
+                          title: 'Pengaduan Tidak Ditemukan',
+                          message: emptyMessage,
+                          actionLabel: actionLabel,
+                          actionIcon: Icons.close_rounded,
+                          onAction: () {
+                            if (isSearching) {
+                              _searchController.clear();
+                              _dispatchSearch('', immediate: true);
+                            }
+                            if (hasFilter) {
+                              context.read<PipComplaintBloc>().add(
+                                const ApplyPipComplaintFilterEvent(
+                                  status: null,
+                                  category: null,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      );
+                    }
+
+                    final hasFooter =
+                        loaded.isLoadingMore || loaded.loadMoreError != null;
+
+                    return RefreshIndicator(
+                      color: colors.primary,
+                      onRefresh: _refresh,
+                      child: ListView.separated(
+                        controller: _scrollController,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                        itemCount: visibleTickets.length + (hasFooter ? 1 : 0),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          if (index >= visibleTickets.length) {
+                            return _buildLoadMoreFooter(
+                              context,
+                              colors,
+                              loaded,
+                            );
+                          }
+                          final ticket = visibleTickets[index];
+                          return PipComplaintCard(
+                            ticket: ticket,
+                            onTap: () => _openDetail(context, ticket),
+                          );
+                        },
+                      ),
                     );
                   },
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-                    itemCount: loaded.filteredTickets.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (index == 0) {
-                        return _buildFilterChips(context, colors, loaded);
-                      }
-                      final ticket = loaded.filteredTickets[index - 1];
-                      return _ComplaintTicketCard(
-                        ticket: ticket,
-                        onTap: () => _openDetail(context, ticket),
-                      );
-                    },
-                  ),
                 ),
               ),
-              _buildStickyCreateBar(context, colors),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, AppColorScheme colors) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.border),
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.warningLight,
-                  shape: BoxShape.circle,
-                ),
-                child: AkarSvgIcon(
-                  AkarIconName.chat,
-                  style: AkarIconStyle.bulk,
-                  size: 28,
-                  color: colors.warningDark,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Belum Ada Pengaduan PIP',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Alami kendala data anak, kesalahan SK, dana belum cair, atau ingin mengajukan sanggah status? Kirim pengaduan agar segera ditindaklanjuti tim PIP.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: colors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: () => _openCreateForm(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: AkarSvgIcon(
-                    AkarIconName.add,
-                    style: AkarIconStyle.outline,
-                    size: 18,
-                    color: colors.onPrimary,
-                  ),
-                  label: const Text(
-                    'Buat Pengaduan Baru',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: colors.infoLight,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colors.info.withValues(alpha: 0.25)),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AkarSvgIcon(
-                AkarIconName.info,
-                style: AkarIconStyle.bulk,
-                size: 18,
-                color: colors.info,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Setiap pengaduan mendapat nomor tiket resmi dan ditanggapi tim layanan PIP maksimal 2×24 jam kerja.',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.textPrimary,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFilterChips(
+  Widget _buildLoadMoreFooter(
     BuildContext context,
     AppColorScheme colors,
     PipComplaintLoaded loaded,
   ) {
-    final bloc = context.read<PipComplaintBloc>();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    if (loaded.isLoadingMore) {
+      return const ReportCardShimmerTile();
+    }
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colors.border),
+      ),
       child: Row(
         children: [
-          _FilterPill(
-            label: 'Semua (${loaded.allTickets.length})',
-            selected: loaded.activeFilter == null,
-            onTap: () => bloc.add(const FilterPipComplaintsEvent(null)),
-          ),
-          const SizedBox(width: 8),
-          _FilterPill(
-            label: 'Diproses (${loaded.activeOpenCount})',
-            selected: loaded.activeFilter == PipComplaintStatus.diproses,
-            onTap: () => bloc.add(
-              const FilterPipComplaintsEvent(PipComplaintStatus.diproses),
+          Expanded(
+            child: Text(
+              loaded.loadMoreError ?? 'Gagal memuat halaman berikutnya.',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodySmall.copyWith(color: colors.error),
             ),
           ),
           const SizedBox(width: 8),
-          _FilterPill(
-            label: 'Selesai (${loaded.completedCount})',
-            selected: loaded.activeFilter == PipComplaintStatus.selesai,
-            onTap: () => bloc.add(
-              const FilterPipComplaintsEvent(PipComplaintStatus.selesai),
+          TextButton(
+            onPressed: () => context.read<PipComplaintBloc>().add(
+              const LoadMorePipComplaintsEvent(),
             ),
+            child: const Text('Coba Lagi'),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildStickyCreateBar(BuildContext context, AppColorScheme colors) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: colors.shadow.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: ElevatedButton.icon(
-            onPressed: () => _openCreateForm(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colors.primary,
-              foregroundColor: colors.onPrimary,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+class _PipComplaintSearchBar extends StatelessWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onClear;
+
+  const _PipComplaintSearchBar({
+    required this.controller,
+    required this.onChanged,
+    required this.onSubmitted,
+    required this.onClear,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return TextField(
+      controller: controller,
+      textInputAction: TextInputAction.search,
+      style: AppTextStyles.bodyMedium.copyWith(color: colors.textPrimary),
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      decoration: InputDecoration(
+        hintText: 'Cari judul atau kode tiket...',
+        hintStyle: AppTextStyles.bodyMedium.copyWith(
+          color: colors.textSecondary,
+        ),
+        prefixIcon: Icon(Icons.search_rounded, color: colors.textSecondary),
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            if (value.text.isEmpty) return const SizedBox.shrink();
+            return IconButton(
+              onPressed: onClear,
+              tooltip: 'Hapus pencarian',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                Icons.close_rounded,
+                color: colors.textSecondary,
+                size: 20,
               ),
-              textStyle: AppTextStyles.button,
-            ),
-            icon: AkarSvgIcon(
-              AkarIconName.add,
-              style: AkarIconStyle.outline,
-              size: 18,
-              color: colors.onPrimary,
-            ),
-            label: const Text('Buat Pengaduan Baru'),
-          ),
+            );
+          },
+        ),
+        filled: true,
+        fillColor: colors.surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colors.borderStrong),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colors.borderStrong),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: colors.primary, width: 1.5),
         ),
       ),
     );
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  final String label;
-  final bool selected;
+class _PipComplaintFilterButton extends StatelessWidget {
+  final int activeCount;
   final VoidCallback onTap;
 
-  const _FilterPill({
-    required this.label,
-    required this.selected,
+  const _PipComplaintFilterButton({
+    required this.activeCount,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Material(
-      color: selected ? colors.primary : colors.surface,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
-            ),
+    final hasActiveFilter = activeCount > 0;
+
+    return Tooltip(
+      message: 'Filter pengaduan',
+      child: Material(
+        color: hasActiveFilter ? colors.primaryLight : colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: hasActiveFilter ? colors.primary : colors.borderStrong,
+            width: hasActiveFilter ? 1.5 : 1,
           ),
-          child: Text(
-            label,
-            style: AppTextStyles.labelMedium.copyWith(
-              color: selected ? colors.onPrimary : colors.textSecondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            width: 50,
+            height: 50,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  color: hasActiveFilter
+                      ? colors.primaryDark
+                      : colors.textPrimary,
+                  size: 22,
+                ),
+                if (hasActiveFilter)
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        '$activeCount',
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: colors.onPrimary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          height: 1.0,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -382,118 +591,110 @@ class _FilterPill extends StatelessWidget {
   }
 }
 
-class _ComplaintTicketCard extends StatelessWidget {
-  final PipComplaintTicket ticket;
-  final VoidCallback onTap;
+class _PipComplaintStatusView extends StatelessWidget {
+  final Widget iconWidget;
+  final Color iconBackgroundColor;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final IconData? actionIcon;
+  final VoidCallback? onAction;
+  final String? footerNote;
 
-  const _ComplaintTicketCard({required this.ticket, required this.onTap});
+  const _PipComplaintStatusView({
+    required this.iconWidget,
+    required this.iconBackgroundColor,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.actionIcon,
+    this.onAction,
+    this.footerNote,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final (fg, bg) = switch (ticket.status) {
-      PipComplaintStatus.terkirim => (colors.info, colors.infoLight),
-      PipComplaintStatus.diproses => (colors.warningDark, colors.warningLight),
-      PipComplaintStatus.selesai => (colors.success, colors.successLight),
-    };
-
-    return Material(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${ticket.ticketCode} · ${ticket.createdAtLabel}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: colors.textMuted,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11.5,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - 64).clamp(0, double.infinity),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 76,
+                      height: 76,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: iconBackgroundColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: iconWidget,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.titleLarge.copyWith(
+                        color: colors.textPrimary,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  JagaStatusBadge(
-                    label: ticket.status.label,
-                    foregroundColor: fg,
-                    backgroundColor: bg,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                ticket.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.titleMedium.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              JagaStatusBadge(
-                label: ticket.category.label,
-                foregroundColor: colors.textSecondary,
-                backgroundColor: colors.surfaceVariant,
-              ),
-              if (ticket.adminReply != null &&
-                  ticket.adminReply!.trim().isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primaryLight,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: colors.primaryBorder),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AkarSvgIcon(
-                        AkarIconName.chat,
-                        style: AkarIconStyle.bulk,
-                        size: 16,
-                        color: colors.primaryDark,
+                    const SizedBox(height: 6),
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: colors.textSecondary,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Tim Layanan PIP: ${ticket.adminReply!}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: colors.primaryDark,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
+                    ),
+                    if (actionLabel != null && onAction != null) ...[
+                      const SizedBox(height: 20),
+                      ElevatedButton.icon(
+                        onPressed: onAction,
+                        icon: Icon(actionIcon ?? Icons.refresh_rounded),
+                        label: Text(actionLabel!),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colors.primary,
+                          foregroundColor: colors.onPrimary,
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
                           ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          textStyle: AppTextStyles.button,
                         ),
                       ),
                     ],
-                  ),
+                    if (footerNote != null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        footerNote!,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: colors.textMuted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
