@@ -221,4 +221,41 @@ void main() {
       expect(rejected.points, equals(0));
     });
   });
+
+  group('ReportPointPolicy.resolve (Jaga Incinerator)', () {
+    test('marks pending as Potensi +1 Poin, verified as +1 Poin, rejected as 0 Poin', () {
+      final pending = ReportPointPolicy.resolve(
+        category: ReportPointCategory.jagaIncinerator,
+        statusCode: 'pending',
+      );
+      expect(pending.state, equals(ReportPointState.pending));
+      expect(pending.points, equals(1));
+      expect(pending.detailChipLabel, equals('Potensi +1 Poin'));
+
+      final verified = ReportPointPolicy.resolve(
+        category: ReportPointCategory.jagaIncinerator,
+        statusCode: 'verified',
+      );
+      expect(verified.state, equals(ReportPointState.earned));
+      expect(verified.points, equals(1));
+      expect(verified.badgeLabel, equals('+1 Poin'));
+
+      final rejected = ReportPointPolicy.resolve(
+        category: ReportPointCategory.jagaIncinerator,
+        statusCode: 'rejected',
+      );
+      expect(rejected.state, equals(ReportPointState.notEligible));
+      expect(rejected.points, equals(0));
+    });
+
+    test('uses API-first points_awarded when provided', () {
+      final info = ReportPointPolicy.resolve(
+        category: ReportPointCategory.jagaIncinerator,
+        statusCode: 'pending',
+        apiPoints: 3,
+      );
+      expect(info.state, equals(ReportPointState.earned));
+      expect(info.points, equals(3));
+    });
+  });
 }
