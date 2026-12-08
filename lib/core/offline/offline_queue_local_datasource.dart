@@ -22,10 +22,14 @@ class OfflineQueueLocalDatasource {
   static const int maxTotalMediaBytes = 250 * 1024 * 1024; // 250 MB
 
   final Future<Directory> Function() _rootDirectory;
+  final bool useInMemory;
+  final List<OfflineQueueItem> _memoryQueue = [];
   final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
-  OfflineQueueLocalDatasource({Future<Directory> Function()? rootDirectory})
-    : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory;
+  OfflineQueueLocalDatasource({
+    Future<Directory> Function()? rootDirectory,
+    this.useInMemory = kIsWeb,
+  }) : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory;
 
   Future<Directory> _dir() async {
     final base = await _rootDirectory();
@@ -74,6 +78,10 @@ class OfflineQueueLocalDatasource {
   }
 
   Future<List<OfflineQueueItem>> getPending(String userId) async {
+    if (useInMemory) {
+      return _memoryQueue.where((item) => item.userId == userId).toList();
+    }
+
     final all = await _readIndex();
     final userItems = all.where((item) => item.userId == userId).toList();
 
@@ -112,6 +120,54 @@ class OfflineQueueLocalDatasource {
     String? clientRequestId,
     String attachmentFieldKey = 'attachments[]',
   }) async {
+    if (useInMemory) {
+      if (_memoryQueue.length >= maxItemQuota) {
+        throw const OfflineQueueQuotaException(
+          'Batas maksimal 50 antrean laporan tercapai. '
+          'Sinkronkan laporan sebelum menambah laporan baru.',
+        );
+      }
+
+      final id =
+          '${DateTime.now().millisecondsSinceEpoch}_${generateIdempotencyKey().substring(0, 8)}';
+      final savedAttachments = <OfflineAttachment>[];
+      for (var i = 0; i < attachments.length; i++) {
+        final src = attachments[i];
+        final fileName = src.path.split('/').last;
+        final isVideo = FileSecurityUtils.isVideoPath(src.path);
+        savedAttachments.add(
+          OfflineAttachment(
+            fieldKey: attachmentFieldKey,
+            localPath: src.path,
+            originalName: fileName,
+            mimeType: isVideo ? 'video/mp4' : 'image/webp',
+            sizeBytes: 0,
+            isVideo: isVideo,
+            alreadyStamped: false,
+          ),
+        );
+      }
+
+      final now = DateTime.now();
+      final item = OfflineQueueItem(
+        id: id,
+        clientRequestId: clientRequestId ?? generateIdempotencyKey(),
+        featureType: featureType,
+        userId: userId,
+        status: OfflineItemStatus.pending,
+        payload: Map<String, dynamic>.from(payload),
+        attachments: savedAttachments,
+        requiresCellularConsent: false,
+        isUserApprovedOnCellular: false,
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      _memoryQueue.add(item);
+      revision.value++;
+      return item;
+    }
+
     final all = await _readIndex();
 
     if (all.length >= maxItemQuota) {
@@ -197,6 +253,15 @@ class OfflineQueueLocalDatasource {
   }
 
   Future<void> updateItem(OfflineQueueItem item) async {
+    if (useInMemory) {
+      final idx = _memoryQueue.indexWhere((i) => i.id == item.id);
+      if (idx != -1) {
+        _memoryQueue[idx] = item.copyWith(updatedAt: DateTime.now());
+        revision.value++;
+      }
+      return;
+    }
+
     final all = await _readIndex();
     final idx = all.indexWhere((i) => i.id == item.id);
     if (idx != -1) {
@@ -206,6 +271,12 @@ class OfflineQueueLocalDatasource {
   }
 
   Future<void> remove(String id) async {
+    if (useInMemory) {
+      _memoryQueue.removeWhere((item) => item.id == id);
+      revision.value++;
+      return;
+    }
+
     await _deleteItemFolder(id);
     final all = await _readIndex();
     all.removeWhere((item) => item.id == id);
@@ -213,6 +284,12 @@ class OfflineQueueLocalDatasource {
   }
 
   Future<void> clearForUser(String userId) async {
+    if (useInMemory) {
+      _memoryQueue.removeWhere((item) => item.userId == userId);
+      revision.value++;
+      return;
+    }
+
     final all = await _readIndex();
     final toRemove = all.where((item) => item.userId == userId).toList();
     for (final item in toRemove) {
@@ -223,6 +300,12 @@ class OfflineQueueLocalDatasource {
   }
 
   Future<void> clearAll() async {
+    if (useInMemory) {
+      _memoryQueue.clear();
+      revision.value++;
+      return;
+    }
+
     final baseDir = await _dir();
     if (baseDir.existsSync()) {
       await baseDir.delete(recursive: true);

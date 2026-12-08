@@ -1,3 +1,5 @@
+import 'package:akar/core/config/web_demo_config.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
@@ -30,6 +32,13 @@ class JagaTanahReverseGeocoder {
     Dio? dio,
     Future<List<Placemark>> Function(LatLng)? placemarkResolver,
   }) async {
+    if (WebDemoConfig.isEnabled) {
+      return DemoLocationProvider.reverseGeocode(
+        position.latitude,
+        position.longitude,
+      );
+    }
+
     final nominatim = await _resolveFromNominatim(position, dio: dio);
     if (nominatim != null &&
         (nominatim.province != null || nominatim.regency != null)) {

@@ -170,7 +170,8 @@ class FirebaseNotificationService {
         enableVibration: true,
       );
 
-  final FirebaseMessaging _fcm;
+  final FirebaseMessaging? _fcmOverride;
+  FirebaseMessaging get _fcm => _fcmOverride ?? FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications;
   final SharedPreferences _prefs;
   final Dio? _dio;
@@ -196,7 +197,7 @@ class FirebaseNotificationService {
     FlutterLocalNotificationsPlugin? localNotifications,
     this._disasterAlertService,
     this._dio,
-  }) : _fcm = fcm ?? FirebaseMessaging.instance,
+  }) : _fcmOverride = fcm,
        _localNotifications =
            localNotifications ?? FlutterLocalNotificationsPlugin();
 
@@ -257,6 +258,7 @@ class FirebaseNotificationService {
   }
 
   Future<bool> requestNotificationPermission() async {
+    if (kIsWeb) return false;
     final settings = await _requestPermission();
     await ensureTokenCached();
 
