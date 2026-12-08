@@ -67,6 +67,7 @@ enum AkarIconName {
   idCard('id_card'),
   inbox('inbox'),
   info('info'),
+  jerrycan('jerrycan'),
   landPin('land_pin'),
   lightMode('light_mode'),
   lock('lock'),

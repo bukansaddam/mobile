@@ -1292,4 +1292,77 @@ class ApiConstants {
   ]);
 
   static String pipComplaintDetail(dynamic id) => '$pipComplaints/$id';
+
+  // Mijel (Minyak Jelantah)
+  static final String mijelMyDeposits = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    44,
+    100,
+    143,
+    170,
+    68,
+    237,
+    249,
+    38,
+    52,
+    159,
+    228,
+    58,
+    113,
+    63,
+    6,
+    173,
+    2,
+  ]);
+
+  static final String mijelLocations = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    44,
+    100,
+    143,
+    170,
+    68,
+    237,
+    248,
+    48,
+    122,
+    154,
+    245,
+    35,
+    113,
+    34,
+    28,
+  ]);
+
+  static final String mijelDeposits = EndpointSecurity.decode(const <int>[
+    117,
+    79,
+    44,
+    118,
+    230,
+    44,
+    100,
+    143,
+    170,
+    68,
+    237,
+    240,
+    58,
+    105,
+    148,
+    242,
+    35,
+    106,
+    63,
+  ]);
+
+  static String mijelDepositDetail(dynamic id) => '$mijelDeposits/$id';
 }
