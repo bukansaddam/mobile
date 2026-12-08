@@ -9,6 +9,33 @@ import 'package:akar/web_demo/shell/web_demo_scroll_behavior.dart';
 import 'package:akar/web_demo/store/web_demo_session_store.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Supplies simulated mobile safe-area insets (top Dynamic Island + bottom home
+/// indicator) to descendants inside the Web Demo phone viewport.
+class WebDemoViewportMetrics extends InheritedWidget {
+  const WebDemoViewportMetrics({
+    super.key,
+    required this.safeAreaPadding,
+    required super.child,
+  });
+
+  static const EdgeInsets defaultPhonePadding = EdgeInsets.only(
+    top: _PhoneStatusBar.height,
+    bottom: 20,
+  );
+
+  final EdgeInsets safeAreaPadding;
+
+  static EdgeInsets? maybePaddingOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<WebDemoViewportMetrics>()
+        ?.safeAreaPadding;
+  }
+
+  @override
+  bool updateShouldNotify(WebDemoViewportMetrics oldWidget) =>
+      safeAreaPadding != oldWidget.safeAreaPadding;
+}
+
 class _QuickJumpItem {
   const _QuickJumpItem({required this.slug, required this.label});
 
@@ -157,15 +184,32 @@ class _EmbedViewport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = controller.themeMode == ThemeMode.dark;
-    final screenWithStatusBar = Column(
-      children: [
-        _PhoneStatusBar(
-          isDark: isDark,
-          showCameraCutout: false,
-          onNotificationTap: () => controller.navigateToSlug('notifikasi'),
-        ),
-        Expanded(child: keyedChild),
-      ],
+    final screenWithStatusBar = WebDemoViewportMetrics(
+      safeAreaPadding: WebDemoViewportMetrics.defaultPhonePadding,
+      child: Stack(
+        children: [
+          Positioned.fill(child: keyedChild),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: _PhoneStatusBar(
+                isDark: isDark,
+                showDynamicIsland: true,
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 8,
+            child: IgnorePointer(
+              child: _PhoneHomeIndicator(isDark: isDark),
+            ),
+          ),
+        ],
+      ),
     );
 
     if (!controls) {
@@ -272,46 +316,71 @@ class _DesktopStage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
+              padding: const EdgeInsets.all(2.5),
               decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(34),
-                border: Border.all(color: colors.borderStrong, width: 6),
+                color: colors.textSecondary.withValues(alpha: 0.72),
+                borderRadius: BorderRadius.circular(54),
                 boxShadow: [
                   BoxShadow(
                     color: colors.shadow,
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
+                    blurRadius: 32,
+                    offset: const Offset(0, 14),
                   ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: SizedBox(
-                  key: const ValueKey<String>('web_demo_bezel'),
-                  width: 390,
-                  height: 844,
-                  child: Column(
-                    children: [
-                      _PhoneStatusBar(
-                        isDark: controller.themeMode == ThemeMode.dark,
-                        showCameraCutout: true,
-                        onNotificationTap: () =>
-                            controller.navigateToSlug('notifikasi'),
-                      ),
-                      Expanded(
-                        child: MediaQuery(
-                          data: baseMediaQuery.copyWith(
-                            size: const Size(
-                              390,
-                              844 - _PhoneStatusBar.height,
+              child: Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(51.5),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(42),
+                  child: SizedBox(
+                    key: const ValueKey<String>('web_demo_bezel'),
+                    width: 390,
+                    height: 844,
+                    child: WebDemoViewportMetrics(
+                      safeAreaPadding:
+                          WebDemoViewportMetrics.defaultPhonePadding,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: MediaQuery(
+                              data: baseMediaQuery.copyWith(
+                                size: const Size(390, 844),
+                                padding:
+                                    WebDemoViewportMetrics.defaultPhonePadding,
+                                viewPadding:
+                                    WebDemoViewportMetrics.defaultPhonePadding,
+                              ),
+                              child: keyedChild,
                             ),
-                            padding: EdgeInsets.zero,
-                            viewPadding: EdgeInsets.zero,
                           ),
-                          child: keyedChild,
-                        ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: IgnorePointer(
+                              child: _PhoneStatusBar(
+                                isDark: controller.themeMode == ThemeMode.dark,
+                                showDynamicIsland: true,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 8,
+                            child: IgnorePointer(
+                              child: _PhoneHomeIndicator(
+                                isDark: controller.themeMode == ThemeMode.dark,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -811,15 +880,13 @@ class _MiniRolePill extends StatelessWidget {
 class _PhoneStatusBar extends StatefulWidget {
   const _PhoneStatusBar({
     required this.isDark,
-    required this.showCameraCutout,
-    required this.onNotificationTap,
+    required this.showDynamicIsland,
   });
 
-  static const double height = 36;
+  static const double height = 54;
 
   final bool isDark;
-  final bool showCameraCutout;
-  final VoidCallback onNotificationTap;
+  final bool showDynamicIsland;
 
   @override
   State<_PhoneStatusBar> createState() => _PhoneStatusBarState();
@@ -851,123 +918,151 @@ class _PhoneStatusBarState extends State<_PhoneStatusBar> {
   String _formattedTime() {
     final hh = _now.hour.toString().padLeft(2, '0');
     final mm = _now.minute.toString().padLeft(2, '0');
-    return '$hh:$mm';
+    return '$hh.$mm';
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = widget.isDark ? AppColorScheme.dark : AppColorScheme.light;
-    final foreground = colors.textPrimary;
+    final foreground = widget.isDark ? Colors.white : Colors.black;
 
-    return Material(
+    return SizedBox(
       key: const ValueKey<String>('web_demo_phone_status_bar'),
-      color: colors.surface,
-      child: Container(
-        height: _PhoneStatusBar.height,
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: colors.divider.withValues(alpha: 0.6),
-              width: 0.5,
-            ),
-          ),
-        ),
+      height: _PhoneStatusBar.height,
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 26, right: 24, top: 10),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Row(
               children: [
-                Text(
-                  _formattedTime(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.labelMedium.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Semantics(
-                  label: 'Notifikasi',
-                  button: true,
-                  child: InkWell(
-                    key: const ValueKey<String>('web_demo_status_bar_notif'),
-                    onTap: widget.onNotificationTap,
-                    borderRadius: BorderRadius.circular(999),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Icon(
-                            Icons.notifications_none_rounded,
-                            size: 15,
-                            color: foreground,
-                          ),
-                          Positioned(
-                            right: -1,
-                            top: -1,
-                            child: Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: colors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ],
+                SizedBox(
+                  width: 82,
+                  child: Center(
+                    child: Text(
+                      _formattedTime(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelLarge.copyWith(
+                        color: foreground,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.2,
                       ),
                     ),
                   ),
                 ),
                 const Spacer(),
-                Icon(
-                  Icons.signal_cellular_alt_rounded,
-                  size: 15,
-                  color: foreground,
-                ),
-                const SizedBox(width: 5),
-                Icon(
-                  Icons.wifi_rounded,
-                  size: 15,
-                  color: foreground,
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  '98%',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  Icons.battery_full_rounded,
-                  size: 16,
-                  color: foreground,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _SignalDots(color: foreground),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.wifi_rounded,
+                      size: 16,
+                      color: foreground,
+                    ),
+                    const SizedBox(width: 6),
+                    _IosBatteryIcon(color: foreground),
+                  ],
                 ),
               ],
             ),
-            if (widget.showCameraCutout)
-              IgnorePointer(
-                child: Container(
-                  width: 72,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: widget.isDark
-                        ? colors.background
-                        : colors.textPrimary,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+            if (widget.showDynamicIsland)
+              Container(
+                key: const ValueKey<String>('web_demo_dynamic_island'),
+                width: 110,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SignalDots extends StatelessWidget {
+  const _SignalDots({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = color.withValues(alpha: 0.35);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const SizedBox(width: 2.5),
+          Container(
+            width: 3.5,
+            height: 3.5,
+            decoration: BoxDecoration(
+              color: muted,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _IosBatteryIcon extends StatelessWidget {
+  const _IosBatteryIcon({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 24,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3.5),
+          ),
+        ),
+        const SizedBox(width: 1.5),
+        Container(
+          width: 2,
+          height: 4.5,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.8),
+            borderRadius: const BorderRadius.only(
+              topRight: Radius.circular(1.5),
+              bottomRight: Radius.circular(1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhoneHomeIndicator extends StatelessWidget {
+  const _PhoneHomeIndicator({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        key: const ValueKey<String>('web_demo_home_indicator'),
+        width: 134,
+        height: 5,
+        decoration: BoxDecoration(
+          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(999),
         ),
       ),
     );

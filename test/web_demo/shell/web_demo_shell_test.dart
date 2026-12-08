@@ -395,25 +395,30 @@ void main() {
     );
 
     testWidgets(
-      'renders phone status/notif bar and hides scrollbars via WebDemoScrollBehavior',
+      'renders edge-to-edge Dynamic Island status bar, safe-area metrics, and hides scrollbars',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 900);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
 
-        String? navigatedPath;
-        final navController = WebDemoSessionController(
-          navigateCallback: (path) => navigatedPath = path,
-        );
-        addTearDown(navController.dispose);
+        EdgeInsets? observedPadding;
 
         await tester.pumpWidget(
           WebDemoShell(
-            controller: navController,
+            controller: controller,
             options: const WebDemoLaunchOptions(embed: false, controls: true),
-            child: ListView(
-              children: const [SizedBox(height: 1200, child: Text('Scrollable'))],
+            child: Builder(
+              builder: (context) {
+                observedPadding = WebDemoViewportMetrics.maybePaddingOf(
+                  context,
+                );
+                return ListView(
+                  children: const [
+                    SizedBox(height: 1200, child: Text('Scrollable')),
+                  ],
+                );
+              },
             ),
           ),
         );
@@ -422,6 +427,15 @@ void main() {
           find.byKey(const ValueKey<String>('web_demo_phone_status_bar')),
           findsOneWidget,
         );
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_dynamic_island')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_home_indicator')),
+          findsOneWidget,
+        );
+        expect(observedPadding, WebDemoViewportMetrics.defaultPhonePadding);
         expect(find.byType(Scrollbar), findsNothing);
         expect(find.byType(RawScrollbar), findsNothing);
 
@@ -429,12 +443,6 @@ void main() {
           find.byType(ScrollConfiguration).first,
         );
         expect(scrollConfig.behavior, isA<WebDemoScrollBehavior>());
-
-        await tester.tap(
-          find.byKey(const ValueKey<String>('web_demo_status_bar_notif')),
-        );
-        await tester.pump();
-        expect(navigatedPath, '/notifications');
       },
     );
   });

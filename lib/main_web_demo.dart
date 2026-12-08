@@ -31,7 +31,10 @@ Future<void> main() async {
     WebDemoShell(
       controller: controller,
       options: options,
-      child: const MyApp(scrollBehavior: WebDemoScrollBehavior()),
+      child: const MyApp(
+        scrollBehavior: WebDemoScrollBehavior(),
+        safeAreaPaddingResolver: WebDemoViewportMetrics.maybePaddingOf,
+      ),
     ),
   );
 }

@@ -27,9 +27,14 @@ import 'package:akar/features/notifications/presentation/widgets/notification_li
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.dart';
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.scrollBehavior});
+  const MyApp({
+    super.key,
+    this.scrollBehavior,
+    this.safeAreaPaddingResolver,
+  });
 
   final ScrollBehavior? scrollBehavior;
+  final EdgeInsets? Function(BuildContext context)? safeAreaPaddingResolver;
 
   @override
   Widget build(BuildContext context) {
@@ -70,13 +75,27 @@ class MyApp extends StatelessWidget {
                 builder: (context, child) {
                   // Jembatan sementara untuk plugin pihak ketiga yang masih memakai package:flutter/material.dart.
                   // ignore: deprecated_member_use
-                  return MaterialUiCompatibilityBridge(
+                  Widget content = MaterialUiCompatibilityBridge(
                     child: GestureDetector(
                       onTap: () =>
                           FocusManager.instance.primaryFocus?.unfocus(),
                       child: child ?? const SizedBox.shrink(),
                     ),
                   );
+                  final simulatedPadding = safeAreaPaddingResolver?.call(
+                    context,
+                  );
+                  if (simulatedPadding != null) {
+                    final mq = MediaQuery.of(context);
+                    content = MediaQuery(
+                      data: mq.copyWith(
+                        padding: simulatedPadding,
+                        viewPadding: simulatedPadding,
+                      ),
+                      child: content,
+                    );
+                  }
+                  return content;
                 },
               );
             },
