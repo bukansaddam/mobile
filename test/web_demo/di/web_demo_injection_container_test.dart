@@ -360,5 +360,27 @@ void main() {
         expect(explicitRoute.shouldStartAuthenticated, isTrue);
       },
     );
+
+    test(
+      'navigateToSlug pushes target on top of active role home so Back button can pop',
+      () async {
+        final jumps = <(String, String)>[];
+        await initWebDemoDependencies(initialRole: WebDemoRole.masyarakat);
+        final controller = WebDemoSessionController(
+          initialRole: WebDemoRole.masyarakat,
+          navigateCallback: (_) {},
+          quickJumpCallback: (home, target) => jumps.add((home, target)),
+        );
+
+        expect(controller.navigateToSlug('aduan'), isTrue);
+        expect(jumps.last, ('/masyarakat/main', '/masyarakat/my-complaints'));
+
+        await controller.switchRole(WebDemoRole.linmas);
+        expect(controller.navigateToSlug('presensi'), isTrue);
+        expect(jumps.last, ('/main', '/presensi'));
+
+        controller.dispose();
+      },
+    );
   });
 }

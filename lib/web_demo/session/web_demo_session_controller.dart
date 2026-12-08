@@ -25,17 +25,30 @@ class WebDemoSessionController extends ChangeNotifier {
     ThemeMode initialThemeMode = ThemeMode.light,
     String? initialRouteSlug,
     void Function(String path)? navigateCallback,
+    void Function(String homePath, String targetPath)? quickJumpCallback,
   }) : _role = initialRole,
        _themeMode = initialThemeMode,
        _pendingRouteSlug = WebDemoLaunchOptions.sanitizeRouteSlug(
          initialRouteSlug,
        ),
        _navigateCallback =
-           navigateCallback ?? ((path) => AppRouter.router.go(path)) {
+           navigateCallback ?? ((path) => AppRouter.router.go(path)),
+       _quickJumpCallback =
+           quickJumpCallback ??
+           (navigateCallback != null
+               ? ((_, targetPath) => navigateCallback(targetPath))
+               : _defaultQuickJump) {
     _attachAuthSync();
   }
 
+  static void _defaultQuickJump(String homePath, String targetPath) {
+    final router = AppRouter.router;
+    router.go(homePath);
+    unawaited(router.push(targetPath));
+  }
+
   final void Function(String path) _navigateCallback;
+  final void Function(String homePath, String targetPath) _quickJumpCallback;
 
   StreamSubscription<AuthState>? _authSubscription;
   WebDemoRole _role;
@@ -205,8 +218,9 @@ class WebDemoSessionController extends ChangeNotifier {
   }
 
   void _performNavigate(String sanitized, String path) {
+    final homePath = _role == WebDemoRole.linmas ? '/main' : '/masyarakat/main';
     try {
-      _navigateCallback(path);
+      _quickJumpCallback(homePath, path);
       _pendingRouteSlug = null;
     } catch (e) {
       AppLogger.w(
