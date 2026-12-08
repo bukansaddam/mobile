@@ -25,6 +25,12 @@ class OfficerPointsBreakdownCard extends StatelessWidget {
     points: 1,
   );
 
+  static const _jagaBudidayaIkanInfo = ReportPointInfo(
+    category: ReportPointCategory.jagaBudidayaIkan,
+    state: ReportPointState.earned,
+    points: 1,
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -107,6 +113,32 @@ class OfficerPointsBreakdownCard extends StatelessWidget {
                 ),
               ),
               const ReportPointBadge(info: _jagaIncineratorInfo),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Didapat setelah laporan diverifikasi',
+            style: TextStyle(fontSize: 11.5, color: colors.textMuted),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 1, color: colors.divider),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Laporan Jaga Budidaya Ikan',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const ReportPointBadge(info: _jagaBudidayaIkanInfo),
             ],
           ),
           const SizedBox(height: 3),

@@ -5,7 +5,8 @@ import 'package:equatable/equatable.dart';
 enum ReportPointCategory {
   jagaTanah(10),
   laporanInsidentil(1),
-  jagaIncinerator(1);
+  jagaIncinerator(1),
+  jagaBudidayaIkan(1);
 
   final int defaultPoints;
 

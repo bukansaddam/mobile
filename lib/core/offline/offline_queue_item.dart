@@ -7,6 +7,7 @@ enum OfflineFeatureType {
   activation,
   bansos,
   jagaIncinerator,
+  jagaBudidayaIkan,
 }
 
 enum OfflineItemStatus {

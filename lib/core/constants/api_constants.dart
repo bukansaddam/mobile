@@ -1403,4 +1403,23 @@ class ApiConstants {
     56, 127, 56, 0, 171, 94, 111, 112, 175, 119, 160, 144, 60,
   ]);
   static String incineratorReportDetail(dynamic id) => '$incineratorReports/$id';
+
+  // Jaga Budidaya Ikan
+  static final String budidayaIkanSites = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 160, 225, 59, 112, 159, 224,
+    51, 127, 97, 6, 178, 16, 115, 58, 172, 113, 166, 129, 60,
+  ]);
+  static final String budidayaIkanReportsMe = EndpointSecurity.decode(
+    const <int>[
+      117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 160, 225, 59, 112, 159, 224,
+      51, 127, 97, 6, 178, 16, 115, 58, 173, 125, 162, 139, 61, 93, 152, 94, 23,
+      107,
+    ],
+  );
+  static final String budidayaIkanReports = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 160, 225, 59, 112, 159, 224,
+    51, 127, 97, 6, 178, 16, 115, 58, 173, 125, 162, 139, 61, 93, 152,
+  ]);
+  static String budidayaIkanReportDetail(dynamic id) =>
+      '$budidayaIkanReports/$id';
 }

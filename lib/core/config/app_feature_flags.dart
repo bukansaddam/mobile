@@ -32,6 +32,18 @@ class AppFeatureFlags {
     overrideValue: _jagaIncineratorDemoOverride,
   );
 
+  static const bool _hasJagaBudidayaIkanDemoOverride = bool.hasEnvironment(
+    'JAGA_BUDIDAYA_IKAN_DEMO_MODE',
+  );
+  static const bool _jagaBudidayaIkanDemoOverride = bool.fromEnvironment(
+    'JAGA_BUDIDAYA_IKAN_DEMO_MODE',
+  );
+
+  static bool get isJagaBudidayaIkanDemoEnabled => resolveModuleDemo(
+    hasOverride: _hasJagaBudidayaIkanDemoOverride,
+    overrideValue: _jagaBudidayaIkanDemoOverride,
+  );
+
   static bool resolveModuleDemo({
     bool globalDemoMode = demoMode,
     bool hasOverride = false,

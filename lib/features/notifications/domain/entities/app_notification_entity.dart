@@ -75,6 +75,7 @@ class AppNotificationEntity extends Equatable {
       ((actionUrl?.contains('/reports/') ?? false) &&
           !isJagaTanah &&
           !isJagaIncinerator &&
+          !isJagaBudidayaIkan &&
           !isEmergencyReport);
 
   bool get isLinmasOffer =>
@@ -99,6 +100,12 @@ class AppNotificationEntity extends Equatable {
       type.startsWith('jaga_incinerator') ||
       reportSource == 'jaga_incinerator' ||
       (actionUrl?.contains('jaga-incinerator') ?? false);
+
+  bool get isJagaBudidayaIkan =>
+      kind.startsWith('jaga_budidaya_ikan') ||
+      type.startsWith('jaga_budidaya_ikan') ||
+      reportSource == 'jaga_budidaya_ikan' ||
+      (actionUrl?.contains('jaga-budidaya-ikan') ?? false);
 
   /// Mengambil ID laporan dari field eksplisit maupun path [actionUrl].
   String? get resolvedReportId {

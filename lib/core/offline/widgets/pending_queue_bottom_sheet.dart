@@ -130,6 +130,8 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
         return 'Lapor Terima Bansos';
       case OfflineFeatureType.jagaIncinerator:
         return 'Jaga Incinerator';
+      case OfflineFeatureType.jagaBudidayaIkan:
+        return 'Jaga Budidaya Ikan';
     }
   }
 
@@ -140,6 +142,7 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
       payload['title'],
       payload['activity_title'],
       payload['location_name'],
+      payload['site_name'],
       payload['waste_type'],
       payload['keterangan'],
     ];
