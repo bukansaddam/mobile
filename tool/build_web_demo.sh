@@ -65,6 +65,7 @@ parsed_host = (urlparse(decoded_url).hostname or "").strip()
 forbidden = [
     ("AIzaSy", b"AIzaSy"),
     ("akar-b8cda", b"akar-b8cda"),
+    ("akaraslinmas.id", b"akaraslinmas.id"),
     ("EndpointSecurity", b"EndpointSecurity"),
     ("api_constants_native", b"api_constants_native"),
     ("firebase_options_native", b"firebase_options_native"),
