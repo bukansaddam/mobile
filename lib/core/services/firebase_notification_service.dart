@@ -24,6 +24,7 @@ import 'package:akar/firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (kIsWeb) return;
   if (AppLogger.isProduction) {
     debugPrint = (String? message, {int? wrapWidth}) {};
   }
@@ -224,7 +225,7 @@ class FirebaseNotificationService {
   }
 
   Future<void> initialize() async {
-    if (_isInitialized) return;
+    if (kIsWeb || _isInitialized) return;
 
     try {
       await _fcm.setForegroundNotificationPresentationOptions(
@@ -247,6 +248,7 @@ class FirebaseNotificationService {
   }
 
   Future<void> ensureTokenCached() async {
+    if (kIsWeb) return;
     if (!_hasValidCachedFid) {
       await _initToken();
     } else {
@@ -925,7 +927,7 @@ class FirebaseNotificationService {
     BuildContext context, {
     bool forcePrompt = false,
   }) async {
-    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     final isGranted = await isOverlayPermissionGranted();
     if (isGranted) return true;

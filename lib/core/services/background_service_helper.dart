@@ -25,6 +25,7 @@ class BackgroundServiceHelper {
   static const int notificationId = 888;
 
   static Future<void> initializeService() async {
+    if (kIsWeb) return;
     final service = FlutterBackgroundService();
 
     const AndroidNotificationChannel channel = AndroidNotificationChannel(
