@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
@@ -208,11 +209,9 @@ class _JagaTanahFullscreenMapPageState
                 Positioned.fill(
                   child: widget.mapPreviewBuilder != null
                       ? widget.mapPreviewBuilder!(context, center)
-                      : GoogleMap(
-                          initialCameraPosition: CameraPosition(
-                            target: center,
-                            zoom: 17,
-                          ),
+                      : AppInteractiveMap(
+                          initialCenter: center,
+                          initialZoom: 17,
                           mapType: _mapType,
                           style: JagaTanahPolygonUtils.cleanMapStyle,
                           onMapCreated: (controller) {

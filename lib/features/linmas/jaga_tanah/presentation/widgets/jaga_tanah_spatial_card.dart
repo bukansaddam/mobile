@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -260,8 +261,10 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
             widget.mapPreviewBuilder!(context, center)
           else
             AbsorbPointer(
-              child: GoogleMap(
-                initialCameraPosition: CameraPosition(target: center, zoom: 17),
+              child: AppInteractiveMap(
+                initialCenter: center,
+                initialZoom: 17,
+                interactive: false,
                 mapType: _mapType,
                 style: JagaTanahPolygonUtils.cleanMapStyle,
                 onMapCreated: (controller) {
