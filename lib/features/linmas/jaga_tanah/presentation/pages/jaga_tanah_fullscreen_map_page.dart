@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -7,6 +8,7 @@ import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_spatial_card.dart';
+import 'package:flutter_map/flutter_map.dart' as fmap;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -67,7 +69,14 @@ class JagaTanahFullscreenMapPage extends StatefulWidget {
 class _JagaTanahFullscreenMapPageState
     extends State<JagaTanahFullscreenMapPage> {
   final Completer<GoogleMapController> _mapController = Completer();
+  final fmap.MapController _webMapController = fmap.MapController();
   late MapType _mapType;
+
+  @override
+  void dispose() {
+    _webMapController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -85,13 +94,30 @@ class _JagaTanahFullscreenMapPageState
   }
 
   Future<void> _fitCamera() async {
-    if (!_mapController.isCompleted) return;
-    final controller = await _mapController.future;
     final boundsPoints = <LatLng>[
       ...widget.polygonPoints,
       if (widget.latitude != null && widget.longitude != null)
         LatLng(widget.latitude!, widget.longitude!),
     ];
+    if (WebDemoConfig.isEnabled) {
+      if (!mounted) return;
+      if (boundsPoints.length >= 2) {
+        AppInteractiveMap.safeFitBounds(
+          _webMapController,
+          boundsPoints,
+          padding: const EdgeInsets.all(56),
+        );
+        return;
+      }
+      final center = _center;
+      if (center != null) {
+        AppInteractiveMap.safeMove(_webMapController, center, 17);
+      }
+      return;
+    }
+
+    if (!_mapController.isCompleted) return;
+    final controller = await _mapController.future;
     final bounds = JagaTanahPolygonUtils.boundsOf(boundsPoints);
     if (bounds != null) {
       try {
@@ -214,6 +240,14 @@ class _JagaTanahFullscreenMapPageState
                           initialZoom: 17,
                           mapType: _mapType,
                           style: JagaTanahPolygonUtils.cleanMapStyle,
+                          webMapController: _webMapController,
+                          onWebMapReady: () {
+                            if (hasPolygon) {
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => _fitCamera(),
+                              );
+                            }
+                          },
                           onMapCreated: (controller) {
                             if (!_mapController.isCompleted) {
                               _mapController.complete(controller);

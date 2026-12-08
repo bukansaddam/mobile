@@ -31,6 +31,39 @@ class AppInteractiveMap extends StatelessWidget {
   final bool forceWebDemoMode;
   final Widget? tileErrorFallback;
   final MapController? webMapController;
+  final VoidCallback? onWebMapReady;
+
+  /// Safely moves [controller] without throwing [StateError] before map ready.
+  static void safeMove(
+    MapController controller,
+    gmaps.LatLng target,
+    double zoom,
+  ) {
+    try {
+      controller.move(_toLatLong(target), zoom);
+    } catch (_) {}
+  }
+
+  /// Safely fits [controller] to [points] bounds without throwing before map ready.
+  static void safeFitBounds(
+    MapController controller,
+    List<gmaps.LatLng> points, {
+    EdgeInsets padding = const EdgeInsets.all(48),
+  }) {
+    if (points.isEmpty) return;
+    try {
+      if (points.length == 1) {
+        controller.move(_toLatLong(points.first), 17.0);
+        return;
+      }
+      final bounds = LatLngBounds.fromPoints(
+        points.map(_toLatLong).toList(growable: false),
+      );
+      controller.fitCamera(
+        CameraFit.bounds(bounds: bounds, padding: padding),
+      );
+    } catch (_) {}
+  }
 
   // GoogleMap pass-through properties for native mobile parity.
   final void Function(gmaps.GoogleMapController)? onMapCreated;
@@ -63,6 +96,7 @@ class AppInteractiveMap extends StatelessWidget {
     this.forceWebDemoMode = false,
     this.tileErrorFallback,
     this.webMapController,
+    this.onWebMapReady,
     this.onMapCreated,
     this.onCameraMove,
     this.onCameraIdle,
@@ -133,6 +167,7 @@ class AppInteractiveMap extends StatelessWidget {
             initialCenter: center,
             initialZoom: initialZoom,
             backgroundColor: Colors.transparent,
+            onMapReady: onWebMapReady,
             interactionOptions: InteractionOptions(
               flags: interactive ? InteractiveFlag.all : InteractiveFlag.none,
             ),
@@ -213,11 +248,12 @@ class AppInteractiveMap extends StatelessWidget {
                     .map(
                       (m) => Marker(
                         point: _toLatLong(m.position),
-                        width: 36,
-                        height: 36,
+                        width: 48,
+                        height: 48,
                         child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: m.onTap,
-                          child: _DemoMapPin(colors: colors),
+                          child: Center(child: _DemoMapPin(colors: colors)),
                         ),
                       ),
                     )

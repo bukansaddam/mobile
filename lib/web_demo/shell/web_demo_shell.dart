@@ -93,7 +93,11 @@ class _WebDemoShellState extends State<WebDemoShell> {
         );
 
         if (widget.options.embed) {
-          return _buildEmbedViewport(context, keyedChild);
+          return _EmbedViewport(
+            controls: widget.options.controls,
+            controller: widget.controller,
+            keyedChild: keyedChild,
+          );
         }
 
         const colors = AppColorScheme.light;
@@ -106,9 +110,23 @@ class _WebDemoShellState extends State<WebDemoShell> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   if (constraints.maxWidth >= 840) {
-                    return _buildDesktopStage(context, colors, keyedChild);
+                    return _DesktopStage(
+                      controls: widget.options.controls,
+                      controller: widget.controller,
+                      colors: colors,
+                      keyedChild: keyedChild,
+                    );
                   }
-                  return _buildCompactStage(context, colors, keyedChild);
+                  return _CompactStage(
+                    controls: widget.options.controls,
+                    controller: widget.controller,
+                    colors: colors,
+                    keyedChild: keyedChild,
+                    mobileBarExpanded: _mobileBarExpanded,
+                    onToggleExpanded: () => setState(
+                      () => _mobileBarExpanded = !_mobileBarExpanded,
+                    ),
+                  );
                 },
               ),
             ),
@@ -117,9 +135,22 @@ class _WebDemoShellState extends State<WebDemoShell> {
       },
     );
   }
+}
 
-  Widget _buildEmbedViewport(BuildContext context, Widget keyedChild) {
-    if (!widget.options.controls) {
+class _EmbedViewport extends StatelessWidget {
+  const _EmbedViewport({
+    required this.controls,
+    required this.controller,
+    required this.keyedChild,
+  });
+
+  final bool controls;
+  final WebDemoSessionController controller;
+  final Widget keyedChild;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!controls) {
       return Directionality(
         textDirection: TextDirection.ltr,
         child: keyedChild,
@@ -127,15 +158,15 @@ class _WebDemoShellState extends State<WebDemoShell> {
     }
 
     const colors = AppColorScheme.light;
-    return Stack(
-      children: [
-        Positioned.fill(child: keyedChild),
-        Positioned(
-          top: 10,
-          right: 12,
-          child: SafeArea(
-            child: Directionality(
-              textDirection: TextDirection.ltr,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          Positioned.fill(child: keyedChild),
+          Positioned(
+            top: 10,
+            right: 12,
+            child: SafeArea(
               child: Theme(
                 data: AppTheme.lightTheme,
                 child: Material(
@@ -147,38 +178,41 @@ class _WebDemoShellState extends State<WebDemoShell> {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: 8,
+                      vertical: 4,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _MiniRolePill(
                           label: 'Masyarakat',
-                          selected:
-                              widget.controller.role == WebDemoRole.masyarakat,
-                          onTap: () => widget.controller.switchRole(
-                            WebDemoRole.masyarakat,
-                          ),
+                          selected: controller.role == WebDemoRole.masyarakat,
+                          onTap: () =>
+                              controller.switchRole(WebDemoRole.masyarakat),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         _MiniRolePill(
                           label: 'Linmas',
-                          selected:
-                              widget.controller.role == WebDemoRole.linmas,
-                          onTap: () =>
-                              widget.controller.switchRole(WebDemoRole.linmas),
+                          selected: controller.role == WebDemoRole.linmas,
+                          onTap: () => controller.switchRole(WebDemoRole.linmas),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         InkWell(
-                          onTap: widget.controller.resetDemo,
+                          onTap: controller.resetDemo,
                           borderRadius: BorderRadius.circular(999),
-                          child: Padding(
-                            padding: const EdgeInsets.all(6),
-                            child: Icon(
-                              Icons.refresh_rounded,
-                              size: 16,
-                              color: colors.primaryDark,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Icon(
+                                Icons.refresh_rounded,
+                                size: 18,
+                                color: colors.primaryDark,
+                              ),
                             ),
                           ),
                         ),
@@ -189,16 +223,27 @@ class _WebDemoShellState extends State<WebDemoShell> {
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+}
 
-  Widget _buildDesktopStage(
-    BuildContext context,
-    AppColorScheme colors,
-    Widget keyedChild,
-  ) {
+class _DesktopStage extends StatelessWidget {
+  const _DesktopStage({
+    required this.controls,
+    required this.controller,
+    required this.colors,
+    required this.keyedChild,
+  });
+
+  final bool controls;
+  final WebDemoSessionController controller;
+  final AppColorScheme colors;
+  final Widget keyedChild;
+
+  @override
+  Widget build(BuildContext context) {
     final baseMediaQuery = MediaQueryData.fromView(View.of(context));
 
     return Center(
@@ -238,7 +283,7 @@ class _WebDemoShellState extends State<WebDemoShell> {
                 ),
               ),
             ),
-            if (widget.options.controls) ...[
+            if (controls) ...[
               const SizedBox(width: 24),
               ConstrainedBox(
                 constraints: const BoxConstraints(
@@ -247,7 +292,7 @@ class _WebDemoShellState extends State<WebDemoShell> {
                   maxHeight: 844,
                 ),
                 child: _SideControlPanel(
-                  controller: widget.controller,
+                  controller: controller,
                   colors: colors,
                 ),
               ),
@@ -257,13 +302,28 @@ class _WebDemoShellState extends State<WebDemoShell> {
       ),
     );
   }
+}
 
-  Widget _buildCompactStage(
-    BuildContext context,
-    AppColorScheme colors,
-    Widget keyedChild,
-  ) {
-    if (!widget.options.controls) {
+class _CompactStage extends StatelessWidget {
+  const _CompactStage({
+    required this.controls,
+    required this.controller,
+    required this.colors,
+    required this.keyedChild,
+    required this.mobileBarExpanded,
+    required this.onToggleExpanded,
+  });
+
+  final bool controls;
+  final WebDemoSessionController controller;
+  final AppColorScheme colors;
+  final Widget keyedChild;
+  final bool mobileBarExpanded;
+  final VoidCallback onToggleExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!controls) {
       return keyedChild;
     }
 
@@ -294,7 +354,7 @@ class _WebDemoShellState extends State<WebDemoShell> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Mode Simulasi (${widget.controller.role == WebDemoRole.linmas ? 'Linmas' : 'Masyarakat'})',
+                        'Mode Simulasi (${controller.role == WebDemoRole.linmas ? 'Linmas' : 'Masyarakat'})',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelLarge.copyWith(
@@ -306,11 +366,9 @@ class _WebDemoShellState extends State<WebDemoShell> {
                       width: 48,
                       height: 48,
                       child: IconButton(
-                        onPressed: () => setState(
-                          () => _mobileBarExpanded = !_mobileBarExpanded,
-                        ),
+                        onPressed: onToggleExpanded,
                         icon: Icon(
-                          _mobileBarExpanded
+                          mobileBarExpanded
                               ? Icons.expand_less_rounded
                               : Icons.expand_more_rounded,
                           color: colors.textPrimary,
@@ -319,21 +377,21 @@ class _WebDemoShellState extends State<WebDemoShell> {
                     ),
                   ],
                 ),
-                if (_mobileBarExpanded) ...[
+                if (mobileBarExpanded) ...[
                   const SizedBox(height: 8),
-                  _RoleToggleRow(controller: widget.controller, colors: colors),
+                  _RoleToggleRow(controller: controller, colors: colors),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: _ThemeToggleRow(
-                          controller: widget.controller,
+                          controller: controller,
                           colors: colors,
                         ),
                       ),
                       const SizedBox(width: 8),
                       _ResetDemoButton(
-                        onTap: widget.controller.resetDemo,
+                        onTap: controller.resetDemo,
                         colors: colors,
                         compact: true,
                       ),
@@ -594,17 +652,22 @@ class _ScenarioChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: colors.primaryBorder),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelMedium.copyWith(
-              color: colors.primaryDark,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.labelMedium.copyWith(
+                color: colors.primaryDark,
+              ),
             ),
           ),
         ),
@@ -688,14 +751,21 @@ class _MiniRolePill extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelMedium.copyWith(
-              color: selected ? colors.onPrimary : colors.textPrimary,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelMedium.copyWith(
+                  color: selected ? colors.onPrimary : colors.textPrimary,
+                ),
+              ),
             ),
           ),
         ),

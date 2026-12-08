@@ -259,6 +259,7 @@ void main() {
         expect(controller.sessionGeneration, 0);
 
         await tester.tap(find.text('Reset Demo'));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.pumpAndSettle();
 
         expect(controller.sessionGeneration, 1);
@@ -332,10 +333,63 @@ void main() {
         expect(themeBloc.isClosed, isFalse);
 
         await tester.tap(find.text('Reset Demo'));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.pumpAndSettle();
 
         expect(controller.sessionGeneration, 1);
         expect(themeBloc.isClosed, isFalse);
+      },
+    );
+
+    testWidgets(
+      'embed mini pills, reset icon, and desktop scenario chips meet 48x48dp tap target',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          WebDemoShell(
+            controller: controller,
+            options: const WebDemoLaunchOptions(embed: false, controls: true),
+            child: const SizedBox.expand(),
+          ),
+        );
+
+        final chipSize = tester.getSize(
+          find.ancestor(
+            of: find.text('Aduan Saya'),
+            matching: find.byType(InkWell),
+          ).first,
+        );
+        expect(chipSize.width, greaterThanOrEqualTo(48));
+        expect(chipSize.height, greaterThanOrEqualTo(48));
+
+        await tester.pumpWidget(
+          WebDemoShell(
+            controller: controller,
+            options: const WebDemoLaunchOptions(embed: true, controls: true),
+            child: const SizedBox.expand(),
+          ),
+        );
+
+        final miniPillSize = tester.getSize(
+          find.ancestor(
+            of: find.text('Masyarakat'),
+            matching: find.byType(InkWell),
+          ).first,
+        );
+        final embedResetSize = tester.getSize(
+          find.ancestor(
+            of: find.byIcon(Icons.refresh_rounded),
+            matching: find.byType(InkWell),
+          ).first,
+        );
+        expect(miniPillSize.width, greaterThanOrEqualTo(48));
+        expect(miniPillSize.height, greaterThanOrEqualTo(48));
+        expect(embedResetSize.width, greaterThanOrEqualTo(48));
+        expect(embedResetSize.height, greaterThanOrEqualTo(48));
       },
     );
   });

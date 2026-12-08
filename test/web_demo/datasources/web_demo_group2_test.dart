@@ -251,5 +251,15 @@ void main() {
       expect(store.submittedSurveyIds, isEmpty);
       expect(PaymentMockStore.instance.value.length, initialPaymentCount);
     });
+
+    test('seeded LinmasApplication normalizes submitted to pending', () async {
+      final appDs = WebDemoLinmasApplicationRemoteDatasource();
+      final app = await appDs.getMyApplication();
+      expect(app.status, 'pending');
+      expect(
+        WebDemoSessionStore.instance.linmasApplications.first['status'],
+        'pending',
+      );
+    });
   });
 }

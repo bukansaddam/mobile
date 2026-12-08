@@ -11,7 +11,6 @@ import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:flutter_map/flutter_map.dart' as fmap;
-import 'package:latlong2/latlong.dart' as latlong;
 import 'package:akar/features/linmas/panic/core/constants/panic_constants.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
 
@@ -52,7 +51,7 @@ class _PanicScreenState extends State<PanicScreen> {
 
   void _recenterMap(double lat, double lng) {
     if (WebDemoConfig.isEnabled) {
-      _webMapController.move(latlong.LatLng(lat, lng), 16.0);
+      AppInteractiveMap.safeMove(_webMapController, LatLng(lat, lng), 16.0);
       return;
     }
     _mapController?.animateCamera(
@@ -188,12 +187,7 @@ class _PanicScreenState extends State<PanicScreen> {
                 BitmapDescriptor.hueGreen,
               ),
               onTap: () {
-                _mapController?.animateCamera(
-                  CameraUpdate.newLatLngZoom(
-                    LatLng(member.latitude, member.longitude),
-                    16,
-                  ),
-                );
+                _recenterMap(member.latitude, member.longitude);
                 PanicMemberDetailSheet.show(context, member);
               },
             );
@@ -210,12 +204,7 @@ class _PanicScreenState extends State<PanicScreen> {
                 BitmapDescriptor.hueOrange,
               ),
               onTap: () {
-                _mapController?.animateCamera(
-                  CameraUpdate.newLatLngZoom(
-                    LatLng(leader.latitude, leader.longitude),
-                    16,
-                  ),
-                );
+                _recenterMap(leader.latitude, leader.longitude);
                 PanicMemberDetailSheet.show(context, leader, isLeader: true);
               },
             );

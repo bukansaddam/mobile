@@ -190,6 +190,7 @@ void main() {
         expect(cachedUser.name, 'Rina Wulandari');
 
         // Route navigation allowlist check
+        navigatedPaths.clear();
         expect(controller.navigateToSlug('mijel'), isTrue);
         expect(navigatedPaths, ['/mijel']);
         expect(controller.navigateToSlug('javascript:alert(1)'), isFalse);
@@ -241,6 +242,40 @@ void main() {
         final cachedUser = await webDemoSl<AuthLocalDatasource>().getUser();
         expect(cachedUser, isNotNull);
         expect(cachedUser!.role, 'officer');
+
+        controller.dispose();
+      },
+    );
+
+    test(
+      'AnnouncementBloc resolves audience from activeRole and resetDemo navigates to role home',
+      () async {
+        final navigatedPaths = <String>[];
+        await initWebDemoDependencies();
+        final controller = WebDemoSessionController(
+          navigateCallback: navigatedPaths.add,
+        );
+
+        await controller.switchRole(WebDemoRole.linmas);
+        final linmasAnnouncementBloc = webDemoSl<AnnouncementBloc>();
+        expect(linmasAnnouncementBloc.audience, 'officers');
+        await linmasAnnouncementBloc.close();
+
+        await controller.resetDemo();
+        expect(navigatedPaths.last, '/main');
+
+        final roleFuture = controller.switchRole(WebDemoRole.masyarakat);
+        expect(controller.navigateToSlug('aduan'), isTrue);
+        await roleFuture;
+        await Future<void>.delayed(Duration.zero);
+        expect(navigatedPaths.last, '/masyarakat/my-complaints');
+
+        final citizenAnnouncementBloc = webDemoSl<AnnouncementBloc>();
+        expect(citizenAnnouncementBloc.audience, 'public');
+        await citizenAnnouncementBloc.close();
+
+        await controller.resetDemo();
+        expect(navigatedPaths.last, '/masyarakat/main');
 
         controller.dispose();
       },

@@ -27,7 +27,6 @@ import 'package:akar/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:akar/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:akar/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:akar/features/auth/domain/entities/auth_entity.dart';
 import 'package:akar/features/auth/domain/repositories/auth_repository.dart';
 import 'package:akar/features/auth/domain/usecases/get_saved_token_usecase.dart';
 import 'package:akar/features/auth/domain/usecases/get_saved_user_usecase.dart';
@@ -897,12 +896,13 @@ Future<void> initWebDemoDependencies({
     () => MemberDashboardBloc(getMemberDashboardUsecase: sl()),
   );
   sl.registerFactory<AnnouncementBloc>(() {
-    final authState = sl<AuthBloc>().state;
-    final isOfficer =
-        authState is AuthAuthenticated && authState.user.isOfficer;
+    final audience =
+        WebDemoSessionStore.instance.activeRole == WebDemoRole.linmas
+        ? 'officers'
+        : 'public';
     return AnnouncementBloc(
       getAnnouncementsUsecase: sl(),
-      audience: isOfficer ? 'officers' : 'public',
+      audience: audience,
     );
   });
   sl.registerFactory<MainBloc>(() => MainBloc());

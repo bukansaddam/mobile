@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_polygon_utils.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_map/flutter_map.dart' as fmap;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -48,7 +50,14 @@ class JagaTanahSpatialCard extends StatefulWidget {
 
 class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
   final Completer<GoogleMapController> _mapController = Completer();
+  final fmap.MapController _webMapController = fmap.MapController();
   late MapType _mapType = widget.initialMapType;
+
+  @override
+  void dispose() {
+    _webMapController.dispose();
+    super.dispose();
+  }
 
   LatLng? get _center => (widget.latitude != null && widget.longitude != null)
       ? LatLng(widget.latitude!, widget.longitude!)
@@ -74,6 +83,28 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
   }
 
   Future<void> _fitCamera() async {
+    if (WebDemoConfig.isEnabled) {
+      if (!mounted) return;
+      if (widget.polygonPoints.length >= 3) {
+        final boundsPoints = <LatLng>[
+          ...widget.polygonPoints,
+          if (widget.latitude != null && widget.longitude != null)
+            LatLng(widget.latitude!, widget.longitude!),
+        ];
+        AppInteractiveMap.safeFitBounds(
+          _webMapController,
+          boundsPoints,
+          padding: const EdgeInsets.all(40),
+        );
+        return;
+      }
+      final center = _center;
+      if (center != null) {
+        AppInteractiveMap.safeMove(_webMapController, center, 17);
+      }
+      return;
+    }
+
     if (!_mapController.isCompleted) return;
     final controller = await _mapController.future;
     if (!mounted) return;
@@ -267,6 +298,14 @@ class _JagaTanahSpatialCardState extends State<JagaTanahSpatialCard> {
                 interactive: false,
                 mapType: _mapType,
                 style: JagaTanahPolygonUtils.cleanMapStyle,
+                webMapController: _webMapController,
+                onWebMapReady: () {
+                  if (hasPolygon) {
+                    WidgetsBinding.instance.addPostFrameCallback(
+                      (_) => _fitCamera(),
+                    );
+                  }
+                },
                 onMapCreated: (controller) {
                   if (!_mapController.isCompleted) {
                     _mapController.complete(controller);

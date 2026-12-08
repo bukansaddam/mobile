@@ -36,6 +36,7 @@ class WebDemoSessionController extends ChangeNotifier {
   WebDemoRole _role;
   ThemeMode _themeMode;
   int _sessionGeneration = 0;
+  int _inFlightOps = 0;
   String? _pendingRouteSlug;
   Future<void> _operationQueue = Future<void>.value();
 
@@ -54,14 +55,12 @@ class WebDemoSessionController extends ChangeNotifier {
   /// Switches the active demo persona to [nextRole], persists the seeded user
   /// and tokens into [AuthLocalDatasource], and refreshes [AuthBloc].
   Future<void> switchRole(WebDemoRole nextRole) {
-    _role = nextRole;
-    final opGeneration = ++_sessionGeneration;
-    WebDemoSessionStore.instance.switchRole(nextRole);
-    notifyListeners();
-
     return _enqueue(() async {
-      if (opGeneration != _sessionGeneration) return;
-      await _seedAuthSession(nextRole, opGeneration);
+      _role = nextRole;
+      WebDemoSessionStore.instance.switchRole(nextRole);
+      await _seedAuthSession(nextRole);
+      _sessionGeneration++;
+      notifyListeners();
       AppLogger.i('[WEB_DEMO_SESSION] Switched role to ${nextRole.name}');
     });
   }
@@ -79,13 +78,11 @@ class WebDemoSessionController extends ChangeNotifier {
   /// Resets all in-memory demo fixtures, media uploads, offline caches, and
   /// mock stores, then re-seeds the active persona session if still current.
   Future<void> resetDemo() {
-    final opGeneration = ++_sessionGeneration;
-    notifyListeners();
-
     return _enqueue(() async {
+      final activeRole = _role;
       final store = WebDemoSessionStore.instance;
       store.reset();
-      store.switchRole(_role);
+      store.switchRole(activeRole);
 
       WebDemoMediaRegistry.instance.clear();
       MemberChatMockStore.instance.reset();
@@ -105,10 +102,12 @@ class WebDemoSessionController extends ChangeNotifier {
         await sl<OfflineMasterCacheLocalDatasource>().clearAll();
       }
 
-      if (opGeneration != _sessionGeneration) return;
-      await _seedAuthSession(_role, opGeneration);
+      await _seedAuthSession(activeRole);
+      _sessionGeneration++;
+      notifyListeners();
+      _navigateToRoleHome(activeRole);
       AppLogger.i(
-        '[WEB_DEMO_SESSION] Demo reset complete (role=${_role.name}, gen=$opGeneration)',
+        '[WEB_DEMO_SESSION] Demo reset complete (role=${activeRole.name}, gen=$_sessionGeneration)',
       );
     });
   }
@@ -123,16 +122,36 @@ class WebDemoSessionController extends ChangeNotifier {
       return false;
     }
 
+    if (_inFlightOps > 0) {
+      _enqueue(() async => _performNavigate(sanitized, path));
+      return true;
+    }
+
+    _performNavigate(sanitized, path);
+    return true;
+  }
+
+  void _performNavigate(String sanitized, String path) {
     try {
       _navigateCallback(path);
       _pendingRouteSlug = null;
-      return true;
     } catch (e) {
       AppLogger.w(
         '[WEB_DEMO_SESSION] Router not ready for $path, queuing pending slug ($e)',
       );
       _pendingRouteSlug = sanitized;
-      return true;
+    }
+  }
+
+  void _navigateToRoleHome(WebDemoRole role) {
+    final homePath = role == WebDemoRole.linmas ? '/main' : '/masyarakat/main';
+    try {
+      _navigateCallback(homePath);
+      _pendingRouteSlug = null;
+    } catch (e) {
+      AppLogger.w(
+        '[WEB_DEMO_SESSION] Router not ready for $homePath during reset ($e)',
+      );
     }
   }
 
@@ -145,7 +164,14 @@ class WebDemoSessionController extends ChangeNotifier {
   }
 
   Future<void> _enqueue(Future<void> Function() task) {
-    final next = _operationQueue.then((_) => task());
+    _inFlightOps++;
+    final next = _operationQueue.then((_) async {
+      try {
+        await task();
+      } finally {
+        _inFlightOps--;
+      }
+    });
     _operationQueue = next.catchError((Object error, StackTrace stackTrace) {
       AppLogger.e(
         '[WEB_DEMO_SESSION] Session operation failed',
@@ -156,19 +182,14 @@ class WebDemoSessionController extends ChangeNotifier {
     return next;
   }
 
-  Future<void> _seedAuthSession(WebDemoRole role, int opGeneration) async {
+  Future<void> _seedAuthSession(WebDemoRole role) async {
     if (!sl.isRegistered<AuthLocalDatasource>()) return;
     final authLocal = sl<AuthLocalDatasource>();
     final user = WebDemoSessionStore.instance.userForRole(role);
 
     await authLocal.saveUser(user);
-    if (opGeneration != _sessionGeneration) return;
-
     await authLocal.saveToken('demo-access-token-${role.name}');
-    if (opGeneration != _sessionGeneration) return;
-
     await authLocal.saveRefreshToken('demo-refresh-token-${role.name}');
-    if (opGeneration != _sessionGeneration) return;
 
     if (sl.isRegistered<AuthBloc>()) {
       sl<AuthBloc>().add(const CheckAuthStatusEvent());

@@ -184,5 +184,49 @@ void main() {
       expect(find.byKey(const ValueKey('native_google_map')), findsOneWidget);
       expect(find.byType(FlutterMap), findsNothing);
     });
+
+    testWidgets('markers have >= 48x48 tap target box and safe helpers do not throw before map ready', (tester) async {
+      final unattachedController = MapController();
+      expect(
+        () => AppInteractiveMap.safeMove(unattachedController, defaultCenter, 16),
+        returnsNormally,
+      );
+      expect(
+        () => AppInteractiveMap.safeFitBounds(
+          unattachedController,
+          const [
+            gmaps.LatLng(-6.917, 107.619),
+            gmaps.LatLng(-6.918, 107.620),
+          ],
+        ),
+        returnsNormally,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 400,
+              child: AppInteractiveMap(
+                forceWebDemoMode: true,
+                initialCenter: defaultCenter,
+                markers: {
+                  gmaps.Marker(
+                    markerId: const gmaps.MarkerId('pin'),
+                    position: defaultCenter,
+                    onTap: () {},
+                  ),
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final markerLayer = tester.widget<MarkerLayer>(find.byType(MarkerLayer));
+      expect(markerLayer.markers.single.width, greaterThanOrEqualTo(48));
+      expect(markerLayer.markers.single.height, greaterThanOrEqualTo(48));
+    });
   });
 }

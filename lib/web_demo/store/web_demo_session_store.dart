@@ -352,7 +352,7 @@ class WebDemoSessionStore {
         <String, dynamic>{
           'id': 1,
           'applicant_name': 'Rina Wulandari',
-          'status': 'submitted',
+          'status': 'pending',
           'ktp_photo_url': ektpPhoto,
           'submitted_at': '2026-12-06T10:00:00Z',
         },

@@ -476,7 +476,8 @@ class WebDemoLinmasApplicationRemoteDatasource
   }
 
   LinmasApplicationModel _toModel(Map<String, dynamic> m) {
-    final status = (m['status'] ?? 'none').toString();
+    final rawStatus = (m['status'] ?? 'none').toString();
+    final status = rawStatus == 'submitted' ? 'pending' : rawStatus;
     return LinmasApplicationModel(
       status: status,
       canApply: status == 'none' || status == 'rejected',
