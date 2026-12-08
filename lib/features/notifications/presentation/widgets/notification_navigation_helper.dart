@@ -64,6 +64,19 @@ class NotificationNavigationHelper {
         return;
       }
 
+      if (!isMember && item.isJagaBudidayaIkan) {
+        final parsedId = reportId != null ? int.tryParse(reportId) : null;
+        if (parsedId != null && parsedId > 0) {
+          await router.pushNamed(
+            AppRouter.jagaBudidayaIkanDetail,
+            extra: parsedId,
+          );
+        } else {
+          await router.pushNamed(AppRouter.jagaBudidayaIkan);
+        }
+        return;
+      }
+
       if (item.isJagaTanah && !isMember && reportId != null) {
         await router.pushNamed(AppRouter.jagaTanahDetail, extra: reportId);
         return;

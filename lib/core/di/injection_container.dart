@@ -28,6 +28,20 @@ import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_deposits_us
 import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_locations_usecase.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/update_mijel_deposit_usecase.dart';
 import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/data/datasources/jaga_budidaya_ikan_demo_datasource.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/data/datasources/jaga_budidaya_ikan_remote_datasource.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/data/repositories/jaga_budidaya_ikan_repository_impl.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/data/sync/jaga_budidaya_ikan_sync_handler.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/repositories/jaga_budidaya_ikan_repository.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/create_budidaya_ikan_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/delete_budidaya_ikan_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/get_budidaya_ikan_report_detail_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/get_budidaya_ikan_sites_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/get_my_budidaya_ikan_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/domain/usecases/update_budidaya_ikan_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/presentation/bloc/jaga_budidaya_ikan_detail_bloc/jaga_budidaya_ikan_detail_bloc.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/presentation/bloc/jaga_budidaya_ikan_form_bloc/jaga_budidaya_ikan_form_bloc.dart';
+import 'package:akar/features/linmas/jaga_budidaya_ikan/presentation/bloc/jaga_budidaya_ikan_list_bloc/jaga_budidaya_ikan_list_bloc.dart';
 import 'package:akar/features/linmas/jaga_incinerator/data/datasources/jaga_incinerator_demo_datasource.dart';
 import 'package:akar/features/linmas/jaga_incinerator/data/datasources/jaga_incinerator_remote_datasource.dart';
 import 'package:akar/features/linmas/jaga_incinerator/data/repositories/jaga_incinerator_repository_impl.dart';
@@ -345,6 +359,7 @@ Future<void> init() async {
       ..registerHandler(BankSampahSyncHandler(remoteDataSource: sl()))
       ..registerHandler(MijelSyncHandler(remoteDataSource: sl()))
       ..registerHandler(JagaIncineratorSyncHandler(remoteDataSource: sl()))
+      ..registerHandler(JagaBudidayaIkanSyncHandler(remoteDataSource: sl()))
       ..registerHandler(ActivationSyncHandler(remoteDatasource: sl()))
       ..registerHandler(BansosSyncHandler(remoteDatasource: sl()));
     return coordinator;
@@ -399,6 +414,11 @@ Future<void> init() async {
     () => JagaIncineratorDemoDataSourceImpl.isEnabled
         ? JagaIncineratorDemoDataSourceImpl()
         : JagaIncineratorRemoteDataSourceImpl(masterCache: sl()),
+  );
+  sl.registerLazySingleton<JagaBudidayaIkanRemoteDataSource>(
+    () => JagaBudidayaIkanDemoDataSourceImpl.isEnabled
+        ? JagaBudidayaIkanDemoDataSourceImpl()
+        : JagaBudidayaIkanRemoteDataSourceImpl(masterCache: sl()),
   );
   sl.registerLazySingleton<MemberDashboardRemoteDataSource>(
     () => MemberDashboardRemoteDataSourceImpl(),
@@ -486,6 +506,27 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<DeleteIncineratorReportUseCase>(
     () => DeleteIncineratorReportUseCase(sl()),
+  );
+  sl.registerLazySingleton<JagaBudidayaIkanRepository>(
+    () => JagaBudidayaIkanRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<GetBudidayaIkanSitesUseCase>(
+    () => GetBudidayaIkanSitesUseCase(sl()),
+  );
+  sl.registerLazySingleton<GetMyBudidayaIkanReportsUseCase>(
+    () => GetMyBudidayaIkanReportsUseCase(sl()),
+  );
+  sl.registerLazySingleton<GetBudidayaIkanReportDetailUseCase>(
+    () => GetBudidayaIkanReportDetailUseCase(sl()),
+  );
+  sl.registerLazySingleton<CreateBudidayaIkanReportUseCase>(
+    () => CreateBudidayaIkanReportUseCase(sl()),
+  );
+  sl.registerLazySingleton<UpdateBudidayaIkanReportUseCase>(
+    () => UpdateBudidayaIkanReportUseCase(sl()),
+  );
+  sl.registerLazySingleton<DeleteBudidayaIkanReportUseCase>(
+    () => DeleteBudidayaIkanReportUseCase(sl()),
   );
   sl.registerLazySingleton<MemberDashboardRepository>(
     () => MemberDashboardRepositoryImpl(remoteDataSource: sl()),
@@ -842,6 +883,24 @@ Future<void> init() async {
   );
   sl.registerFactory<JagaIncineratorDetailBloc>(
     () => JagaIncineratorDetailBloc(
+      getReportDetail: sl(),
+      deleteReport: sl(),
+    ),
+  );
+  sl.registerFactory<JagaBudidayaIkanListBloc>(
+    () => JagaBudidayaIkanListBloc(getMyReports: sl()),
+  );
+  sl.registerFactory<JagaBudidayaIkanFormBloc>(
+    () => JagaBudidayaIkanFormBloc(
+      getSites: sl(),
+      createReport: sl(),
+      updateReport: sl(),
+      offlineQueue: sl(),
+      authLocalDatasource: sl(),
+    ),
+  );
+  sl.registerFactory<JagaBudidayaIkanDetailBloc>(
+    () => JagaBudidayaIkanDetailBloc(
       getReportDetail: sl(),
       deleteReport: sl(),
     ),

@@ -178,10 +178,7 @@ class HomeMenuCatalog {
         group: HomeMenuGroup.programJaga,
         onTap: () {
           onBeforeNavigate();
-          AppToast.showInfo(
-            context,
-            message: 'Fitur Jaga Budidaya Ikan segera hadir pada tahap berikutnya.',
-          );
+          AppRouter.toJagaBudidayaIkan(context);
         },
       ),
       HomeMenuItem(
