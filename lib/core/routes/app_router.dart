@@ -61,6 +61,9 @@ import 'package:akar/features/ai_chat/presentation/pages/ai_chat_page.dart';
 import 'package:akar/features/permissions/data/services/app_permission_service.dart';
 import 'package:akar/features/permissions/presentation/bloc/permission_onboarding_bloc/permission_onboarding_bloc.dart';
 import 'package:akar/features/permissions/presentation/pages/permission_setup_screen.dart';
+import 'package:akar/features/bansos/presentation/pages/bansos_detail_page.dart';
+import 'package:akar/features/bansos/presentation/pages/bansos_list_page.dart';
+import 'package:akar/features/bansos/presentation/pages/bansos_report_form_page.dart';
 import 'package:akar/features/payment/presentation/models/payment_models.dart';
 import 'package:akar/features/payment/presentation/pages/payment_confirm_page.dart';
 import 'package:akar/features/payment/presentation/pages/payment_history_page.dart';
@@ -108,6 +111,9 @@ class AppRouter {
   static const String paymentConfirm = 'paymentConfirm';
   static const String paymentReceipt = 'paymentReceipt';
   static const String paymentHistory = 'paymentHistory';
+  static const String bansos = 'bansos';
+  static const String bansosDetail = 'bansosDetail';
+  static const String bansosReportForm = 'bansosReportForm';
 
   // Linmas Routes
   static const String dataUpdate = 'dataUpdate';
@@ -185,6 +191,9 @@ class AppRouter {
   static const String paymentConfirmPath = '/pembayaran/konfirmasi';
   static const String paymentReceiptPath = '/pembayaran/struk';
   static const String paymentHistoryPath = '/pembayaran/riwayat';
+  static const String bansosPath = '/bansos';
+  static const String bansosDetailPath = '/bansos/:programId';
+  static const String bansosReportFormPath = '/bansos/:programId/report';
 
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
@@ -857,6 +866,34 @@ class AppRouter {
         builder: (context, state) => const PaymentHistoryPage(),
       ),
       GoRoute(
+        path: bansosPath,
+        name: bansos,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const BansosListPage(),
+      ),
+      GoRoute(
+        path: bansosDetailPath,
+        name: bansosDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final pid = int.tryParse(state.pathParameters['programId'] ?? '') ?? 0;
+          return BansosDetailPage(programId: pid);
+        },
+      ),
+      GoRoute(
+        path: bansosReportFormPath,
+        name: bansosReportForm,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final args = state.extra as BansosReportFormArgs;
+          return BansosReportFormPage(
+            program: args.program,
+            existingReceipt: args.existingReceipt,
+            isResubmit: args.isResubmit,
+          );
+        },
+      ),
+      GoRoute(
         path: memberChatListPath,
         name: memberChatList,
         parentNavigatorKey: rootNavigatorKey,
@@ -931,6 +968,10 @@ class AppRouter {
 
   static Future<void> toPaymentHub(BuildContext context) {
     return context.pushNamed(paymentHub);
+  }
+
+  static Future<void> toBansos(BuildContext context) {
+    return context.pushNamed(bansos);
   }
 
   static Future<void> toPaymentService(BuildContext context, String serviceId) {

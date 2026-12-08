@@ -333,12 +333,12 @@ class BansosRemoteDatasourceImpl extends BaseRemoteDataSource
       'captured_at': capturedAt,
       'giver_tier': giverTier,
       'giver_name': giverName.trim(),
-      if (giverId != null) 'giver_id': giverId,
+      'giver_id': ?giverId,
       if (giverCode != null && giverCode.trim().isNotEmpty)
         'giver_code': giverCode.trim(),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-      if (latitude != null) 'latitude': latitude,
-      if (longitude != null) 'longitude': longitude,
+      'latitude': ?latitude,
+      'longitude': ?longitude,
     };
 
     return _postMultipartWithFieldErrors(
@@ -382,12 +382,12 @@ class BansosRemoteDatasourceImpl extends BaseRemoteDataSource
       'received_date': receivedDate,
       'giver_tier': giverTier,
       'giver_name': giverName.trim(),
-      if (giverId != null) 'giver_id': giverId,
+      'giver_id': ?giverId,
       if (giverCode != null && giverCode.trim().isNotEmpty)
         'giver_code': giverCode.trim(),
       if (notes != null) 'notes': notes.trim(),
-      if (latitude != null) 'latitude': latitude,
-      if (longitude != null) 'longitude': longitude,
+      'latitude': ?latitude,
+      'longitude': ?longitude,
     };
 
     return _postMultipartWithFieldErrors(

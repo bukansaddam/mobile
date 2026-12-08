@@ -143,6 +143,19 @@ class HomeMenuCatalog {
         },
       ),
       HomeMenuItem(
+        id: 'bansos',
+        title: 'Bantuan Sosial',
+        shortTitle: 'Bantuan Sosial',
+        subtitle: 'Lapor terima',
+        svgIcon: AkarIconName.box,
+        accentColor: colors.primary,
+        group: HomeMenuGroup.programJaga,
+        onTap: () {
+          onBeforeNavigate();
+          AppRouter.toBansos(context);
+        },
+      ),
+      HomeMenuItem(
         id: 'jaga_budidaya_ikan',
         title: 'Jaga Budidaya Ikan',
         shortTitle: 'Budidaya Ikan',
