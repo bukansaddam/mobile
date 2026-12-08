@@ -338,9 +338,13 @@ class MemberChatMockStore extends ValueNotifier<List<MemberChatRoom>> {
     return newRoom;
   }
 
-  void resetForTest() {
+  void reset() {
     _messageSeq = 500;
     _roomSeq = 100;
     value = _initialRooms();
+  }
+
+  void resetForTest() {
+    reset();
   }
 }

@@ -153,6 +153,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
       } catch (_) {}
     }
 
+    if (kIsWeb && WebDemoConfig.isEnabled && active) {
+      _startWebDemoTimer(interval);
+    }
+
     emit(
       state.copyWith(
         isTrackingActive: active,
@@ -259,6 +263,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     if (kIsWeb) {
       if (WebDemoConfig.isEnabled) {
         _startWebDemoTimer(state.intervalSeconds);
+        add(SendLocationNowEvent());
       }
       emit(state.copyWith(isTrackingActive: true));
       return;
