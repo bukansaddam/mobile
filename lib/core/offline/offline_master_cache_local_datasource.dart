@@ -13,6 +13,7 @@ class OfflineMasterCacheLocalDatasource {
   static const String keyCategoriesJagaTanah = 'categories_jaga_tanah';
   static const String keyCategoriesReport = 'categories_report';
   static const String keyBankSampahLocations = 'bank_sampah_locations';
+  static const String keyMijelLocations = 'mijel_locations';
   static const String keyBaselineProvinces = 'baseline_regions_provinces';
 
   final Future<Directory> Function() _rootDirectory;
@@ -77,6 +78,7 @@ class OfflineMasterCacheLocalDatasource {
         _warmUpCategoriesJagaTanah(),
         _warmUpCategoriesReport(),
         _warmUpBankSampahMap(),
+        _warmUpMijelLocations(),
       ]);
       AppLogger.i(
         '[MASTER_CACHE] Essential master data warmed up successfully',
@@ -120,6 +122,18 @@ class OfflineMasterCacheLocalDatasource {
       );
       if (res.statusCode == 200 && res.data != null) {
         await saveCache(keyBankSampahLocations, res.data);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _warmUpMijelLocations() async {
+    try {
+      final res = await _dio.get(
+        ApiConstants.mijelLocations,
+        options: Options(receiveTimeout: const Duration(seconds: 8)),
+      );
+      if (res.statusCode == 200 && res.data != null) {
+        await saveCache(keyMijelLocations, res.data);
       }
     } catch (_) {}
   }
