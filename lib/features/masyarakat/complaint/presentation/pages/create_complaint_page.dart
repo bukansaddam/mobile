@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/constants/api_constants.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
@@ -8,6 +10,7 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -201,6 +204,10 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Future<void> _loadCategories() async {
+    if (WebDemoConfig.isEnabled) {
+      _applyLoadedCategories(_fallbackCategories);
+      return;
+    }
     setState(() => _isLoadingCategories = true);
     try {
       // domain=report: tanpa filter ini endpoint mengembalikan kategori DUMAS,
@@ -473,6 +480,23 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Future<void> _fetchCurrentLocation() async {
+    if (WebDemoConfig.isEnabled) {
+      const demoLatLng = DemoLocationProvider.defaultLatLng;
+      final demoAddr = DemoLocationProvider.reverseGeocode(
+        demoLatLng.latitude,
+        demoLatLng.longitude,
+      );
+      if (!mounted) return;
+      setState(() {
+        _latitude = demoLatLng.latitude;
+        _longitude = demoLatLng.longitude;
+        _locationController.text =
+            '${demoAddr.landmarkAddress}, Kel. ${demoAddr.village}, Kec. ${demoAddr.district}, ${demoAddr.regency}';
+        _isFetchingLocation = false;
+      });
+      return;
+    }
+
     setState(() {
       _isFetchingLocation = true;
     });
@@ -897,9 +921,9 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                   httpHeaders: headers,
                   errorIcon: AkarIconName.brokenImage,
                 )
-              : File(path).existsSync()
-              ? Image.file(
-                  File(path),
+              : AppLocalImage.canDisplay(path)
+              ? AppLocalImage(
+                  path: path,
                   fit: BoxFit.cover,
                   cacheWidth: 300,
                   cacheHeight: 300,

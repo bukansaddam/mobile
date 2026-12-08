@@ -3,8 +3,10 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/features/linmas/presensi/domain/entities/presensi_entity.dart';
 import 'package:akar/features/linmas/presensi/domain/usecases/submit_presensi_usecase.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 
 part 'presensi_event.dart';
 part 'presensi_state.dart';
@@ -56,6 +58,8 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
             timeLimit: const Duration(seconds: 8),
           );
         } catch (_) {}
+      } else if (WebDemoConfig.isEnabled) {
+        pos = DemoLocationProvider.defaultPosition;
       } else {
         try {
           final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -88,7 +92,13 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
         isMocked = _enforceMockDetection && pos.isMocked;
       }
 
-      if (_fetchCurrentPosition == null) {
+      if (_fetchCurrentPosition == null && WebDemoConfig.isEnabled) {
+        final demoAddr = DemoLocationProvider.reverseGeocode(lat, lng);
+        kecamatan = demoAddr.district ?? kecamatan;
+        kelurahan = demoAddr.village ?? kelurahan;
+        address =
+            '${demoAddr.landmarkAddress}, Kel. ${demoAddr.village}, Kec. ${demoAddr.district}, ${demoAddr.regency}, ${demoAddr.province}';
+      } else if (_fetchCurrentPosition == null) {
         try {
           final geocoding = Geocoding();
           final placemarks = await geocoding.placemarkFromCoordinates(lat, lng);
@@ -199,12 +209,14 @@ class PresensiBloc extends Bloc<PresensiEvent, PresensiState> {
     try {
       final Position? livePos = _fetchCurrentPosition != null
           ? await _fetchCurrentPosition(timeLimit: const Duration(seconds: 5))
-          : await Geolocator.getCurrentPosition(
-              locationSettings: const LocationSettings(
-                accuracy: LocationAccuracy.high,
-                timeLimit: Duration(seconds: 5),
-              ),
-            );
+          : (WebDemoConfig.isEnabled
+                ? DemoLocationProvider.defaultPosition
+                : await Geolocator.getCurrentPosition(
+                    locationSettings: const LocationSettings(
+                      accuracy: LocationAccuracy.high,
+                      timeLimit: Duration(seconds: 5),
+                    ),
+                  ));
       if (_enforceMockDetection && livePos != null && livePos.isMocked) {
         emit(
           state.copyWith(

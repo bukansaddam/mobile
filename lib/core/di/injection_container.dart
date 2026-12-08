@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:akar/core/di/service_locator.dart';
+export 'package:akar/core/di/service_locator.dart';
 
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/security/secure_token_storage.dart';
@@ -287,8 +289,6 @@ import 'package:akar/features/permissions/data/services/device_permission_gatewa
 import 'package:akar/features/permissions/domain/services/permission_gateway.dart';
 import 'package:akar/features/permissions/presentation/bloc/permission_onboarding_bloc/permission_onboarding_bloc.dart';
 
-final sl = GetIt.instance;
-
 Future<void> init() async {
   // Core & External
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -296,7 +296,7 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureTokenStorage>(
     () => const SecureTokenStorage(),
   );
-  sl.registerFactory<ThemeBloc>(
+  sl.registerLazySingleton<ThemeBloc>(
     () => ThemeBloc(sharedPreferences: sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<Dio>(() => DioClient.instance);

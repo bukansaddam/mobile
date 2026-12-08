@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
@@ -799,8 +798,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                                   ),
                                 ),
                               )
-                            : Image.file(
-                                File(firstAttachment),
+                            : AppLocalImage(
+                                path: firstAttachment,
                                 fit: BoxFit.cover,
                                 cacheWidth: 400,
                                 errorBuilder: (context, error, stackTrace) =>
@@ -1072,8 +1071,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
                     },
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(
-                        File(path),
+                      child: AppLocalImage(
+                        path: path,
                         width: double.infinity,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) => Container(
@@ -1512,8 +1511,8 @@ class _ActivationDetailScreenState extends State<ActivationDetailScreen> {
         backgroundColor: colors.border,
       );
     } else {
-      return Image.file(
-        File(pathOrUrl),
+      return AppLocalImage(
+        path: pathOrUrl,
         width: width,
         height: height,
         cacheWidth: width != null && width > 0 && width.isFinite

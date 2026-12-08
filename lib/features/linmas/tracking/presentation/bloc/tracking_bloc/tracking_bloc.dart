@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/services/gps_calibration_helper.dart';
 import 'package:akar/features/linmas/tracking/domain/usecases/send_location_usecase.dart';
 
@@ -16,11 +17,12 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
   final SendLocationUsecase sendLocationUsecase;
   final SharedPreferences sharedPreferences;
   final bool isDebugMode;
-  final FlutterBackgroundService _service;
+  final FlutterBackgroundService? _service;
   final Future<bool> Function() _isLocationServiceEnabled;
   final bool _shouldAutoCheckGpsService;
   StreamSubscription<Map<String, dynamic>?>? _serviceSubscription;
   StreamSubscription<ServiceStatus>? _gpsServiceSubscription;
+  Timer? _webDemoTimer;
 
   TrackingBloc({
     required this.sendLocationUsecase,
@@ -29,7 +31,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     FlutterBackgroundService? backgroundService,
     Stream<ServiceStatus>? serviceStatusStream,
     Future<bool> Function()? isLocationServiceEnabled,
-  }) : _service = backgroundService ?? FlutterBackgroundService(),
+  }) : _service = backgroundService ?? (kIsWeb ? null : FlutterBackgroundService()),
        _isLocationServiceEnabled =
            isLocationServiceEnabled ?? Geolocator.isLocationServiceEnabled,
        _shouldAutoCheckGpsService =
@@ -47,13 +49,19 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
 
     add(InitTrackingEvent());
 
-    _serviceSubscription = _service.on('locationUpdated').listen((event) {
-      if (event != null) {
-        add(UpdateTrackingDataEvent.fromMap(event));
+    if (!kIsWeb && _service != null) {
+      try {
+        _serviceSubscription = _service.on('locationUpdated').listen((event) {
+          if (event != null) {
+            add(UpdateTrackingDataEvent.fromMap(event));
+          }
+        });
+      } catch (_) {
+        // Abaikan jika plugin platform tidak tersedia (mis. desktop/test).
       }
-    });
+    }
 
-    if (serviceStatusStream != null || backgroundService == null) {
+    if (!kIsWeb && (serviceStatusStream != null || backgroundService == null)) {
       try {
         final gpsStream =
             serviceStatusStream ?? Geolocator.getServiceStatusStream();
@@ -133,7 +141,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
       lastTime = DateTime.tryParse(timeStr);
     }
 
-    if (_shouldAutoCheckGpsService) {
+    if (_shouldAutoCheckGpsService && !kIsWeb) {
       try {
         final serviceEnabled = await _isLocationServiceEnabled().timeout(
           const Duration(seconds: 2),
@@ -147,6 +155,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
           lastSucc = true;
         }
       } catch (_) {}
+    }
+
+    if (kIsWeb && WebDemoConfig.isEnabled && active) {
+      _startWebDemoTimer(interval);
     }
 
     emit(
@@ -235,6 +247,16 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     );
   }
 
+  void _startWebDemoTimer(int intervalSeconds) {
+    _webDemoTimer?.cancel();
+    final clampedSeconds = intervalSeconds < 5 ? 5 : intervalSeconds;
+    _webDemoTimer = Timer.periodic(Duration(seconds: clampedSeconds), (_) {
+      if (!isClosed) {
+        add(SendLocationNowEvent());
+      }
+    });
+  }
+
   Future<void> _onStartTracking(
     StartTrackingEvent event,
     Emitter<TrackingState> emit,
@@ -242,10 +264,21 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     if (isDebugMode && !event.manual) return;
     await sharedPreferences.setBool('isTrackingActive', true);
     await sharedPreferences.setBool('isTrackingEnabled', true);
-    if (!await _service.isRunning()) {
-      await _service.startService();
-    } else {
-      _service.invoke('updateStatus', {'active': true});
+    if (kIsWeb) {
+      if (WebDemoConfig.isEnabled) {
+        _startWebDemoTimer(state.intervalSeconds);
+        add(SendLocationNowEvent());
+      }
+      emit(state.copyWith(isTrackingActive: true));
+      return;
+    }
+    final service = _service;
+    if (service != null) {
+      if (!await service.isRunning()) {
+        await service.startService();
+      } else {
+        service.invoke('updateStatus', {'active': true});
+      }
     }
     emit(state.copyWith(isTrackingActive: true));
   }
@@ -256,9 +289,16 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
   ) async {
     await sharedPreferences.setBool('isTrackingActive', false);
     await sharedPreferences.setBool('isTrackingEnabled', false);
-    if (await _service.isRunning()) {
-      _service.invoke('updateStatus', {'active': false});
-      _service.invoke('stopService');
+    if (kIsWeb) {
+      _webDemoTimer?.cancel();
+      _webDemoTimer = null;
+      emit(state.copyWith(isTrackingActive: false));
+      return;
+    }
+    final service = _service;
+    if (service != null && await service.isRunning()) {
+      service.invoke('updateStatus', {'active': false});
+      service.invoke('stopService');
     }
     emit(state.copyWith(isTrackingActive: false));
   }
@@ -273,8 +313,16 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
       event.intervalSeconds,
     );
     await sharedPreferences.setInt('intervalSeconds', event.intervalSeconds);
-    if (await _service.isRunning()) {
-      _service.invoke('updateInterval', {'interval': event.intervalSeconds});
+    if (kIsWeb) {
+      if (WebDemoConfig.isEnabled && state.isTrackingActive) {
+        _startWebDemoTimer(event.intervalSeconds);
+      }
+      emit(state.copyWith(intervalSeconds: event.intervalSeconds));
+      return;
+    }
+    final service = _service;
+    if (service != null && await service.isRunning()) {
+      service.invoke('updateInterval', {'interval': event.intervalSeconds});
     }
     emit(state.copyWith(intervalSeconds: event.intervalSeconds));
   }
@@ -285,6 +333,69 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
   ) async {
     if (state.isSending) return;
     emit(state.copyWith(isSending: true));
+
+    if (kIsWeb) {
+      if (!WebDemoConfig.isEnabled) {
+        emit(state.copyWith(isSending: false));
+        return;
+      }
+      final now = DateTime.now();
+      const demoLat = -6.175392;
+      const demoLng = 106.827153;
+      const demoAccuracy = 8.5;
+      final result = await sendLocationUsecase(
+        latitude: demoLat,
+        longitude: demoLng,
+      );
+      await result.fold(
+        (failure) async {
+          emit(
+            state.copyWith(
+              isSending: false,
+              lastSuccess: false,
+              lastMessage: failure.message,
+              lastLatitude: demoLat,
+              lastLongitude: demoLng,
+              lastAccuracyMeters: demoAccuracy,
+            ),
+          );
+        },
+        (entity) async {
+          await sharedPreferences.setString(
+            'LAST_TRACKING_TIME',
+            now.toIso8601String(),
+          );
+          await sharedPreferences.setDouble('LAST_TRACKING_LAT', demoLat);
+          await sharedPreferences.setDouble('LAST_TRACKING_LNG', demoLng);
+          await sharedPreferences.setDouble(
+            'LAST_TRACKING_ACCURACY',
+            demoAccuracy,
+          );
+          await sharedPreferences.setString('LAST_TRACKING_ANOMALY', '');
+          await sharedPreferences.setString(
+            'LAST_TRACKING_MSG',
+            entity.message,
+          );
+          await sharedPreferences.setBool(
+            'LAST_TRACKING_SUCCESS',
+            entity.success,
+          );
+          emit(
+            state.copyWith(
+              isSending: false,
+              lastSuccess: entity.success,
+              lastMessage: entity.message,
+              lastLatitude: demoLat,
+              lastLongitude: demoLng,
+              lastAccuracyMeters: demoAccuracy,
+              lastSentTime: now,
+              clearAnomaly: true,
+            ),
+          );
+        },
+      );
+      return;
+    }
 
     try {
       final serviceEnabled = await _isLocationServiceEnabled();
@@ -574,6 +685,7 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
 
   @override
   Future<void> close() async {
+    _webDemoTimer?.cancel();
     await _serviceSubscription?.cancel();
     try {
       await _gpsServiceSubscription?.cancel();

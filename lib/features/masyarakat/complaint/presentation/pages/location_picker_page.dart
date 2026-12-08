@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
+import 'package:flutter_map/flutter_map.dart' as fmap;
+import 'package:latlong2/latlong.dart' as latlong;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -91,18 +95,27 @@ class LocationPickerPage extends StatefulWidget {
 
 class _LocationPickerPageState extends State<LocationPickerPage> {
   final Completer<GoogleMapController> _mapController = Completer();
+  final fmap.MapController _webMapController = fmap.MapController();
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   LatLng _currentMapCenter = LocationPickerState.defaultLocation;
 
   @override
   void dispose() {
+    _webMapController.dispose();
     _searchFocusNode.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
   Future<void> _animateToPosition(LatLng position) async {
+    if (WebDemoConfig.isEnabled) {
+      _webMapController.move(
+        latlong.LatLng(position.latitude, position.longitude),
+        17,
+      );
+      return;
+    }
     if (_mapController.isCompleted) {
       final controller = await _mapController.future;
       controller.animateCamera(
@@ -149,11 +162,10 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           appBar: const AppPageBar(title: 'Pilih Lokasi Kejadian'),
           body: Stack(
             children: [
-              GoogleMap(
-                initialCameraPosition: CameraPosition(
-                  target: state.targetPosition,
-                  zoom: 16.5,
-                ),
+              AppInteractiveMap(
+                initialCenter: state.targetPosition,
+                initialZoom: 16.5,
+                webMapController: _webMapController,
                 onMapCreated: (GoogleMapController controller) {
                   if (!_mapController.isCompleted) {
                     _mapController.complete(controller);

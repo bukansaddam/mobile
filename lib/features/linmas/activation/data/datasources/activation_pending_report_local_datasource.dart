@@ -4,20 +4,28 @@ import 'dart:io';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/features/linmas/activation/data/models/pending_activation_report_model.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Laporan gagal terkirim. Berkas disalin ke folder aplikasi agar tidak dihapus OS.
 class ActivationPendingReportLocalDatasource {
   ActivationPendingReportLocalDatasource({
     Future<Directory> Function()? rootDirectory,
-  }) : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory;
+    bool? useInMemory,
+  }) : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory,
+       _useInMemory = useInMemory ?? kIsWeb;
 
   static const String _folderName = 'pending_activation_reports';
   static const String _indexName = 'index.json';
 
   final Future<Directory> Function() _rootDirectory;
+  final bool _useInMemory;
+  final List<PendingActivationReportModel> _inMemoryReports = [];
 
   Future<List<PendingActivationReportModel>> getPending() async {
+    if (_useInMemory) {
+      return List<PendingActivationReportModel>.unmodifiable(_inMemoryReports);
+    }
     final all = await _read();
     final valid = <PendingActivationReportModel>[];
     for (final report in all) {
@@ -45,6 +53,23 @@ class ActivationPendingReportLocalDatasource {
     String? receiverNik,
     String? receiverName,
   }) async {
+    if (_useInMemory) {
+      final id = DateTime.now().millisecondsSinceEpoch.toString();
+      final report = PendingActivationReportModel(
+        id: id,
+        userId: userId,
+        participantId: participantId,
+        activityTitle: activityTitle,
+        attachmentPaths: attachments.map((f) => f.path).toList(),
+        createdAt: DateTime.now(),
+        notes: notes,
+        receiverNik: receiverNik,
+        receiverName: receiverName,
+      );
+      _inMemoryReports.add(report);
+      return report;
+    }
+
     final dir = await _dir();
     final id = DateTime.now().millisecondsSinceEpoch.toString();
     final reportDir = Directory('${dir.path}/$id');
@@ -79,6 +104,10 @@ class ActivationPendingReportLocalDatasource {
   }
 
   Future<void> remove(String id) async {
+    if (_useInMemory) {
+      _inMemoryReports.removeWhere((report) => report.id == id);
+      return;
+    }
     await _deleteFolder(id);
     final reports = await _read();
     reports.removeWhere((report) => report.id == id);
@@ -93,6 +122,14 @@ class ActivationPendingReportLocalDatasource {
   }
 
   Future<void> markError(String id, String message) async {
+    if (_useInMemory) {
+      final index = _inMemoryReports.indexWhere((report) => report.id == id);
+      if (index == -1) return;
+      _inMemoryReports[index] = _inMemoryReports[index].copyWith(
+        lastError: message,
+      );
+      return;
+    }
     final reports = await _read();
     final index = reports.indexWhere((report) => report.id == id);
     if (index == -1) return;

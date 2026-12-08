@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -130,10 +129,9 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
         ),
       );
     } else {
-      final file = File(imagePathOrUrl);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
+      if (AppLocalImage.canDisplay(imagePathOrUrl)) {
+        return AppLocalImage(
+          path: imagePathOrUrl,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) => const Center(
             child: AkarSvgIcon(

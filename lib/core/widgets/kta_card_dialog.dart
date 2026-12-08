@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/auth/domain/entities/auth_entity.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -61,6 +63,18 @@ class _KtaCardModalState extends State<KtaCardModal> {
       }
 
       final Uint8List pngBytes = byteData.buffer.asUint8List();
+
+      if (WebDemoConfig.isEnabled || kIsWeb) {
+        if (!mounted) return;
+        Navigator.pop(context);
+
+        AppToast.showSuccess(
+          context,
+          message: 'KTA Digital berhasil disiapkan (Mode Demo Web).',
+          duration: const Duration(seconds: 3),
+        );
+        return;
+      }
 
       final Directory directory = await getApplicationDocumentsDirectory();
       final String sanitizeName = (widget.user.name ?? 'Pengguna')

@@ -5,7 +5,9 @@ import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/utils/app_logger.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:v_video_compressor/v_video_compressor.dart';
@@ -46,7 +48,7 @@ class FullscreenVideoViewer extends StatefulWidget {
 }
 
 class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
-  final VVideoCompressor _videoCompressor = VVideoCompressor();
+  VVideoCompressor? _videoCompressor;
   VideoPlayerController? _controller;
   String? _error;
   String _statusMessage = 'Memuat video...';
@@ -62,6 +64,31 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
   Future<void> _initialize() async {
     try {
       final url = widget.pathOrUrl;
+      if (kIsWeb) {
+        final memoryBytes = WebDemoMediaRegistry.instance.bytesFor(url);
+        final videoUri = memoryBytes != null
+            ? Uri.dataFromBytes(
+                memoryBytes,
+                mimeType: _mimeTypeFromPath(url),
+              )
+            : Uri.parse(url);
+        final controller = VideoPlayerController.networkUrl(
+          videoUri,
+          httpHeaders: memoryBytes != null
+              ? const {}
+              : (widget.httpHeaders ?? const {}),
+        );
+        await controller.initialize();
+        await controller.setLooping(true);
+        await controller.play();
+        if (!mounted || _isDisposed) {
+          await controller.dispose();
+          return;
+        }
+        setState(() => _controller = controller);
+        return;
+      }
+
       final isRemote = url.startsWith('http://') || url.startsWith('https://');
       final uri = Uri.tryParse(url);
       final apiHost = Uri.tryParse(ApiConstants.baseUrl)?.host;
@@ -97,7 +124,8 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
         file ??= await _downloadToFile(url);
 
         if (file.existsSync()) {
-          final result = await _videoCompressor.compressVideo(
+          _videoCompressor ??= VVideoCompressor();
+          final result = await _videoCompressor!.compressVideo(
             file.path,
             const VVideoCompressionConfig.high(
               deleteOriginal: false,
@@ -213,11 +241,26 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
     return path.substring(dotIndex).toLowerCase();
   }
 
+  String _mimeTypeFromPath(String path) {
+    switch (_extensionFromPath(path)) {
+      case '.webm':
+        return 'video/webm';
+      case '.mov':
+        return 'video/quicktime';
+      case '.m4v':
+        return 'video/x-m4v';
+      default:
+        return 'video/mp4';
+    }
+  }
+
   @override
   void dispose() {
     _isDisposed = true;
     _controller?.dispose();
-    _videoCompressor.cancelCompression();
+    if (!kIsWeb) {
+      _videoCompressor?.cancelCompression();
+    }
     for (final file in _temporaryFiles) {
       try {
         if (file.existsSync()) {

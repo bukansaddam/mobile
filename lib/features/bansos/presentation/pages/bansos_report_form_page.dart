@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
@@ -8,6 +8,7 @@ import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -17,6 +18,7 @@ import 'package:akar/features/bansos/domain/entities/bansos_entities.dart';
 import 'package:akar/features/bansos/domain/validators/bansos_form_validators.dart';
 import 'package:akar/features/bansos/presentation/bloc/bansos_bloc/bansos_bloc.dart';
 import 'package:akar/features/linmas/activation/presentation/pages/camera_capture_screen.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -218,6 +220,12 @@ class _BansosReportFormPageState extends State<BansosReportFormPage> {
   }
 
   Future<(double?, double?)> _resolveBestEffortGps() async {
+    if (WebDemoConfig.isEnabled) {
+      return (
+        DemoLocationProvider.defaultLatLng.latitude,
+        DemoLocationProvider.defaultLatLng.longitude,
+      );
+    }
     try {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -596,8 +604,8 @@ class _BansosReportFormPageState extends State<BansosReportFormPage> {
                             return _AttachmentPreviewTile(
                               label: isVid ? 'Video' : 'Foto',
                               imageWidget: !isVid
-                                  ? Image.file(
-                                      File(path),
+                                  ? AppLocalImage(
+                                      path: path,
                                       width: 72,
                                       height: 72,
                                       fit: BoxFit.cover,

@@ -5,6 +5,7 @@ import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/utils/app_logger.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 class OfflineMasterCacheLocalDatasource {
@@ -20,10 +21,13 @@ class OfflineMasterCacheLocalDatasource {
 
   final Future<Directory> Function() _rootDirectory;
   final Dio _dio;
+  final bool useInMemory;
+  final Map<String, dynamic> _memoryCache = {};
 
   OfflineMasterCacheLocalDatasource({
     Future<Directory> Function()? rootDirectory,
     Dio? dio,
+    this.useInMemory = kIsWeb,
   }) : _rootDirectory = rootDirectory ?? getApplicationSupportDirectory,
        _dio = dio ?? DioClient.instance;
 
@@ -42,6 +46,10 @@ class OfflineMasterCacheLocalDatasource {
   }
 
   Future<void> saveCache(String key, dynamic data) async {
+    if (useInMemory) {
+      _memoryCache[key] = data;
+      return;
+    }
     try {
       final baseDir = await _dir();
       final target = _fileFor(baseDir, key);
@@ -59,6 +67,9 @@ class OfflineMasterCacheLocalDatasource {
   }
 
   Future<dynamic> getCache(String key) async {
+    if (useInMemory) {
+      return _memoryCache[key];
+    }
     try {
       final baseDir = await _dir();
       final target = _fileFor(baseDir, key);
@@ -141,6 +152,10 @@ class OfflineMasterCacheLocalDatasource {
   }
 
   Future<void> clearAll() async {
+    if (useInMemory) {
+      _memoryCache.clear();
+      return;
+    }
     try {
       final baseDir = await _dir();
       if (baseDir.existsSync()) {

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/pages/location_picker_page.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -373,8 +372,8 @@ class JagaPhotoPickerField extends StatelessWidget {
         if (hasPhoto) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
-            child: Image.file(
-              File(photoPath!),
+            child: AppLocalImage(
+              path: photoPath!,
               width: double.infinity,
               height: 160,
               fit: BoxFit.cover,
@@ -600,8 +599,8 @@ class JagaDetailSheet extends StatelessWidget {
                 const SizedBox(height: 4),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: Image.file(
-                    File(photoPath!),
+                  child: AppLocalImage(
+                    path: photoPath!,
                     width: double.infinity,
                     height: 180,
                     fit: BoxFit.cover,

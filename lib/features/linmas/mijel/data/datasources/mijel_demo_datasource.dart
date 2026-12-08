@@ -24,6 +24,16 @@ class MijelDemoDataSourceImpl implements MijelRemoteDataSource {
   }) : _locations = _seedLocations(),
        _deposits = _seedDeposits();
 
+  /// Restores deposits, idempotency cache, and ID counter to initial demo
+  /// fixtures.
+  void reset() {
+    _deposits
+      ..clear()
+      ..addAll(_seedDeposits());
+    _idempotencyStore.clear();
+    _nextId = 46;
+  }
+
   static List<MijelLocationModel> _seedLocations() {
     return const [
       MijelLocationModel(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
@@ -38,6 +39,27 @@ class _LoginScreenState extends State<LoginScreen>
 
   _LoginMethod _loginMethod = _LoginMethod.username;
   bool _isPasswordObscured = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (WebDemoConfig.isEnabled) {
+      _identifierController.text = _webDemoIdentifier(_loginMethod);
+      _passwordController.text = 'demo1234';
+    }
+  }
+
+  String _webDemoIdentifier(_LoginMethod method) {
+    final isLinmas = widget.role?.toLowerCase() == 'linmas';
+    switch (method) {
+      case _LoginMethod.username:
+        return isLinmas ? 'budi.linmas' : 'rina.warga';
+      case _LoginMethod.nik:
+        return isLinmas ? '3273011505880001' : '3273012008940002';
+      case _LoginMethod.phone:
+        return isLinmas ? '080000000002' : '080000000001';
+    }
+  }
 
   @override
   void dispose() {
@@ -290,6 +312,10 @@ class _LoginScreenState extends State<LoginScreen>
                                         return;
                                       }
                                       _identifierController.clear();
+                                      if (WebDemoConfig.isEnabled) {
+                                        _identifierController.text =
+                                            _webDemoIdentifier(selectedMethod);
+                                      }
                                       setState(
                                         () => _loginMethod = selectedMethod,
                                       );

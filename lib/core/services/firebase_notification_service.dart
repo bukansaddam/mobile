@@ -24,6 +24,7 @@ import 'package:akar/firebase_options.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  if (kIsWeb) return;
   if (AppLogger.isProduction) {
     debugPrint = (String? message, {int? wrapWidth}) {};
   }
@@ -169,7 +170,8 @@ class FirebaseNotificationService {
         enableVibration: true,
       );
 
-  final FirebaseMessaging _fcm;
+  final FirebaseMessaging? _fcmOverride;
+  FirebaseMessaging get _fcm => _fcmOverride ?? FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _localNotifications;
   final SharedPreferences _prefs;
   final Dio? _dio;
@@ -195,7 +197,7 @@ class FirebaseNotificationService {
     FlutterLocalNotificationsPlugin? localNotifications,
     this._disasterAlertService,
     this._dio,
-  }) : _fcm = fcm ?? FirebaseMessaging.instance,
+  }) : _fcmOverride = fcm,
        _localNotifications =
            localNotifications ?? FlutterLocalNotificationsPlugin();
 
@@ -224,7 +226,7 @@ class FirebaseNotificationService {
   }
 
   Future<void> initialize() async {
-    if (_isInitialized) return;
+    if (kIsWeb || _isInitialized) return;
 
     try {
       await _fcm.setForegroundNotificationPresentationOptions(
@@ -247,6 +249,7 @@ class FirebaseNotificationService {
   }
 
   Future<void> ensureTokenCached() async {
+    if (kIsWeb) return;
     if (!_hasValidCachedFid) {
       await _initToken();
     } else {
@@ -255,6 +258,7 @@ class FirebaseNotificationService {
   }
 
   Future<bool> requestNotificationPermission() async {
+    if (kIsWeb) return false;
     final settings = await _requestPermission();
     await ensureTokenCached();
 
@@ -925,7 +929,7 @@ class FirebaseNotificationService {
     BuildContext context, {
     bool forcePrompt = false,
   }) async {
-    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
 
     final isGranted = await isOverlayPermissionGranted();
     if (isGranted) return true;

@@ -21,6 +21,14 @@ class JagaBudidayaIkanDemoDataSourceImpl
   }) : _sites = _seedSites(),
        _reports = _seedReports();
 
+  void reset() {
+    _nextId = 108;
+    _idempotencyStore.clear();
+    _reports
+      ..clear()
+      ..addAll(_seedReports());
+  }
+
   static List<BudidayaIkanSiteModel> _seedSites() {
     return const [
       BudidayaIkanSiteModel(

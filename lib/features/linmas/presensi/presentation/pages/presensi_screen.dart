@@ -5,13 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/presensi/presentation/bloc/presensi_bloc/presensi_bloc.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 
 class PresensiScreen extends StatefulWidget {
   const PresensiScreen({super.key});
@@ -26,6 +30,7 @@ class _PresensiScreenState extends State<PresensiScreen>
   List<CameraDescription> _cameras = [];
   bool _isCameraInitialized = false;
   bool _isCameraError = false;
+  String? _demoSelfiePath;
 
   Timer? _timer;
   final ValueNotifier<DateTime> _currentTimeNotifier = ValueNotifier<DateTime>(
@@ -60,6 +65,16 @@ class _PresensiScreenState extends State<PresensiScreen>
   }
 
   Future<void> _initCamera() async {
+    if (WebDemoConfig.isEnabled) {
+      if (mounted) {
+        setState(() {
+          _demoSelfiePath ??= WebDemoMediaRegistry.instance.samplePathFor(
+            WebDemoMediaKind.general,
+          );
+        });
+      }
+      return;
+    }
     try {
       _cameras = await availableCameras();
       if (_cameras.isNotEmpty) {
@@ -88,8 +103,20 @@ class _PresensiScreenState extends State<PresensiScreen>
     }
   }
 
+  Future<void> _pickDemoSelfie() async {
+    final path = await DemoMediaPickerSheet.show(
+      context,
+      kind: WebDemoMediaKind.general,
+    );
+    if (!mounted || path == null || path.trim().isEmpty) return;
+    setState(() {
+      _demoSelfiePath = path;
+    });
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (WebDemoConfig.isEnabled) return;
     final CameraController? cameraController = _cameraController;
     if (cameraController == null || !cameraController.value.isInitialized) {
       return;
@@ -145,8 +172,54 @@ class _PresensiScreenState extends State<PresensiScreen>
             children: [
               Positioned.fill(
                 bottom: 90,
-                child:
-                    _isCameraInitialized &&
+                child: WebDemoConfig.isEnabled
+                    ? Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (_demoSelfiePath != null)
+                            AppLocalImage(
+                              path: _demoSelfiePath!,
+                              fit: BoxFit.cover,
+                            )
+                          else
+                            Container(
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [camFallbackTop, camFallbackBottom],
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                ),
+                              ),
+                            ),
+                          Positioned(
+                            right: 16,
+                            bottom: 112,
+                            child: ElevatedButton.icon(
+                              onPressed: _pickDemoSelfie,
+                              icon: const AkarSvgIcon(
+                                AkarIconName.camera,
+                                color: camWhite,
+                                size: 18,
+                              ),
+                              label: Text(
+                                _demoSelfiePath != null
+                                    ? 'Ganti Selfie Demo'
+                                    : 'Ambil Selfie Demo',
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                                backgroundColor: camScrim,
+                                foregroundColor: camWhite,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : _isCameraInitialized &&
                         _cameraController != null &&
                         _cameraController!.value.isInitialized
                     ? ClipRect(

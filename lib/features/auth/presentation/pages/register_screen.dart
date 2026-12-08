@@ -10,6 +10,10 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -18,6 +22,7 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/entrance_transition.dart';
 import 'package:akar/features/auth/domain/entities/ktp_ocr_entity.dart';
@@ -286,6 +291,14 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Future<void> _getCurrentLocation() async {
+    if (WebDemoConfig.isEnabled) {
+      if (!mounted) return;
+      setState(() {
+        _latitude = DemoLocationProvider.defaultLatLng.latitude;
+        _longitude = DemoLocationProvider.defaultLatLng.longitude;
+      });
+      return;
+    }
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -436,6 +449,16 @@ class _RegisterScreenState extends State<RegisterScreen>
     if (_isPickingPhoto) return;
     setState(() => _isPickingPhoto = true);
     try {
+      if (WebDemoConfig.isEnabled) {
+        final path = await DemoMediaPickerSheet.show(
+          context,
+          kind: WebDemoMediaKind.ektp,
+        );
+        if (!mounted || path == null) return;
+        _handlePhotoPicked(File(path));
+        return;
+      }
+
       final picked = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         imageQuality: 90,
@@ -1560,8 +1583,8 @@ class _RegisterScreenState extends State<RegisterScreen>
       borderRadius: BorderRadius.circular(16),
       child: AspectRatio(
         aspectRatio: 1.586,
-        child: Image.file(
-          photo,
+        child: AppLocalImage(
+          path: photo.path,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: colors.surfaceElevated,

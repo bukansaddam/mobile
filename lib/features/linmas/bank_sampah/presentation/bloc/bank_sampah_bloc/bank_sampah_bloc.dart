@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:akar/core/bloc/bloc_transformers.dart';
+import 'package:akar/core/config/web_demo_config.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -491,6 +493,18 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
   ) async {
     if (!event.silent) {
       isFetchingLocation = true;
+    }
+
+    if (WebDemoConfig.isEnabled) {
+      userLatitude = DemoLocationProvider.defaultLatLng.latitude;
+      userLongitude = DemoLocationProvider.defaultLatLng.longitude;
+      isFetchingLocation = false;
+      listLocations = _calculateDistances(
+        listLocations,
+        userLatitude!,
+        userLongitude!,
+      );
+      return;
     }
 
     try {

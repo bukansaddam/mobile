@@ -849,13 +849,19 @@ class AppRouter {
       GoRoute(
         path: myComplaintsPath,
         name: myComplaints,
-        builder: (context, state) =>
-            const MyComplaintHistoryPage(showAppBar: true),
+        builder: (context, state) => BlocProvider<MyComplaintListBloc>(
+          create: (_) =>
+              sl<MyComplaintListBloc>()..add(const FetchMyComplaintsEvent()),
+          child: const MyComplaintHistoryPage(showAppBar: true),
+        ),
       ),
       GoRoute(
         path: '/my-complaints',
-        builder: (context, state) =>
-            const MyComplaintHistoryPage(showAppBar: true),
+        builder: (context, state) => BlocProvider<MyComplaintListBloc>(
+          create: (_) =>
+              sl<MyComplaintListBloc>()..add(const FetchMyComplaintsEvent()),
+          child: const MyComplaintHistoryPage(showAppBar: true),
+        ),
       ),
       GoRoute(
         path: complaintDetailPath,

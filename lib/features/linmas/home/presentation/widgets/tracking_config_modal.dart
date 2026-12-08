@@ -1,3 +1,4 @@
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/services/app_update_service.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -359,13 +360,15 @@ class TrackingConfigModal {
                               if (!hostContext.mounted) return;
                               AppUpdateDialog.show(
                                 hostContext,
-                                info: const AppUpdateInfo(
+                                info: AppUpdateInfo(
                                   platform: 'android',
                                   currentVersion: '1.0.0',
                                   latestVersion: '1.1.0',
                                   minVersion: '1.0.0',
                                   isMustUpdate: false,
-                                  downloadUrl: 'https://akaraslinmas.id',
+                                  downloadUrl: WebDemoConfig.isEnabled
+                                      ? ''
+                                      : 'https://akaraslinmas.id',
                                 ),
                                 onDismissOptional: (_) async {},
                               );
@@ -389,13 +392,15 @@ class TrackingConfigModal {
                               if (!hostContext.mounted) return;
                               AppUpdateDialog.show(
                                 hostContext,
-                                info: const AppUpdateInfo(
+                                info: AppUpdateInfo(
                                   platform: 'android',
                                   currentVersion: '1.0.0',
                                   latestVersion: '1.2.0',
                                   minVersion: '1.1.0',
                                   isMustUpdate: true,
-                                  downloadUrl: 'https://akaraslinmas.id',
+                                  downloadUrl: WebDemoConfig.isEnabled
+                                      ? ''
+                                      : 'https://akaraslinmas.id',
                                 ),
                                 onDismissOptional: (_) async {},
                               );

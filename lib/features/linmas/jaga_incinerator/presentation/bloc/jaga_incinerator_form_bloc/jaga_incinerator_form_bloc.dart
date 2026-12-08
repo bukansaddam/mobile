@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:akar/core/bloc/bloc_transformers.dart';
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
@@ -11,6 +12,7 @@ import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/create_inc
 import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/get_incinerator_units_usecase.dart';
 import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/update_incinerator_report_usecase.dart';
 import 'package:akar/utils/app_logger.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:geolocator/geolocator.dart';
@@ -45,6 +47,9 @@ class JagaIncineratorFormBloc
   }
 
   static Future<Position?> _defaultPositionFetcher() async {
+    if (WebDemoConfig.isEnabled) {
+      return DemoLocationProvider.defaultPosition;
+    }
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) return null;

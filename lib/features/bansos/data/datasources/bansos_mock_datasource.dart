@@ -4,7 +4,16 @@ import 'package:akar/features/bansos/data/models/bansos_models.dart';
 
 class BansosMockDatasource implements BansosRemoteDatasource {
   int _nextReceiptId = 900;
-  final Map<int, BansosProgramModel> _programs = {
+  final Map<int, BansosProgramModel> _programs = _initialPrograms();
+
+  void reset() {
+    _nextReceiptId = 900;
+    _programs
+      ..clear()
+      ..addAll(_initialPrograms());
+  }
+
+  static Map<int, BansosProgramModel> _initialPrograms() => {
     101: const BansosProgramModel(
       id: 101,
       title: 'Paket Sembako Tahap 1',

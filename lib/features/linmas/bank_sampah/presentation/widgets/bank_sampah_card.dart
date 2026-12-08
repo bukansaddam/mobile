@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -86,7 +85,7 @@ class BankSampahCard extends StatelessWidget {
     final hasLocalPhoto =
         report.fotoPath != null &&
         report.fotoPath!.isNotEmpty &&
-        File(report.fotoPath!).existsSync();
+        AppLocalImage.canDisplay(report.fotoPath!);
     final photoUrl = report.displayPhotoUrl ?? report.fotoUrl;
     final hasUrlPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final hasPhoto = hasLocalPhoto || hasUrlPhoto;
@@ -130,8 +129,8 @@ class BankSampahCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: hasPhoto
                           ? (hasLocalPhoto
-                                ? Image.file(
-                                    File(report.fotoPath!),
+                                ? AppLocalImage(
+                                    path: report.fotoPath!,
                                     width: 42,
                                     height: 42,
                                     cacheWidth: 126,

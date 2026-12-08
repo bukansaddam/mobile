@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
@@ -124,9 +123,9 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                   httpHeaders: headers,
                   errorIcon: AkarIconName.brokenImage,
                 )
-              else if (File(url).existsSync())
-                Image.file(
-                  File(url),
+              else if (AppLocalImage.canDisplay(url))
+                AppLocalImage(
+                  path: url,
                   fit: BoxFit.cover,
                   cacheWidth: 264,
                   cacheHeight: 264,

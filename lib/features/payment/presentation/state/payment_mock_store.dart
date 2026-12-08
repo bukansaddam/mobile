@@ -52,6 +52,8 @@ class PaymentMockStore extends ValueNotifier<List<PaymentTransaction>> {
     return tx;
   }
 
+  void reset() => resetForTest();
+
   void resetForTest() {
     _sequence = 1002;
     value = _initialTransactions();

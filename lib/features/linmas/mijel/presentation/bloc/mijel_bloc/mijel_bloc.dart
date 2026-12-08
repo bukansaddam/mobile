@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:akar/core/bloc/bloc_transformers.dart';
+import 'package:akar/core/config/web_demo_config.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/offline/offline_queue_item.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
@@ -75,6 +77,9 @@ class MijelBloc extends Bloc<MijelEvent, MijelState> {
   }
 
   static Future<Position?> _defaultPositionFetcher() async {
+    if (WebDemoConfig.isEnabled) {
+      return DemoLocationProvider.defaultPosition;
+    }
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) return null;

@@ -6,9 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -104,7 +108,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  void _showImagePickerModal() {
+  Future<void> _showImagePickerModal() async {
+    if (WebDemoConfig.isEnabled) {
+      final path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
+      );
+      if (!mounted || path == null || path.trim().isEmpty) return;
+      setState(() {
+        _selectedImage = XFile(path);
+      });
+      return;
+    }
     final colors = context.appColors;
     showModalBottomSheet<void>(
       context: context,
@@ -693,8 +708,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               child: ClipOval(
                 child: _selectedImage != null
-                    ? Image.file(
-                        File(_selectedImage!.path),
+                    ? AppLocalImage(
+                        path: _selectedImage!.path,
                         width: 104,
                         height: 104,
                         fit: BoxFit.cover,

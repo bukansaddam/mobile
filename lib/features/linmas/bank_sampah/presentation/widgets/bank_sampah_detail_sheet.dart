@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,7 +100,7 @@ class BankSampahDetailSheet extends StatelessWidget {
     final hasLocalPhoto =
         report.fotoPath != null &&
         report.fotoPath!.isNotEmpty &&
-        File(report.fotoPath!).existsSync();
+        AppLocalImage.canDisplay(report.fotoPath!);
     final photoUrl = report.displayPhotoUrl ?? report.fotoUrl;
     final hasUrlPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final hasPhoto = hasLocalPhoto || hasUrlPhoto;
@@ -201,8 +200,8 @@ class BankSampahDetailSheet extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
                           child: hasLocalPhoto
-                              ? Image.file(
-                                  File(report.fotoPath!),
+                              ? AppLocalImage(
+                                  path: report.fotoPath!,
                                   fit: BoxFit.cover,
                                   cacheHeight: 600,
                                   errorBuilder: (context, error, stackTrace) =>

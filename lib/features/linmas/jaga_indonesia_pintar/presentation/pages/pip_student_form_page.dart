@@ -1,9 +1,11 @@
-import 'dart:io';
-
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -377,20 +379,27 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
   }
 
   Future<void> _pickDocument(PipDocumentType docType) async {
-    final source = await _showPhotoSourceSheet();
-    if (source == null || !mounted) return;
-
     String? path;
-    if (widget.pickDocumentOverride != null) {
-      path = await widget.pickDocumentOverride!(context, docType, source);
-    } else {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        imageQuality: 85,
-        maxWidth: 1600,
+    if (WebDemoConfig.isEnabled && widget.pickDocumentOverride == null) {
+      path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
       );
-      path = picked?.path;
+    } else {
+      final source = await _showPhotoSourceSheet();
+      if (source == null || !mounted) return;
+
+      if (widget.pickDocumentOverride != null) {
+        path = await widget.pickDocumentOverride!(context, docType, source);
+      } else {
+        final picker = ImagePicker();
+        final picked = await picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 1600,
+        );
+        path = picked?.path;
+      }
     }
 
     if (!mounted || path == null || path.trim().isEmpty) return;
@@ -1279,12 +1288,11 @@ class _DocumentPreviewThumb extends StatelessWidget {
         errorWidget: (_, _, _) => _fallback(colors),
       );
     }
-    final file = File(trimmed);
-    if (file.existsSync()) {
+    if (AppLocalImage.canDisplay(trimmed)) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.file(
-          file,
+        child: AppLocalImage(
+          path: trimmed,
           width: 36,
           height: 36,
           fit: BoxFit.cover,

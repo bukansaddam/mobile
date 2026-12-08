@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_bar_circle_button.dart';
+import 'package:akar/core/widgets/app_interactive_map.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
+import 'package:flutter_map/flutter_map.dart' as fmap;
 import 'package:akar/features/linmas/panic/core/constants/panic_constants.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
 
@@ -26,6 +29,7 @@ class PanicScreen extends StatefulWidget {
 
 class _PanicScreenState extends State<PanicScreen> {
   GoogleMapController? _mapController;
+  final fmap.MapController _webMapController = fmap.MapController();
   int _tapCount = 0;
   Timer? _tapResetTimer;
   bool _isExpanded = false;
@@ -40,11 +44,16 @@ class _PanicScreenState extends State<PanicScreen> {
 
   @override
   void dispose() {
+    _webMapController.dispose();
     _tapResetTimer?.cancel();
     super.dispose();
   }
 
   void _recenterMap(double lat, double lng) {
+    if (WebDemoConfig.isEnabled) {
+      AppInteractiveMap.safeMove(_webMapController, LatLng(lat, lng), 16.0);
+      return;
+    }
     _mapController?.animateCamera(
       CameraUpdate.newLatLngZoom(LatLng(lat, lng), 16.0),
     );
@@ -178,12 +187,7 @@ class _PanicScreenState extends State<PanicScreen> {
                 BitmapDescriptor.hueGreen,
               ),
               onTap: () {
-                _mapController?.animateCamera(
-                  CameraUpdate.newLatLngZoom(
-                    LatLng(member.latitude, member.longitude),
-                    16,
-                  ),
-                );
+                _recenterMap(member.latitude, member.longitude);
                 PanicMemberDetailSheet.show(context, member);
               },
             );
@@ -200,12 +204,7 @@ class _PanicScreenState extends State<PanicScreen> {
                 BitmapDescriptor.hueOrange,
               ),
               onTap: () {
-                _mapController?.animateCamera(
-                  CameraUpdate.newLatLngZoom(
-                    LatLng(leader.latitude, leader.longitude),
-                    16,
-                  ),
-                );
+                _recenterMap(leader.latitude, leader.longitude);
                 PanicMemberDetailSheet.show(context, leader, isLeader: true);
               },
             );
@@ -242,13 +241,12 @@ class _PanicScreenState extends State<PanicScreen> {
           ),
           body: Stack(
             children: [
-              GoogleMap(
-                key: const ValueKey('panic_google_map'),
+              AppInteractiveMap(
+                googleMapKey: const ValueKey('panic_google_map'),
                 padding: const EdgeInsets.only(bottom: 240.0),
-                initialCameraPosition: CameraPosition(
-                  target: userLatLng,
-                  zoom: 15.5,
-                ),
+                initialCenter: userLatLng,
+                initialZoom: 15.5,
+                webMapController: _webMapController,
                 onMapCreated: (controller) {
                   _mapController = controller;
                   _recenterMap(userLat, userLng);

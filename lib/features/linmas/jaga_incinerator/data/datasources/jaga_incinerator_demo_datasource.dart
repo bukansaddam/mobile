@@ -22,6 +22,14 @@ class JagaIncineratorDemoDataSourceImpl
   }) : _units = _seedUnits(),
        _reports = _seedReports();
 
+  void reset() {
+    _nextId = 108;
+    _idempotencyStore.clear();
+    _reports
+      ..clear()
+      ..addAll(_seedReports());
+  }
+
   static List<IncineratorUnitModel> _seedUnits() {
     return const [
       IncineratorUnitModel(

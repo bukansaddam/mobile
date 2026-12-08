@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -52,6 +53,17 @@ class ImageCompressHelper {
     bool resolveDeviceLocationIfMissing = false,
   }) async {
     if (attachments.isEmpty) return const [];
+
+    if (kIsWeb) {
+      for (final file in attachments) {
+        if (FileSecurityUtils.isVideoPath(file.path)) {
+          FileSecurityUtils.validateVideoFile(file);
+        } else {
+          FileSecurityUtils.validateImageFile(file);
+        }
+      }
+      return attachments;
+    }
 
     final hasImage = attachments.any(
       (f) => !FileSecurityUtils.isVideoPath(f.path),
@@ -107,6 +119,7 @@ class ImageCompressHelper {
     String? stampAddress,
     bool resolveDeviceLocationIfMissing = false,
   }) async {
+    if (kIsWeb) return file;
     try {
       if (!file.existsSync()) return file;
 

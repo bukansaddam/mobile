@@ -3,6 +3,7 @@ import 'package:akar/core/offline/widgets/offline_status_banner.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:akar/features/linmas/activation/presentation/bloc/activation_bloc/activation_bloc.dart';
@@ -39,6 +40,27 @@ Widget _buildHomeListImage(BuildContext context, String path) {
       fit: BoxFit.cover,
       errorIcon: AkarIconName.campaign,
       backgroundColor: colors.primaryLight,
+    );
+  }
+  if (AppLocalImage.canDisplay(path)) {
+    return AppLocalImage(
+      path: path,
+      width: 52,
+      height: 52,
+      cacheWidth: 156,
+      cacheHeight: 156,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => Container(
+        width: 52,
+        height: 52,
+        alignment: Alignment.center,
+        color: colors.primaryLight,
+        child: AkarSvgIcon(
+          AkarIconName.campaign,
+          color: colors.primary,
+          size: 24,
+        ),
+      ),
     );
   }
   return Image.asset(

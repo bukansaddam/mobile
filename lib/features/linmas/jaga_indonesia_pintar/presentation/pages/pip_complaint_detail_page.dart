@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -355,10 +355,9 @@ class _PipComplaintDetailPageState extends State<PipComplaintDetailPage> {
         errorWidget: (_, _, _) => _buildAttachmentFallback(colors, fileName),
       );
     } else {
-      final file = File(path);
-      if (file.existsSync()) {
-        content = Image.file(
-          file,
+      if (AppLocalImage.canDisplay(path)) {
+        content = AppLocalImage(
+          path: path,
           width: 100,
           height: 100,
           fit: BoxFit.cover,

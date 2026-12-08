@@ -1,11 +1,11 @@
-import 'dart:io';
-
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -23,6 +23,9 @@ import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_regio
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_region_matcher.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_region_sheet.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -165,6 +168,18 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
   }
 
   Future<void> _resolveCurrentGps() async {
+    if (WebDemoConfig.isEnabled) {
+      _latitude = DemoLocationProvider.defaultLatLng.latitude;
+      _longitude = DemoLocationProvider.defaultLatLng.longitude;
+      final addr = DemoLocationProvider.reverseGeocode(_latitude!, _longitude!);
+      if (mounted && _address.trim().isEmpty) {
+        setState(
+          () => _address =
+              '${addr.landmarkAddress}, ${addr.district}, ${addr.regency}',
+        );
+      }
+      return;
+    }
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) return;
@@ -326,6 +341,11 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
         stampLatitude: _latitude,
         stampLongitude: _longitude,
         stampAddress: _address,
+      );
+    } else if (WebDemoConfig.isEnabled) {
+      path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
       );
     } else {
       final picked = await ImagePicker().pickImage(
@@ -1317,18 +1337,11 @@ class _AttachmentThumb extends StatelessWidget {
                         height: 80,
                         fit: BoxFit.cover,
                       )
-                    : Image.file(
-                        File(pathOrUrl),
+                    : AppLocalImage(
+                        path: pathOrUrl,
                         width: 80,
                         height: 80,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Center(
-                          child: AkarSvgIcon(
-                            AkarIconName.brokenImage,
-                            color: colors.textMuted,
-                            size: 24,
-                          ),
-                        ),
                       ),
               ),
             ),
