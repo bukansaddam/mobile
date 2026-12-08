@@ -46,8 +46,6 @@ class WebDemoMemberDashboardRemoteDataSource
     final waste = _store.bankSampahSummary;
     final firstSurvey = _store.surveys.isNotEmpty ? _store.surveys.first : null;
     final surveyId = firstSurvey?['id'] as int?;
-    final isSurveyFilled =
-        surveyId != null && _store.submittedSurveyIds.contains(surveyId);
 
     return MemberDashboardModel(
       user: MemberDashboardUserModel(
@@ -69,8 +67,8 @@ class WebDemoMemberDashboardRemoteDataSource
         totalDeposits: (waste['total_transactions'] as num? ?? 4).toInt(),
       ),
       survey: MemberDashboardSurveyModel(
-        isAvailable: firstSurvey != null,
-        isFilled: isSurveyFilled,
+        isAvailable: false,
+        isFilled: true,
         period: 'Desember 2026',
         month: '12',
         year: 2026,

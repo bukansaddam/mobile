@@ -31,7 +31,8 @@ void main() {
       expect(result.user.name, store.activeUser.name);
       expect(result.user.status, 'online');
       expect(result.waste.totalDeposits, greaterThanOrEqualTo(1));
-      expect(result.survey.isAvailable, isTrue);
+      expect(result.survey.isAvailable, isFalse);
+      expect(result.survey.isFilled, isTrue);
     });
   });
 
