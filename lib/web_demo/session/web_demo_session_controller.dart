@@ -104,9 +104,9 @@ class WebDemoSessionController extends ChangeNotifier {
       }
 
       await _seedAuthSession(activeRole);
+      _navigateToSplash();
       _sessionGeneration++;
       notifyListeners();
-      _navigateToRoleHome(activeRole);
       AppLogger.i(
         '[WEB_DEMO_SESSION] Demo reset complete (role=${activeRole.name}, gen=$_sessionGeneration)',
       );
@@ -141,6 +141,17 @@ class WebDemoSessionController extends ChangeNotifier {
         '[WEB_DEMO_SESSION] Router not ready for $path, queuing pending slug ($e)',
       );
       _pendingRouteSlug = sanitized;
+    }
+  }
+
+  void _navigateToSplash() {
+    try {
+      _navigateCallback(AppRouter.splashPath);
+      _pendingRouteSlug = null;
+    } catch (e) {
+      AppLogger.w(
+        '[WEB_DEMO_SESSION] Router not ready for ${AppRouter.splashPath} during reset ($e)',
+      );
     }
   }
 

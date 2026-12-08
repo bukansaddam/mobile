@@ -248,7 +248,7 @@ void main() {
     );
 
     test(
-      'AnnouncementBloc resolves audience from activeRole and resetDemo navigates to role home',
+      'AnnouncementBloc resolves audience from activeRole and resetDemo navigates to splash',
       () async {
         final navigatedPaths = <String>[];
         await initWebDemoDependencies();
@@ -262,7 +262,7 @@ void main() {
         await linmasAnnouncementBloc.close();
 
         await controller.resetDemo();
-        expect(navigatedPaths.last, '/main');
+        expect(navigatedPaths.last, '/');
 
         final roleFuture = controller.switchRole(WebDemoRole.masyarakat);
         expect(controller.navigateToSlug('aduan'), isTrue);
@@ -275,7 +275,7 @@ void main() {
         await citizenAnnouncementBloc.close();
 
         await controller.resetDemo();
-        expect(navigatedPaths.last, '/masyarakat/main');
+        expect(navigatedPaths.last, '/');
 
         controller.dispose();
       },
