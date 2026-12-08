@@ -431,36 +431,28 @@ class _JagaIncineratorDetailPageState extends State<JagaIncineratorDetailPage> {
                             color: colors.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            AkarSvgIcon(
+                        const SizedBox(height: 6),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () =>
+                                _openInMaps(report.latitude, report.longitude),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 36),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              foregroundColor: colors.primaryDark,
+                            ),
+                            icon: AkarSvgIcon(
                               AkarIconName.mapPin,
                               color: colors.primaryDark,
                               size: 16,
                             ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                IncineratorUiHelpers.formatCoordinates(
-                                  report.latitude,
-                                  report.longitude,
-                                ),
-                                style: AppTextStyles.caption.copyWith(
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  _openInMaps(report.latitude, report.longitude),
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(48, 36),
-                                foregroundColor: colors.primaryDark,
-                              ),
-                              child: const Text('Buka Peta'),
-                            ),
-                          ],
+                            label: const Text('Buka Peta'),
+                          ),
                         ),
                       ],
                     ),

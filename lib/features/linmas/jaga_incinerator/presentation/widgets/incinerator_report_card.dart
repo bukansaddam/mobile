@@ -124,8 +124,8 @@ class IncineratorReportCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${report.locationSubtitle} · ${IncineratorUiHelpers.formatDateTime(report.createdAt)}',
-                          maxLines: 2,
+                          IncineratorUiHelpers.formatDateTime(report.createdAt),
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodySmall.copyWith(
                             color: colors.textSecondary,
