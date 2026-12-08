@@ -15,33 +15,25 @@ part 'bansos_event.dart';
 part 'bansos_state.dart';
 
 class BansosBloc extends Bloc<BansosEvent, BansosState> {
-  final GetBansosProgramsUsecase _getProgramsUsecase;
-  final GetBansosProgramDetailUsecase _getProgramDetailUsecase;
-  final SearchBansosGiversUsecase _searchGiversUsecase;
-  final SubmitBansosReceiptUsecase _submitReceiptUsecase;
-  final UpdateBansosReceiptUsecase _updateReceiptUsecase;
-  final DeleteBansosReceiptUsecase _deleteReceiptUsecase;
-  final OfflineQueueLocalDatasource _queueDatasource;
-  final OfflineSyncCoordinator _syncCoordinator;
+  final GetBansosProgramsUsecase getProgramsUsecase;
+  final GetBansosProgramDetailUsecase getProgramDetailUsecase;
+  final SearchBansosGiversUsecase searchGiversUsecase;
+  final SubmitBansosReceiptUsecase submitReceiptUsecase;
+  final UpdateBansosReceiptUsecase updateReceiptUsecase;
+  final DeleteBansosReceiptUsecase deleteReceiptUsecase;
+  final OfflineQueueLocalDatasource queueDatasource;
+  final OfflineSyncCoordinator syncCoordinator;
 
   BansosBloc({
-    required GetBansosProgramsUsecase getProgramsUsecase,
-    required GetBansosProgramDetailUsecase getProgramDetailUsecase,
-    required SearchBansosGiversUsecase searchGiversUsecase,
-    required SubmitBansosReceiptUsecase submitReceiptUsecase,
-    required UpdateBansosReceiptUsecase updateReceiptUsecase,
-    required DeleteBansosReceiptUsecase deleteReceiptUsecase,
-    required OfflineQueueLocalDatasource queueDatasource,
-    required OfflineSyncCoordinator syncCoordinator,
-  })  : _getProgramsUsecase = getProgramsUsecase,
-        _getProgramDetailUsecase = getProgramDetailUsecase,
-        _searchGiversUsecase = searchGiversUsecase,
-        _submitReceiptUsecase = submitReceiptUsecase,
-        _updateReceiptUsecase = updateReceiptUsecase,
-        _deleteReceiptUsecase = deleteReceiptUsecase,
-        _queueDatasource = queueDatasource,
-        _syncCoordinator = syncCoordinator,
-        super(const BansosState()) {
+    required this.getProgramsUsecase,
+    required this.getProgramDetailUsecase,
+    required this.searchGiversUsecase,
+    required this.submitReceiptUsecase,
+    required this.updateReceiptUsecase,
+    required this.deleteReceiptUsecase,
+    required this.queueDatasource,
+    required this.syncCoordinator,
+  }) : super(const BansosState()) {
     on<FetchBansosProgramsEvent>(_onFetchPrograms);
     on<LoadMoreBansosProgramsEvent>(_onLoadMorePrograms);
     on<SearchBansosProgramsEvent>(_onSearchPrograms);
@@ -58,7 +50,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
 
   Future<List<OfflineQueueItem>> _loadQueueItems(String userId) async {
     try {
-      final all = await _queueDatasource.getPending(userId);
+      final all = await queueDatasource.getPending(userId);
       return all
           .where((item) => item.featureType == OfflineFeatureType.bansos)
           .toList();
@@ -100,7 +92,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     }
 
     final queueItems = await _loadQueueItems(event.userId);
-    final result = await _getProgramsUsecase(
+    final result = await getProgramsUsecase(
       userId: event.userId,
       page: 1,
       search: state.searchQuery,
@@ -137,7 +129,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     emit(state.copyWith(isLoadingMore: true));
 
     final nextPage = state.currentPage + 1;
-    final result = await _getProgramsUsecase(
+    final result = await getProgramsUsecase(
       userId: event.userId,
       page: nextPage,
       search: state.searchQuery,
@@ -200,7 +192,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
       ),
     );
     final queueItems = await _loadQueueItems(event.userId);
-    final result = await _getProgramDetailUsecase(event.programId);
+    final result = await getProgramDetailUsecase(event.programId);
 
     result.fold(
       (failure) => emit(
@@ -229,7 +221,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     Emitter<BansosState> emit,
   ) async {
     emit(state.copyWith(giverSearchStatus: BansosLoadStatus.loading));
-    final result = await _searchGiversUsecase(
+    final result = await searchGiversUsecase(
       isOfficer: event.isOfficer,
       programId: event.programId,
       tier: event.tier,
@@ -267,7 +259,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     final idempotencyKey = generateIdempotencyKey();
     final capturedAt = DateTime.now().toIso8601String();
 
-    final result = await _submitReceiptUsecase(
+    final result = await submitReceiptUsecase(
       programId: event.programId,
       attachmentPaths: event.attachmentPaths,
       receivedDate: event.receivedDate,
@@ -286,7 +278,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
       (failure) async {
         if (failure is NetworkFailure) {
           try {
-            await _queueDatasource.enqueue(
+            await queueDatasource.enqueue(
               userId: event.userId,
               featureType: OfflineFeatureType.bansos,
               clientRequestId: idempotencyKey,
@@ -386,7 +378,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
       ),
     );
 
-    final result = await _updateReceiptUsecase(
+    final result = await updateReceiptUsecase(
       receiptId: event.receiptId,
       newAttachmentPaths: event.newAttachmentPaths,
       removedAttachmentIds: event.removedAttachmentIds,
@@ -450,7 +442,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
       ),
     );
 
-    final result = await _deleteReceiptUsecase(event.receiptId);
+    final result = await deleteReceiptUsecase(event.receiptId);
     result.fold(
       (failure) {
         if (failure.statusCode == 409) {
@@ -491,7 +483,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     DeleteLocalQueuedBansosEvent event,
     Emitter<BansosState> emit,
   ) async {
-    await _queueDatasource.remove(event.queueItemId);
+    await queueDatasource.remove(event.queueItemId);
     final queueItems = await _loadQueueItems(event.userId);
     emit(
       state.copyWith(
@@ -507,7 +499,7 @@ class BansosBloc extends Bloc<BansosEvent, BansosState> {
     SyncPendingBansosEvent event,
     Emitter<BansosState> emit,
   ) async {
-    await _syncCoordinator.syncNow();
+    await syncCoordinator.syncNow();
     add(FetchBansosProgramsEvent(userId: event.userId, isRefresh: true));
   }
 
