@@ -1,8 +1,11 @@
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/utils/app_logger.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,11 +83,8 @@ class AppNetworkImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedUrl = normalizeApiUrl(imageUrl);
-    if (resolvedUrl.isEmpty ||
-        (!resolvedUrl.startsWith('http://') &&
-            !resolvedUrl.startsWith('https://'))) {
-      return _buildErrorPlaceholder(context, 'invalid_url');
-    }
+    final isHttpUrl =
+        resolvedUrl.startsWith('http://') || resolvedUrl.startsWith('https://');
 
     // Auto-calculate memory cache resolution to prevent decoding huge images into RAM (3x pixel ratio)
     final int? calculatedMemWidth =
@@ -97,6 +97,35 @@ class AppNetworkImage extends StatelessWidget {
         (height != null && height! > 0 && height!.isFinite
             ? (height! * 3).toInt().clamp(32, 1200)
             : null);
+
+    if (!isHttpUrl) {
+      final canDisplayLocal =
+          resolvedUrl.isNotEmpty &&
+          (AppLocalImage.canDisplay(resolvedUrl) ||
+              (WebDemoConfig.isEnabled &&
+                  (WebDemoMediaRegistry.instance.isDemoAssetUrl(resolvedUrl) ||
+                      WebDemoMediaRegistry.instance.isKnownVirtualPath(
+                        resolvedUrl,
+                      ))));
+      if (canDisplayLocal) {
+        Widget localImage = AppLocalImage(
+          path: resolvedUrl,
+          width: width,
+          height: height,
+          fit: fit,
+          cacheWidth: calculatedMemWidth,
+          cacheHeight: calculatedMemHeight,
+          errorBuilder: (context, error, stackTrace) => errorWidget != null
+              ? errorWidget!(context, resolvedUrl, error)
+              : _buildErrorPlaceholder(context, error),
+        );
+        if (borderRadius != null) {
+          localImage = ClipRRect(borderRadius: borderRadius!, child: localImage);
+        }
+        return localImage;
+      }
+      return _buildErrorPlaceholder(context, 'invalid_url');
+    }
 
     final effectiveHeaders = httpHeaders ?? resolveApiAuthHeaders(resolvedUrl);
 

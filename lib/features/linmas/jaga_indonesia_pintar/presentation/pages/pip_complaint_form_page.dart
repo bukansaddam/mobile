@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_local_image.dart';
@@ -83,6 +86,15 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
   }
 
   Future<void> _pickPhoto() async {
+    if (WebDemoConfig.isEnabled && widget.pickPhotoOverride == null) {
+      final path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.complaint,
+      );
+      if (!mounted || path == null || path.trim().isEmpty) return;
+      setState(() => _attachmentPath = path);
+      return;
+    }
     final colors = context.appColors;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,

@@ -1,7 +1,9 @@
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/services/gps_calibration_helper.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/features/linmas/tracking/presentation/bloc/tracking_bloc/tracking_bloc.dart';
 import 'package:akar/features/linmas/tracking/presentation/widgets/gps_calibration_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,9 +100,18 @@ class GpsAnomalyBanner extends StatelessWidget {
                   onPressed:
                       onCalibratePressed ??
                       (isServiceDisabled
-                          ? () =>
-                                (openLocationSettings ??
-                                Geolocator.openLocationSettings)()
+                          ? () {
+                              if (WebDemoConfig.isEnabled) {
+                                AppToast.showInfo(
+                                  context,
+                                  message:
+                                      'Mode Demo menggunakan lokasi simulasi Bandung.',
+                                );
+                                return;
+                              }
+                              (openLocationSettings ??
+                                  Geolocator.openLocationSettings)();
+                            }
                           : () => GpsCalibrationSheet.show(context)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colors.primary,

@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
@@ -588,6 +590,33 @@ class CreateJagaTanahPage extends HookWidget {
           seq: seq,
           locationRequestSeq: locationRequestSeq,
           position: picked,
+          regionsUsecase: regionsUsecase,
+          selectedProvince: selectedProvince,
+          selectedRegency: selectedRegency,
+          selectedDistrict: selectedDistrict,
+          selectedVillage: selectedVillage,
+          regionErrors: regionErrors,
+          isSyncingRegions: isSyncingRegions,
+          regionSyncNote: regionSyncNote,
+          regionApiUnavailable: regionApiUnavailable,
+          landmarkController: landmarkController,
+          overwriteExisting: overwriteExisting,
+        );
+        return;
+      }
+
+      if (WebDemoConfig.isEnabled) {
+        final demoPos = DemoLocationProvider.defaultPosition;
+        if (!context.mounted || locationRequestSeq.value != seq) return;
+        latitude.value = demoPos.latitude;
+        longitude.value = demoPos.longitude;
+        accuracyMeters.value = demoPos.accuracy;
+        gpsError.value = null;
+        await _fillAdminFromCoordinates(
+          context,
+          seq: seq,
+          locationRequestSeq: locationRequestSeq,
+          position: LatLng(demoPos.latitude, demoPos.longitude),
           regionsUsecase: regionsUsecase,
           selectedProvince: selectedProvince,
           selectedRegency: selectedRegency,

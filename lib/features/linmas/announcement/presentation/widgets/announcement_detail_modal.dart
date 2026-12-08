@@ -1,6 +1,7 @@
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/linmas/announcement/domain/entities/announcement_entity.dart';
@@ -23,6 +24,32 @@ Widget _buildImageWidget(
       fit: fit,
       errorIcon: AkarIconName.campaign,
       backgroundColor: colors.primaryLight,
+    );
+  }
+  if (AppLocalImage.canDisplay(imgPath)) {
+    return AppLocalImage(
+      path: imgPath,
+      width: width,
+      height: height,
+      cacheWidth: width != null && width > 0 && width.isFinite
+          ? (width * 3).toInt()
+          : null,
+      cacheHeight: height != null && height > 0 && height.isFinite
+          ? (height * 3).toInt()
+          : null,
+      fit: fit,
+      errorBuilder: (context, error, stackTrace) => Container(
+        width: width,
+        height: height,
+        color: colors.primaryLight,
+        child: Center(
+          child: AkarSvgIcon(
+            AkarIconName.campaign,
+            color: colors.primary,
+            size: iconSize,
+          ),
+        ),
+      ),
     );
   }
   return Image.asset(

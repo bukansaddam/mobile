@@ -5,6 +5,7 @@ import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
 import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -909,6 +910,9 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   Future<LatLng?> _resolveGpsPosition({required bool showErrorToast}) async {
     if (widget.gpsPositionOverride != null) {
       return widget.gpsPositionOverride!();
+    }
+    if (WebDemoConfig.isEnabled) {
+      return DemoLocationProvider.defaultLatLng;
     }
 
     final serviceEnabled = await Geolocator.isLocationServiceEnabled().timeout(

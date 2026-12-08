@@ -7,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_local_image.dart';
@@ -157,7 +160,18 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
     }
   }
 
-  void _showImageSourceDialog() {
+  Future<void> _showImageSourceDialog() async {
+    if (WebDemoConfig.isEnabled) {
+      final path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
+      );
+      if (!mounted || path == null || path.trim().isEmpty) return;
+      setState(() {
+        _selectedPhoto = File(path);
+      });
+      return;
+    }
     final outerColors = context.appColors;
     showModalBottomSheet(
       context: context,

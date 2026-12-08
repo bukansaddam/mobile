@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/constants/api_constants.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
@@ -202,6 +204,10 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Future<void> _loadCategories() async {
+    if (WebDemoConfig.isEnabled) {
+      _applyLoadedCategories(_fallbackCategories);
+      return;
+    }
     setState(() => _isLoadingCategories = true);
     try {
       // domain=report: tanpa filter ini endpoint mengembalikan kategori DUMAS,
@@ -474,6 +480,23 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
   }
 
   Future<void> _fetchCurrentLocation() async {
+    if (WebDemoConfig.isEnabled) {
+      const demoLatLng = DemoLocationProvider.defaultLatLng;
+      final demoAddr = DemoLocationProvider.reverseGeocode(
+        demoLatLng.latitude,
+        demoLatLng.longitude,
+      );
+      if (!mounted) return;
+      setState(() {
+        _latitude = demoLatLng.latitude;
+        _longitude = demoLatLng.longitude;
+        _locationController.text =
+            '${demoAddr.landmarkAddress}, Kel. ${demoAddr.village}, Kec. ${demoAddr.district}, ${demoAddr.regency}';
+        _isFetchingLocation = false;
+      });
+      return;
+    }
+
     setState(() {
       _isFetchingLocation = true;
     });

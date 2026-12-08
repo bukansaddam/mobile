@@ -1,4 +1,7 @@
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
@@ -376,20 +379,27 @@ class _PipStudentFormPageState extends State<PipStudentFormPage> {
   }
 
   Future<void> _pickDocument(PipDocumentType docType) async {
-    final source = await _showPhotoSourceSheet();
-    if (source == null || !mounted) return;
-
     String? path;
-    if (widget.pickDocumentOverride != null) {
-      path = await widget.pickDocumentOverride!(context, docType, source);
-    } else {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        imageQuality: 85,
-        maxWidth: 1600,
+    if (WebDemoConfig.isEnabled && widget.pickDocumentOverride == null) {
+      path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
       );
-      path = picked?.path;
+    } else {
+      final source = await _showPhotoSourceSheet();
+      if (source == null || !mounted) return;
+
+      if (widget.pickDocumentOverride != null) {
+        path = await widget.pickDocumentOverride!(context, docType, source);
+      } else {
+        final picker = ImagePicker();
+        final picked = await picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 1600,
+        );
+        path = picked?.path;
+      }
     }
 
     if (!mounted || path == null || path.trim().isEmpty) return;

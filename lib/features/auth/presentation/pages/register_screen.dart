@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
 import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/core/constants/app_constants.dart';
 import 'package:akar/core/di/injection_container.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -290,6 +291,14 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Future<void> _getCurrentLocation() async {
+    if (WebDemoConfig.isEnabled) {
+      if (!mounted) return;
+      setState(() {
+        _latitude = DemoLocationProvider.defaultLatLng.latitude;
+        _longitude = DemoLocationProvider.defaultLatLng.longitude;
+      });
+      return;
+    }
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {

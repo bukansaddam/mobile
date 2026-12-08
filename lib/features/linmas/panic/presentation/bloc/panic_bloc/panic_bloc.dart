@@ -4,7 +4,9 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/features/linmas/panic/core/constants/panic_constants.dart';
+import 'package:akar/web_demo/services/demo_location_provider.dart';
 import 'package:akar/features/linmas/panic/domain/entities/panic_entity.dart';
 import 'package:akar/features/linmas/panic/domain/usecases/get_nearby_members_usecase.dart';
 import 'package:akar/features/linmas/panic/domain/usecases/send_panic_alert_usecase.dart';
@@ -92,6 +94,18 @@ class PanicBloc extends Bloc<PanicEvent, PanicState> {
   }
 
   Future<void> _resolveUserLocation() async {
+    if (WebDemoConfig.isEnabled) {
+      const demoLatLng = DemoLocationProvider.defaultLatLng;
+      final demoAddr = DemoLocationProvider.reverseGeocode(
+        demoLatLng.latitude,
+        demoLatLng.longitude,
+      );
+      userLatitude = demoLatLng.latitude;
+      userLongitude = demoLatLng.longitude;
+      fullAddress =
+          '${demoAddr.landmarkAddress}, ${demoAddr.village}, ${demoAddr.district}, ${demoAddr.regency}';
+      return;
+    }
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (serviceEnabled) {

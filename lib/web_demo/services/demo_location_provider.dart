@@ -1,4 +1,5 @@
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_reverse_geocoder.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Preset location entry for Web Demo location selection and reverse geocoding.
@@ -21,6 +22,20 @@ class DemoLocationProvider {
 
   /// Default demo coordinate (Gedung Sate, Bandung, Jawa Barat).
   static const LatLng defaultLatLng = LatLng(-6.9175, 107.6191);
+
+  /// Default [Position] for Web Demo mode without triggering browser prompts.
+  static Position get defaultPosition => Position(
+    latitude: defaultLatLng.latitude,
+    longitude: defaultLatLng.longitude,
+    timestamp: DateTime.now(),
+    accuracy: 5.0,
+    altitude: 700.0,
+    altitudeAccuracy: 5.0,
+    heading: 0.0,
+    headingAccuracy: 0.0,
+    speed: 0.0,
+    speedAccuracy: 0.0,
+  );
 
   static const List<DemoLocationPreset> demoLocations = [
     DemoLocationPreset(

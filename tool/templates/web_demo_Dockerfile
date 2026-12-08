@@ -5,7 +5,7 @@ RUN rm -rf /usr/share/nginx/html/*
 COPY . /usr/share/nginx/html/mobile/
 
 # Strip distribution repo metadata files so they are not exposed under /mobile/
-RUN rm -f \
+RUN rm -rf /usr/share/nginx/html/mobile/.git && rm -f \
   /usr/share/nginx/html/mobile/Dockerfile \
   /usr/share/nginx/html/mobile/nginx.conf.example \
   /usr/share/nginx/html/mobile/README.md
@@ -18,6 +18,10 @@ RUN printf '%s\n' \
   '' \
   '    location = /mobile {' \
   '        return 301 /mobile/;' \
+  '    }' \
+  '' \
+  '    location ~ /\. {' \
+  '        deny all;' \
   '    }' \
   '' \
   '    location /mobile/ {' \

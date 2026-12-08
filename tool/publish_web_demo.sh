@@ -82,6 +82,11 @@ stage_bundle() {
   cp "$ROOT_DIR/tool/templates/web_demo_nginx.conf.example" "$target_dir/nginx.conf.example"
   cp "$ROOT_DIR/tool/templates/web_demo_Dockerfile" "$target_dir/Dockerfile"
   cp "$ROOT_DIR/tool/templates/web_demo_repo_readme.md" "$target_dir/README.md"
+  cat <<'EOF' > "$target_dir/.dockerignore"
+.git
+.gitignore
+.DS_Store
+EOF
 }
 
 if [[ "$DRY_RUN" == true ]]; then

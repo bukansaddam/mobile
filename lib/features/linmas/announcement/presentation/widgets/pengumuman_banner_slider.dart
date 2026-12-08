@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/features/linmas/announcement/domain/entities/announcement_entity.dart';
 import 'package:akar/features/linmas/announcement/presentation/bloc/announcement_bloc.dart';
@@ -18,6 +19,15 @@ Widget _buildBannerImage(BuildContext context, String path) {
       imageUrl: path,
       fit: BoxFit.cover,
       errorWidget: (context, url, error) => Container(color: fallbackColor),
+    );
+  }
+  if (AppLocalImage.canDisplay(path)) {
+    return AppLocalImage(
+      path: path,
+      fit: BoxFit.cover,
+      cacheHeight: 510,
+      errorBuilder: (context, error, stackTrace) =>
+          Container(color: fallbackColor),
     );
   }
   return Image.asset(
