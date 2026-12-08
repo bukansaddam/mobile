@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:akar/core/di/service_locator.dart';
 import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
 import 'package:akar/core/offline/offline_queue_local_datasource.dart';
@@ -29,16 +31,47 @@ class WebDemoSessionController extends ChangeNotifier {
          initialRouteSlug,
        ),
        _navigateCallback =
-           navigateCallback ?? ((path) => AppRouter.router.go(path));
+           navigateCallback ?? ((path) => AppRouter.router.go(path)) {
+    _attachAuthSync();
+  }
 
   final void Function(String path) _navigateCallback;
 
+  StreamSubscription<AuthState>? _authSubscription;
   WebDemoRole _role;
   ThemeMode _themeMode;
   int _sessionGeneration = 0;
   int _inFlightOps = 0;
   String? _pendingRouteSlug;
   Future<void> _operationQueue = Future<void>.value();
+
+  void _attachAuthSync() {
+    if (!sl.isRegistered<AuthBloc>()) return;
+    final authBloc = sl<AuthBloc>();
+    _syncFromAuthState(authBloc.state, notify: false);
+    _authSubscription = authBloc.stream.listen(
+      (state) => _syncFromAuthState(state, notify: true),
+    );
+  }
+
+  void _syncFromAuthState(AuthState state, {required bool notify}) {
+    if (state is! AuthAuthenticated) return;
+    final resolvedRole = state.user.role == 'officer'
+        ? WebDemoRole.linmas
+        : WebDemoRole.masyarakat;
+    if (_role == resolvedRole) return;
+    _role = resolvedRole;
+    WebDemoSessionStore.instance.switchRole(resolvedRole);
+    if (notify) {
+      notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
 
   /// Currently selected demo persona.
   WebDemoRole get role => _role;
@@ -77,10 +110,15 @@ class WebDemoSessionController extends ChangeNotifier {
   }
 
   /// Resets all in-memory demo fixtures, media uploads, offline caches, and
-  /// mock stores, then re-seeds the active persona session if still current.
+  /// mock stores. If the user is already authenticated, their logged-in session
+  /// is preserved (re-seeded for the active persona); otherwise they remain
+  /// unauthenticated. Navigates to Splash (`/`).
   Future<void> resetDemo() {
     return _enqueue(() async {
       final activeRole = _role;
+      final wasAuthenticated =
+          !sl.isRegistered<AuthBloc>() ||
+          sl<AuthBloc>().state is AuthAuthenticated;
       final store = WebDemoSessionStore.instance;
       store.reset();
       store.switchRole(activeRole);
@@ -103,12 +141,16 @@ class WebDemoSessionController extends ChangeNotifier {
         await sl<OfflineMasterCacheLocalDatasource>().clearAll();
       }
 
-      await _seedAuthSession(activeRole);
+      if (wasAuthenticated) {
+        await _seedAuthSession(activeRole);
+      } else if (sl.isRegistered<AuthLocalDatasource>()) {
+        await sl<AuthLocalDatasource>().clearSession();
+      }
       _navigateToSplash();
       _sessionGeneration++;
       notifyListeners();
       AppLogger.i(
-        '[WEB_DEMO_SESSION] Demo reset complete (role=${activeRole.name}, gen=$_sessionGeneration)',
+        '[WEB_DEMO_SESSION] Demo reset complete (role=${activeRole.name}, auth=$wasAuthenticated, gen=$_sessionGeneration)',
       );
     });
   }
@@ -123,13 +165,43 @@ class WebDemoSessionController extends ChangeNotifier {
       return false;
     }
 
-    if (_inFlightOps > 0) {
-      _enqueue(() async => _performNavigate(sanitized, path));
+    final needsAuthSeed =
+        sl.isRegistered<AuthBloc>() &&
+        sl<AuthBloc>().state is! AuthAuthenticated;
+
+    if (_inFlightOps > 0 || needsAuthSeed) {
+      _enqueue(() async {
+        if (sl.isRegistered<AuthBloc>() &&
+            sl<AuthBloc>().state is! AuthAuthenticated) {
+          final targetRole = _roleForPath(path);
+          _role = targetRole;
+          WebDemoSessionStore.instance.switchRole(targetRole);
+          await _seedAuthSession(targetRole);
+          notifyListeners();
+        }
+        _performNavigate(sanitized, path);
+      });
       return true;
     }
 
     _performNavigate(sanitized, path);
     return true;
+  }
+
+  WebDemoRole _roleForPath(String path) {
+    if (path.startsWith('/masyarakat/')) {
+      return WebDemoRole.masyarakat;
+    }
+    const sharedPaths = <String>{
+      '/pembayaran',
+      '/ai-chat',
+      '/notifications',
+      '/edit-profile',
+    };
+    if (sharedPaths.contains(path)) {
+      return _role;
+    }
+    return WebDemoRole.linmas;
   }
 
   void _performNavigate(String sanitized, String path) {

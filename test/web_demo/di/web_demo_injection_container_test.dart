@@ -282,44 +282,82 @@ void main() {
     );
 
     test(
-      'initWebDemoDependencies hydrates AuthBloc to AuthAuthenticated for deep-link refresh',
+      'initWebDemoDependencies(startAuthenticated: false) starts unauthenticated, syncs role on login, and preserves session on resetDemo',
       () async {
-        await initWebDemoDependencies(initialRole: WebDemoRole.linmas);
+        // First simulate a prior logged-in session left in localStorage.
+        await initWebDemoDependencies(
+          initialRole: WebDemoRole.linmas,
+          startAuthenticated: true,
+        );
+        expect(webDemoSl<AuthBloc>().state, isA<AuthAuthenticated>());
 
-        final authState = webDemoSl<AuthBloc>().state;
-        expect(authState, isA<AuthAuthenticated>());
-        final authenticated = authState as AuthAuthenticated;
-        expect(authenticated.user.role, 'officer');
+        // Page refresh: startAuthenticated: false clears session -> AuthUnauthenticated.
+        await initWebDemoDependencies(startAuthenticated: false);
+        expect(webDemoSl<AuthBloc>().state, isA<AuthUnauthenticated>());
+
+        final navigatedPaths = <String>[];
+        final controller = WebDemoSessionController(
+          navigateCallback: navigatedPaths.add,
+        );
+
+        // Reset before logging in keeps user unauthenticated and goes to Splash.
+        await controller.resetDemo();
+        expect(webDemoSl<AuthBloc>().state, isA<AuthUnauthenticated>());
+        expect(navigatedPaths.last, '/');
+
+        // User logs in as Linmas via LoginScreen -> AuthBloc authenticates & controller syncs role.
+        final authBloc = webDemoSl<AuthBloc>();
+        final loggedIn = authBloc.stream.firstWhere(
+          (state) => state is AuthAuthenticated,
+        );
+        authBloc.add(
+          const LoginEvent(
+            username: 'budi.linmas',
+            password: 'demo1234',
+            expectOfficer: true,
+          ),
+        );
+        await loggedIn;
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.role, WebDemoRole.linmas);
+
+        // Reset Demo after login keeps the logged-in session and navigates to Splash.
+        await controller.resetDemo();
+        expect(webDemoSl<AuthBloc>().state, isA<AuthAuthenticated>());
+        expect(
+          (webDemoSl<AuthBloc>().state as AuthAuthenticated).user.role,
+          'officer',
+        );
+        expect(navigatedPaths.last, '/');
+
+        controller.dispose();
       },
     );
 
     test(
-      'WebDemoLaunchOptions.fromUri infers Linmas role from Linmas hash routes when role param omitted',
+      'WebDemoLaunchOptions.shouldStartAuthenticated is false on normal load/refresh and true on explicit role/route',
       () {
-        final mainRefresh = WebDemoLaunchOptions.fromUri(
+        final normalLoad = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/'),
+        );
+        expect(normalLoad.shouldStartAuthenticated, isFalse);
+
+        final hashRefresh = WebDemoLaunchOptions.fromUri(
           Uri.parse('http://127.0.0.1:8788/mobile/#/main'),
         );
-        expect(mainRefresh.role, WebDemoRole.linmas);
+        expect(hashRefresh.shouldStartAuthenticated, isFalse);
 
-        final presensiRefresh = WebDemoLaunchOptions.fromUri(
-          Uri.parse('http://127.0.0.1:8788/mobile/#/presensi'),
+        final explicitRole = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/?role=linmas'),
         );
-        expect(presensiRefresh.role, WebDemoRole.linmas);
+        expect(explicitRole.shouldStartAuthenticated, isTrue);
+        expect(explicitRole.role, WebDemoRole.linmas);
 
-        final chatRefresh = WebDemoLaunchOptions.fromUri(
-          Uri.parse('http://127.0.0.1:8788/mobile/#/member-chat/room-1'),
+        final explicitRoute = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/?route=aduan'),
         );
-        expect(chatRefresh.role, WebDemoRole.linmas);
-
-        final explicitOverride = WebDemoLaunchOptions.fromUri(
-          Uri.parse('http://127.0.0.1:8788/mobile/?role=masyarakat#/main'),
-        );
-        expect(explicitOverride.role, WebDemoRole.masyarakat);
-
-        final masyarakatRefresh = WebDemoLaunchOptions.fromUri(
-          Uri.parse('http://127.0.0.1:8788/mobile/#/masyarakat/main'),
-        );
-        expect(masyarakatRefresh.role, WebDemoRole.masyarakat);
+        expect(explicitRoute.shouldStartAuthenticated, isTrue);
       },
     );
   });

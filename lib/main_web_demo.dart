@@ -1,6 +1,7 @@
 import 'package:akar/app.dart';
 import 'package:akar/core/di/service_locator.dart';
 import 'package:akar/core/theme/bloc/theme_bloc.dart';
+import 'package:akar/web_demo/bridge/web_demo_url_helper.dart';
 import 'package:akar/web_demo/di/web_demo_injection_container.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
@@ -15,7 +16,14 @@ Future<void> main() async {
   await initializeDateFormatting('id_ID', null);
 
   final options = WebDemoLaunchOptions.fromUri(Uri.base);
-  await initWebDemoDependencies(initialRole: options.role);
+  if (!options.shouldStartAuthenticated) {
+    resetBrowserHashToRoot();
+  }
+
+  await initWebDemoDependencies(
+    initialRole: options.role,
+    startAuthenticated: options.shouldStartAuthenticated,
+  );
 
   if (sl.isRegistered<ThemeBloc>()) {
     sl<ThemeBloc>().add(ChangeThemeModeEvent(options.themeMode));

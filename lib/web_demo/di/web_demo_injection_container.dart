@@ -266,6 +266,7 @@ GetIt get webDemoSl => sl;
 /// are ever invoked.
 Future<void> initWebDemoDependencies({
   WebDemoRole initialRole = WebDemoRole.masyarakat,
+  bool startAuthenticated = true,
 }) async {
   await sl.reset(dispose: true);
 
@@ -1015,14 +1016,18 @@ Future<void> initWebDemoDependencies({
     ),
   );
 
-  // Seed initial authenticated persona into AuthLocalDatasource and hydrate AuthBloc
-  // before runApp so browser reloads on deep routes (e.g. #/main, #/presensi)
-  // never mount with AuthInitial.
+  // Seed or clear auth session before runApp and hydrate AuthBloc so the initial
+  // route (Splash -> Welcome -> Login on refresh, or authenticated home on deep
+  // link) always resolves deterministically.
   final authLocal = sl<AuthLocalDatasource>();
-  final seedUser = store.userForRole(initialRole);
-  await authLocal.saveUser(seedUser);
-  await authLocal.saveToken('demo-access-token-${initialRole.name}');
-  await authLocal.saveRefreshToken('demo-refresh-token-${initialRole.name}');
+  if (startAuthenticated) {
+    final seedUser = store.userForRole(initialRole);
+    await authLocal.saveUser(seedUser);
+    await authLocal.saveToken('demo-access-token-${initialRole.name}');
+    await authLocal.saveRefreshToken('demo-refresh-token-${initialRole.name}');
+  } else {
+    await authLocal.clearSession();
+  }
 
   final authBloc = sl<AuthBloc>();
   final settled = authBloc.stream
@@ -1036,6 +1041,6 @@ Future<void> initWebDemoDependencies({
   }
 
   AppLogger.i(
-    '[WEB_DEMO_DI] Initialized isolated web demo dependencies (role=${initialRole.name})',
+    '[WEB_DEMO_DI] Initialized isolated web demo dependencies (role=${initialRole.name}, auth=$startAuthenticated)',
   );
 }

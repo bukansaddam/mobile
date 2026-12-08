@@ -6,6 +6,7 @@ class WebDemoLaunchOptions {
   const WebDemoLaunchOptions({
     this.embed = false,
     this.role = WebDemoRole.masyarakat,
+    this.hasExplicitRole = false,
     this.themeMode = ThemeMode.light,
     this.controls = true,
     this.initialRoute,
@@ -17,6 +18,9 @@ class WebDemoLaunchOptions {
   /// Initial active demo persona.
   final WebDemoRole role;
 
+  /// Whether `role` was explicitly passed via URL query parameters.
+  final bool hasExplicitRole;
+
   /// Initial UI theme mode.
   final ThemeMode themeMode;
 
@@ -25,6 +29,11 @@ class WebDemoLaunchOptions {
 
   /// Allowlisted initial route slug, or `null` when omitted or invalid.
   final String? initialRoute;
+
+  /// Whether the demo should start pre-authenticated (explicit `?role=` or
+  /// `?route=` deep links) instead of clearing session and starting from
+  /// Splash -> Welcome -> Login on page load / refresh.
+  bool get shouldStartAuthenticated => hasExplicitRole || initialRoute != null;
 
   /// Canonical mapping of allowlisted route slugs to GoRouter paths.
   static const Map<String, String> routeSlugToPath = <String, String>{
@@ -55,33 +64,6 @@ class WebDemoLaunchOptions {
   /// Resolves the GoRouter path for [initialRoute], or `null` if unset.
   String? get initialPath => resolvePathForSlug(initialRoute);
 
-  static const List<String> _linmasFragmentPrefixes = <String>[
-    '/main',
-    '/data-update',
-    '/panic',
-    '/presensi',
-    '/ronda-malam',
-    '/demografi',
-    '/tambah-tokoh',
-    '/tambah-institusi',
-    '/tambah-organisasi',
-    '/bank-sampah',
-    '/tambah-bank-sampah',
-    '/laporan-insidentil',
-    '/tambah-laporan-insidentil',
-    '/jaga-tanah',
-    '/tambah-jaga-tanah',
-    '/activation-detail',
-    '/activation_detail',
-    '/survey',
-    '/initial-survey',
-    '/vouchers',
-    '/member-chat',
-    '/analisis',
-    '/jaga-indonesia-pintar',
-    '/mijel',
-  ];
-
   /// Parses [uri] query parameters using strict allowlists and safe fallbacks.
   factory WebDemoLaunchOptions.fromUri(Uri uri) {
     final params = uri.queryParameters;
@@ -89,32 +71,19 @@ class WebDemoLaunchOptions {
     final embed = _parseBool(params['embed']) ?? false;
     final controls = _parseBool(params['controls']) ?? !embed;
     final rawRole = params['role'];
-    final role = (rawRole != null && rawRole.trim().isNotEmpty)
-        ? parseRole(rawRole)
-        : _inferRoleFromFragment(uri.fragment);
+    final hasExplicitRole = rawRole != null && rawRole.trim().isNotEmpty;
+    final role = parseRole(rawRole);
     final themeMode = parseThemeMode(params['theme']);
     final initialRoute = sanitizeRouteSlug(params['route']);
 
     return WebDemoLaunchOptions(
       embed: embed,
       role: role,
+      hasExplicitRole: hasExplicitRole,
       themeMode: themeMode,
       controls: controls,
       initialRoute: initialRoute,
     );
-  }
-
-  static WebDemoRole _inferRoleFromFragment(String fragment) {
-    final trimmed = fragment.trim().toLowerCase();
-    if (trimmed.isEmpty) return WebDemoRole.masyarakat;
-    final normalized = trimmed.startsWith('/') ? trimmed : '/$trimmed';
-    final isLinmasRoute = _linmasFragmentPrefixes.any(
-      (prefix) =>
-          normalized == prefix ||
-          normalized.startsWith('$prefix/') ||
-          normalized.startsWith('$prefix?'),
-    );
-    return isLinmasRoute ? WebDemoRole.linmas : WebDemoRole.masyarakat;
   }
 
   /// Parses a role string into [WebDemoRole], defaulting to [WebDemoRole.masyarakat].
