@@ -1365,4 +1365,25 @@ class ApiConstants {
   ]);
 
   static String mijelDepositDetail(dynamic id) => '$mijelDeposits/$id';
+
+  // Bansos (Lapor Terima Bantuan Sosial)
+  static final String bansosPrograms = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 35, 108, 139, 188, 71, 177, 187, 47, 107, 148, 230, 56, 127, 33, 28,
+  ]);
+  static final String bansosGivers = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 35, 108, 139, 188, 71, 177, 187, 56, 112, 141, 228, 56, 109,
+  ]);
+  static final String bansosReceipts = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 35, 108, 139, 188, 71, 177, 187, 45, 124, 152, 228, 35, 110, 56, 28,
+  ]);
+  static final String _bansosReceiptsSuffix = EndpointSecurity.decode(const <int>[
+    117, 92, 57, 124, 172, 40, 125, 145, 188,
+  ]);
+
+  static String bansosProgramDetail(dynamic programId) =>
+      '$bansosPrograms/$programId';
+  static String bansosProgramReceipts(dynamic programId) =>
+      '$bansosPrograms/$programId$_bansosReceiptsSuffix';
+  static String bansosReceiptDetail(dynamic receiptId) =>
+      '$bansosReceipts/$receiptId';
 }

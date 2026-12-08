@@ -22,7 +22,7 @@ void main() {
     await initializeDateFormatting('id_ID');
   });
 
-  testWidgets('HomeMenuCatalog puts Mijel at slot 4 (3x2 grid) and keeps Demografi in dailyOperations (12 total)', (tester) async {
+  testWidgets('HomeMenuCatalog puts Mijel at slot 4 (3x2 grid) and keeps Demografi in dailyOperations (13 total)', (tester) async {
     late List<HomeMenuItem> items;
     late AppColorScheme colors;
 
@@ -42,7 +42,7 @@ void main() {
       ),
     );
 
-    expect(items, hasLength(12));
+    expect(items, hasLength(13));
     expect(items[0].id, 'perbarui_posisi');
     expect(items[1].id, 'laporan_harian');
     expect(items[2].id, 'laporan_insidentil');

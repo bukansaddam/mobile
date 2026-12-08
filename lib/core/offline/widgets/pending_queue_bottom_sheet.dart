@@ -126,12 +126,15 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
         return 'Mijel';
       case OfflineFeatureType.activation:
         return 'Aktivasi';
+      case OfflineFeatureType.bansos:
+        return 'Lapor Terima Bansos';
     }
   }
 
   String _itemTitle(OfflineQueueItem item) {
     final payload = item.payload;
     final candidates = [
+      payload['program_title'],
       payload['title'],
       payload['activity_title'],
       payload['location_name'],
