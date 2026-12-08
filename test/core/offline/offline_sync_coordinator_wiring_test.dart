@@ -6,6 +6,7 @@ import 'package:akar/features/linmas/activation/presentation/bloc/activation_blo
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_form_bloc/jaga_incinerator_form_bloc.dart';
 import 'package:akar/features/linmas/ronda_malam/presentation/bloc/ronda_bloc/ronda_bloc.dart';
 import 'package:akar/features/masyarakat/complaint/presentation/bloc/create_complaint_bloc/create_complaint_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,15 +25,16 @@ void main() {
     await di.sl.reset();
   });
 
-  test('di.init() registers all 7 feature sync handlers into OfflineSyncCoordinator', () {
+  test('di.init() registers all 8 feature sync handlers into OfflineSyncCoordinator', () {
     final coordinator = di.sl<OfflineSyncCoordinator>();
 
-    expect(coordinator.handlers.length, equals(7));
+    expect(coordinator.handlers.length, equals(8));
     expect(coordinator.hasHandlerFor(OfflineFeatureType.ronda), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.jagaTanah), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.complaint), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.bankSampah), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.mijel), isTrue);
+    expect(coordinator.hasHandlerFor(OfflineFeatureType.jagaIncinerator), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.activation), isTrue);
     expect(coordinator.hasHandlerFor(OfflineFeatureType.bansos), isTrue);
   });
@@ -43,6 +45,7 @@ void main() {
     final complaintBloc = di.sl<CreateComplaintBloc>();
     final bankSampahBloc = di.sl<BankSampahBloc>();
     final mijelBloc = di.sl<MijelBloc>();
+    final jagaIncineratorFormBloc = di.sl<JagaIncineratorFormBloc>();
     final activationBloc = di.sl<ActivationBloc>();
     final bansosBloc = di.sl<BansosBloc>();
 
@@ -51,6 +54,7 @@ void main() {
     expect(complaintBloc, isNotNull);
     expect(bankSampahBloc, isNotNull);
     expect(mijelBloc, isNotNull);
+    expect(jagaIncineratorFormBloc, isNotNull);
     expect(activationBloc, isNotNull);
     expect(bansosBloc, isNotNull);
 
@@ -59,6 +63,7 @@ void main() {
     await complaintBloc.close();
     await bankSampahBloc.close();
     await mijelBloc.close();
+    await jagaIncineratorFormBloc.close();
     await activationBloc.close();
     await bansosBloc.close();
   });

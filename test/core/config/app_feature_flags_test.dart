@@ -6,6 +6,7 @@ void main() {
     test('demoMode defaults to false when DEMO_MODE is not defined', () {
       expect(AppFeatureFlags.demoMode, isFalse);
       expect(AppFeatureFlags.isMijelDemoEnabled, isFalse);
+      expect(AppFeatureFlags.isJagaIncineratorDemoEnabled, isFalse);
     });
 
     test('resolveModuleDemo prioritizes explicit module override over global flag', () {
