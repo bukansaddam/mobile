@@ -15,25 +15,27 @@ class _QuickJumpItem {
 
 const List<_QuickJumpItem> _masyarakatScenarios = <_QuickJumpItem>[
   _QuickJumpItem(slug: 'aduan', label: 'Aduan Saya'),
-  _QuickJumpItem(slug: 'jaga-tanah', label: 'Jaga Tanah'),
-  _QuickJumpItem(slug: 'bank-sampah', label: 'Bank Sampah'),
-  _QuickJumpItem(slug: 'mijel', label: 'Minyak Jelantah'),
-  _QuickJumpItem(slug: 'pip', label: 'Jaga Indonesia Pintar'),
+  _QuickJumpItem(slug: 'daftar-linmas', label: 'Daftar Linmas'),
   _QuickJumpItem(slug: 'payment', label: 'Pembayaran'),
   _QuickJumpItem(slug: 'ai-chat', label: 'Asisten AI'),
-  _QuickJumpItem(slug: 'voucher', label: 'Voucher'),
-  _QuickJumpItem(slug: 'survey', label: 'Survei'),
-  _QuickJumpItem(slug: 'daftar-linmas', label: 'Daftar Linmas'),
+  _QuickJumpItem(slug: 'notifikasi', label: 'Notifikasi'),
+  _QuickJumpItem(slug: 'profil', label: 'Edit Profil'),
 ];
 
 const List<_QuickJumpItem> _linmasScenarios = <_QuickJumpItem>[
   _QuickJumpItem(slug: 'presensi', label: 'Presensi'),
   _QuickJumpItem(slug: 'ronda', label: 'Ronda Malam'),
   _QuickJumpItem(slug: 'panic', label: 'Tombol Darurat'),
+  _QuickJumpItem(slug: 'jaga-tanah', label: 'Jaga Tanah'),
+  _QuickJumpItem(slug: 'bank-sampah', label: 'Bank Sampah'),
+  _QuickJumpItem(slug: 'mijel', label: 'Minyak Jelantah'),
+  _QuickJumpItem(slug: 'pip', label: 'Jaga Indonesia Pintar'),
   _QuickJumpItem(slug: 'demografi', label: 'Demografi'),
   _QuickJumpItem(slug: 'aktivasi', label: 'Aktivasi'),
   _QuickJumpItem(slug: 'analisis', label: 'Analisis'),
   _QuickJumpItem(slug: 'member-chat', label: 'Chat Anggota'),
+  _QuickJumpItem(slug: 'voucher', label: 'Voucher'),
+  _QuickJumpItem(slug: 'survey', label: 'Survei'),
   _QuickJumpItem(slug: 'notifikasi', label: 'Notifikasi'),
   _QuickJumpItem(slug: 'profil', label: 'Edit Profil'),
 ];

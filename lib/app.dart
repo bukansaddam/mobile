@@ -33,10 +33,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<ThemeBloc>(create: (_) => sl<ThemeBloc>()),
-        BlocProvider<AuthBloc>(create: (_) => sl<AuthBloc>()),
+        BlocProvider<ThemeBloc>.value(value: sl<ThemeBloc>()),
+        BlocProvider<AuthBloc>.value(value: sl<AuthBloc>()),
         BlocProvider<ProfileBloc>(create: (_) => sl<ProfileBloc>()),
-        BlocProvider<TrackingBloc>(create: (_) => sl<TrackingBloc>()),
+        BlocProvider<TrackingBloc>.value(value: sl<TrackingBloc>()),
         BlocProvider<ActivationBloc>(create: (_) => sl<ActivationBloc>()),
         BlocProvider<AnalisisBloc>(create: (_) => sl<AnalisisBloc>()),
         BlocProvider<PanicBloc>(create: (_) => sl<PanicBloc>()),

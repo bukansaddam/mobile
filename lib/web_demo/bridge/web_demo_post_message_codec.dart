@@ -35,7 +35,11 @@ WebDemoIncomingMessage? parseIncomingWebDemoMessage({
   required String expectedOrigin,
   required Object? data,
 }) {
-  if (origin.isEmpty || expectedOrigin.isEmpty || origin != expectedOrigin) {
+  if (origin.isEmpty ||
+      expectedOrigin.isEmpty ||
+      origin == 'null' ||
+      expectedOrigin == 'null' ||
+      origin != expectedOrigin) {
     return null;
   }
   if (data is! Map) {

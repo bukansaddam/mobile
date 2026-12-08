@@ -34,10 +34,17 @@ class WebDemoPostMessageBridge {
 
     _messageListener = ((web.MessageEvent event) {
       final expectedOrigin = web.window.location.origin;
+      final Object? data;
+      try {
+        data = event.data.dartify();
+      } catch (e) {
+        AppLogger.w('[WEB_DEMO_BRIDGE] Failed to decode postMessage data ($e)');
+        return;
+      }
       final parsed = parseIncomingMessage(
         origin: event.origin,
         expectedOrigin: expectedOrigin,
-        data: event.data.dartify(),
+        data: data,
       );
       if (parsed == null) return;
       _dispatch(parsed);

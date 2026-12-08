@@ -260,7 +260,7 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureTokenStorage>(
     () => const SecureTokenStorage(),
   );
-  sl.registerFactory<ThemeBloc>(
+  sl.registerLazySingleton<ThemeBloc>(
     () => ThemeBloc(sharedPreferences: sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<Dio>(() => DioClient.instance);

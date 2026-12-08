@@ -1,10 +1,13 @@
+import 'package:akar/core/theme/bloc/theme_bloc.dart';
 import 'package:akar/web_demo/bridge/web_demo_post_message_bridge.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
 import 'package:akar/web_demo/shell/web_demo_shell.dart';
 import 'package:akar/web_demo/store/web_demo_session_store.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _MountCounterChild extends StatefulWidget {
   const _MountCounterChild({required this.onInit});
@@ -44,14 +47,23 @@ void main() {
       expect(result, isNull);
     });
 
-    test('rejects empty origin', () {
-      final result = WebDemoPostMessageBridge.parseIncomingMessage(
-        origin: '',
-        expectedOrigin: expectedOrigin,
-        data: const {'type': 'akar-demo:reset'},
+    test('rejects empty origin and opaque null origin', () {
+      expect(
+        WebDemoPostMessageBridge.parseIncomingMessage(
+          origin: '',
+          expectedOrigin: expectedOrigin,
+          data: const {'type': 'akar-demo:reset'},
+        ),
+        isNull,
       );
-
-      expect(result, isNull);
+      expect(
+        WebDemoPostMessageBridge.parseIncomingMessage(
+          origin: 'null',
+          expectedOrigin: 'null',
+          data: const {'type': 'akar-demo:reset'},
+        ),
+        isNull,
+      );
     });
 
     test('rejects non-map or malformed payloads', () {
@@ -286,6 +298,44 @@ void main() {
         expect(find.text('Masyarakat'), findsOneWidget);
         expect(find.text('Linmas'), findsOneWidget);
         expect(find.text('Reset Demo'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'remounting WebDemoShell via Reset Demo does not close singleton BLoCs',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        final prefs = await SharedPreferences.getInstance();
+        final themeBloc = ThemeBloc(sharedPreferences: prefs);
+        addTearDown(themeBloc.close);
+
+        await tester.pumpWidget(
+          WebDemoShell(
+            controller: controller,
+            options: const WebDemoLaunchOptions(embed: false, controls: true),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider<ThemeBloc>.value(value: themeBloc),
+              ],
+              child: const SizedBox.expand(
+                child: Center(child: Text('Demo App Child')),
+              ),
+            ),
+          ),
+        );
+
+        expect(themeBloc.isClosed, isFalse);
+
+        await tester.tap(find.text('Reset Demo'));
+        await tester.pumpAndSettle();
+
+        expect(controller.sessionGeneration, 1);
+        expect(themeBloc.isClosed, isFalse);
       },
     );
   });

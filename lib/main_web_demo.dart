@@ -16,7 +16,7 @@ Future<void> main() async {
   final options = WebDemoLaunchOptions.fromUri(Uri.base);
   await initWebDemoDependencies(initialRole: options.role);
 
-  if (options.themeMode != ThemeMode.light && sl.isRegistered<ThemeBloc>()) {
+  if (sl.isRegistered<ThemeBloc>()) {
     sl<ThemeBloc>().add(ChangeThemeModeEvent(options.themeMode));
   }
 
