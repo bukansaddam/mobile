@@ -280,7 +280,7 @@ Future<void> initWebDemoDependencies({
   sl.registerLazySingleton<SecureTokenStorage>(
     () => WebDemoSecureTokenStorage(),
   );
-  sl.registerFactory<ThemeBloc>(
+  sl.registerLazySingleton<ThemeBloc>(
     () => ThemeBloc(sharedPreferences: sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<Dio>(() => Dio());

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:akar/core/theme/bloc/theme_bloc.dart';
 import 'package:akar/features/ai_chat/presentation/bloc/ai_chat_bloc.dart';
@@ -37,6 +38,7 @@ import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.d
 import 'package:akar/features/vouchers/presentation/bloc/redeem_voucher_bloc/redeem_voucher_bloc.dart';
 import 'package:akar/features/vouchers/presentation/bloc/voucher_list_bloc/voucher_list_bloc.dart';
 import 'package:akar/web_demo/di/web_demo_injection_container.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
 import 'package:akar/web_demo/store/web_demo_session_store.dart';
@@ -192,6 +194,53 @@ void main() {
         expect(navigatedPaths, ['/mijel']);
         expect(controller.navigateToSlug('javascript:alert(1)'), isFalse);
         expect(navigatedPaths, ['/mijel']);
+
+        controller.dispose();
+      },
+    );
+
+    test(
+      'setThemeMode updates singleton ThemeBloc state and ThemeBloc resolves as singleton',
+      () async {
+        await initWebDemoDependencies();
+        final blocA = webDemoSl<ThemeBloc>();
+        final blocB = webDemoSl<ThemeBloc>();
+        expect(identical(blocA, blocB), isTrue);
+
+        final controller = WebDemoSessionController();
+        controller.setThemeMode(ThemeMode.dark);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(controller.themeMode, ThemeMode.dark);
+        expect(blocA.state.themeMode, ThemeMode.dark);
+
+        controller.dispose();
+      },
+    );
+
+    test(
+      'resetDemo followed rapidly by switchRole still clears media/store and lands on new role',
+      () async {
+        await initWebDemoDependencies();
+        final controller = WebDemoSessionController();
+
+        final virtualPath = WebDemoMediaRegistry.instance.registerBytes(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          filename: 'evidence.jpg',
+        );
+        expect(WebDemoMediaRegistry.instance.isKnownVirtualPath(virtualPath), isTrue);
+
+        final f1 = controller.resetDemo();
+        final f2 = controller.switchRole(WebDemoRole.linmas);
+        await Future.wait([f1, f2]);
+
+        expect(WebDemoMediaRegistry.instance.isKnownVirtualPath(virtualPath), isFalse);
+        expect(controller.role, WebDemoRole.linmas);
+        expect(WebDemoSessionStore.instance.activeRole, WebDemoRole.linmas);
+
+        final cachedUser = await webDemoSl<AuthLocalDatasource>().getUser();
+        expect(cachedUser, isNotNull);
+        expect(cachedUser!.role, 'officer');
 
         controller.dispose();
       },

@@ -1,4 +1,6 @@
 import 'package:akar/core/di/service_locator.dart';
+import 'package:akar/core/offline/offline_master_cache_local_datasource.dart';
+import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/bloc/theme_bloc.dart';
 import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
@@ -74,19 +76,16 @@ class WebDemoSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Resets all in-memory demo fixtures, media uploads, and mock stores, then
-  /// re-seeds the active persona session.
+  /// Resets all in-memory demo fixtures, media uploads, offline caches, and
+  /// mock stores, then re-seeds the active persona session if still current.
   Future<void> resetDemo() {
-    final targetRole = _role;
     final opGeneration = ++_sessionGeneration;
     notifyListeners();
 
     return _enqueue(() async {
-      if (opGeneration != _sessionGeneration) return;
-
       final store = WebDemoSessionStore.instance;
       store.reset();
-      store.switchRole(targetRole);
+      store.switchRole(_role);
 
       WebDemoMediaRegistry.instance.clear();
       MemberChatMockStore.instance.reset();
@@ -99,10 +98,17 @@ class WebDemoSessionController extends ChangeNotifier {
         }
       }
 
+      if (sl.isRegistered<OfflineQueueLocalDatasource>()) {
+        await sl<OfflineQueueLocalDatasource>().clearAll();
+      }
+      if (sl.isRegistered<OfflineMasterCacheLocalDatasource>()) {
+        await sl<OfflineMasterCacheLocalDatasource>().clearAll();
+      }
+
       if (opGeneration != _sessionGeneration) return;
-      await _seedAuthSession(targetRole, opGeneration);
+      await _seedAuthSession(_role, opGeneration);
       AppLogger.i(
-        '[WEB_DEMO_SESSION] Demo reset complete (role=${targetRole.name}, gen=$opGeneration)',
+        '[WEB_DEMO_SESSION] Demo reset complete (role=${_role.name}, gen=$opGeneration)',
       );
     });
   }
