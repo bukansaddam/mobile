@@ -199,16 +199,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('Lokasi & Titik GPS *'), findsNothing);
       expect(find.text('Komponen / Kendala Ditemukan *'), findsNothing);
       expect(find.text('Tingkat Urgensi *'), findsNothing);
 
-      await tester.tap(find.text('Rusak / Tidak Beroperasi'));
+      await tester.tap(find.text('Beroperasi Normal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rusak / Tidak Beroperasi').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Komponen / Kendala Ditemukan *'), findsOneWidget);
       expect(find.text('Tingkat Urgensi *'), findsOneWidget);
-      expect(find.text('Ruang Bakar'), findsOneWidget);
-      expect(find.text('Darurat'), findsOneWidget);
+      expect(find.text('Pilih komponen / kendala'), findsOneWidget);
+      expect(find.text('Pilih tingkat urgensi'), findsOneWidget);
     });
 
     testWidgets('DetailPage shows Hapus & Ubah Laporan only when pending/new', (
