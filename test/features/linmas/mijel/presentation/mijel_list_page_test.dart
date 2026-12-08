@@ -64,7 +64,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Memuat daftar setoran mijel...'), findsOneWidget);
+    expect(find.text('Memuat daftar setoran mijel...'), findsNothing);
     expect(find.byType(ReportCardShimmerList), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
 

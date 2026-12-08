@@ -253,22 +253,18 @@ class _MijelListBody extends StatelessWidget {
     if ((state.listStatus == MijelListStatus.initial ||
             state.listStatus == MijelListStatus.loading) &&
         state.deposits.isEmpty) {
-      return Column(
+      return const Column(
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: OfflineStatusBanner(),
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              'Memuat daftar setoran mijel...',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: colors.textSecondary,
-              ),
+          Expanded(
+            child: ReportCardShimmerList(
+              itemCount: 4,
+              semanticLabel: 'Memuat daftar setoran mijel...',
             ),
           ),
-          const Expanded(child: ReportCardShimmerList(itemCount: 4)),
         ],
       );
     }
