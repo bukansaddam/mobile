@@ -23,11 +23,9 @@ import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_regio
 import 'package:akar/features/linmas/jaga_tanah/domain/usecases/get_jaga_tanah_regions_usecase.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/models/jaga_tanah_region_matcher.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/widgets/jaga_tanah_region_sheet.dart';
-import 'package:akar/features/masyarakat/complaint/presentation/pages/location_picker_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,20 +65,17 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
   String _address = '';
   double? _latitude;
   double? _longitude;
-  bool _isResolvingGps = false;
 
   IncineratorConditionStatus _conditionStatus =
       IncineratorConditionStatus.normal;
   final List<IncineratorIssueTag> _issueTags = [];
   IncineratorUrgencyLevel? _urgencyLevel;
-  bool _hasEditedTitleManually = false;
 
   final List<String> _existingAttachmentUrls = [];
   final List<String> _newAttachmentPaths = [];
 
   String? _unitError;
   String? _regionError;
-  String? _locationError;
   String? _issueError;
   String? _urgencyError;
   String? _titleError;
@@ -153,7 +148,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
       _urgencyLevel = initial.urgencyLevel;
       _titleController.text = initial.title;
       _descriptionController.text = initial.description;
-      _hasEditedTitleManually = true;
       _existingAttachmentUrls.addAll(initial.attachments.map((e) => e.url));
     } else if (widget.autoFetchLocationOnInit) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -171,7 +165,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
   }
 
   Future<void> _resolveCurrentGps() async {
-    setState(() => _isResolvingGps = true);
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) return;
@@ -190,16 +183,11 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
         ),
       );
       if (!mounted) return;
-      setState(() {
-        _latitude = pos.latitude;
-        _longitude = pos.longitude;
-        _locationError = null;
-      });
+      _latitude = pos.latitude;
+      _longitude = pos.longitude;
       await _reverseGeocode(pos.latitude, pos.longitude);
     } catch (_) {
-      // Abaikan kegagalan GPS awal; petugas dapat memilih via peta.
-    } finally {
-      if (mounted) setState(() => _isResolvingGps = false);
+      // Abaikan kegagalan GPS; fallback koordinat unit / default digunakan saat submit.
     }
   }
 
@@ -242,18 +230,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
     });
   }
 
-  void _syncSuggestedTitleIfNeeded() {
-    if (_hasEditedTitleManually) return;
-    final unitLabel = _isUnregisteredUnit
-        ? _customUnitController.text.trim()
-        : (_selectedUnit?.name ?? '');
-    final suggested = JagaIncineratorFormValidators.buildSuggestedTitle(
-      condition: _conditionStatus,
-      unitLabel: unitLabel,
-    );
-    _titleController.text = suggested;
-  }
-
   Future<void> _openUnitPicker(JagaIncineratorFormState state) async {
     FocusManager.instance.primaryFocus?.unfocus();
     final result = await IncineratorUnitPickerSheet.show(
@@ -285,26 +261,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
           _longitude = unit.longitude;
         }
       }
-      _syncSuggestedTitleIfNeeded();
-    });
-  }
-
-  Future<void> _pickMapLocation() async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    final initialPos = (_latitude != null && _longitude != null)
-        ? LatLng(_latitude!, _longitude!)
-        : null;
-    final result = await LocationPickerPage.showWithResult(
-      context,
-      initialAddress: _address.isEmpty ? null : _address,
-      initialPosition: initialPos,
-    );
-    if (!mounted || result == null) return;
-    setState(() {
-      _address = result.address;
-      _latitude = result.latitude;
-      _longitude = result.longitude;
-      _locationError = null;
     });
   }
 
@@ -431,11 +387,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
       districtId: _selectedDistrict?.id,
       villageId: _selectedVillage?.id,
     );
-    final locErr = JagaIncineratorFormValidators.validateLocation(
-      address: _address,
-      latitude: _latitude,
-      longitude: _longitude,
-    );
     final issueErr = JagaIncineratorFormValidators.validateIssueTags(
       condition: _conditionStatus,
       issueTags: _issueTags,
@@ -458,7 +409,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
     setState(() {
       _unitError = unitErr;
       _regionError = regionErr;
-      _locationError = locErr;
       _issueError = issueErr;
       _urgencyError = urgencyErr;
       _titleError = titleErr;
@@ -468,7 +418,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
 
     return unitErr == null &&
         regionErr == null &&
-        locErr == null &&
         issueErr == null &&
         urgencyErr == null &&
         titleErr == null &&
@@ -497,9 +446,29 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
     );
     if (!mounted || confirmed != true) return;
 
+    if (_latitude == null || _longitude == null) {
+      await _resolveCurrentGps();
+      if (!mounted) return;
+    }
+
     final unitName = _isUnregisteredUnit
         ? _customUnitController.text.trim()
         : _selectedUnit!.name;
+    final regionFallbackAddress = [
+      if (_selectedVillage != null) 'Kel. ${_selectedVillage!.name}',
+      if (_selectedDistrict != null) 'Kec. ${_selectedDistrict!.name}',
+      if (_selectedRegency != null) _selectedRegency!.name,
+      if (_selectedProvince != null) _selectedProvince!.name,
+    ].join(', ');
+    final resolvedAddress = _address.trim().isNotEmpty
+        ? _address.trim()
+        : (_selectedUnit?.address.trim().isNotEmpty ?? false)
+        ? _selectedUnit!.address.trim()
+        : regionFallbackAddress.isNotEmpty
+        ? regionFallbackAddress
+        : unitName;
+    final resolvedLat = _latitude ?? _selectedUnit?.latitude ?? 0.0;
+    final resolvedLng = _longitude ?? _selectedUnit?.longitude ?? 0.0;
 
     final params = IncineratorReportSubmissionParams(
       unitId: _isUnregisteredUnit ? null : _selectedUnit?.id,
@@ -531,9 +500,9 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
       villageName: _isUnregisteredUnit
           ? _selectedVillage?.name
           : _selectedUnit?.villageName,
-      address: _address.trim(),
-      latitude: _latitude ?? 0.0,
-      longitude: _longitude ?? 0.0,
+      address: resolvedAddress,
+      latitude: resolvedLat,
+      longitude: resolvedLng,
       conditionStatus: _conditionStatus,
       urgencyLevel: _conditionStatus == IncineratorConditionStatus.normal
           ? null
@@ -603,33 +572,36 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
           appBar: AppPageBar(
             title: _isEdit ? 'Ubah Laporan Incinerator' : 'Lapor Kondisi Unit',
           ),
-          bottomNavigationBar: SafeArea(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: ElevatedButton(
-                onPressed: state.isSubmitting ? null : _onSubmitPressed,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                  backgroundColor: colors.primary,
-                  foregroundColor: colors.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border(top: BorderSide(color: colors.border)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: ElevatedButton(
+                  onPressed: state.isSubmitting ? null : _onSubmitPressed,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
+                  child: state.isSubmitting
+                      ? SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: colors.onPrimary,
+                          ),
+                        )
+                      : Text(_isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'),
                 ),
-                child: state.isSubmitting
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: colors.onPrimary,
-                        ),
-                      )
-                    : Text(_isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'),
               ),
             ),
           ),
@@ -686,7 +658,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                     onChanged: (_) {
                       setState(() {
                         _unitError = null;
-                        _syncSuggestedTitleIfNeeded();
                       });
                     },
                     decoration: _inputDecoration(
@@ -731,21 +702,9 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                 if (_unitError != null) _ErrorText(_unitError!),
                 if (_regionError != null) _ErrorText(_regionError!),
                 const SizedBox(height: 16),
-                const _FieldLabel(text: 'Lokasi & Titik GPS *'),
-                const SizedBox(height: 8),
-                _LocationBox(
-                  address: _address,
-                  latitude: _latitude,
-                  longitude: _longitude,
-                  isResolvingGps: _isResolvingGps,
-                  hasError: _locationError != null,
-                  onPickMap: _pickMapLocation,
-                ),
-                if (_locationError != null) _ErrorText(_locationError!),
-                const SizedBox(height: 16),
                 const _FieldLabel(text: 'Status Kondisi Unit *'),
                 const SizedBox(height: 8),
-                IncineratorConditionChips(
+                IncineratorConditionDropdown(
                   selected: _conditionStatus,
                   onSelected: (next) {
                     setState(() {
@@ -756,7 +715,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                         _issueError = null;
                         _urgencyError = null;
                       }
-                      _syncSuggestedTitleIfNeeded();
                     });
                   },
                 ),
@@ -764,15 +722,14 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                   const SizedBox(height: 16),
                   const _FieldLabel(text: 'Komponen / Kendala Ditemukan *'),
                   const SizedBox(height: 8),
-                  IncineratorIssueChips(
+                  IncineratorIssueDropdown(
                     selectedTags: _issueTags,
-                    onToggle: (tag) {
+                    hasError: _issueError != null,
+                    onChanged: (nextTags) {
                       setState(() {
-                        if (_issueTags.contains(tag)) {
-                          _issueTags.remove(tag);
-                        } else {
-                          _issueTags.add(tag);
-                        }
+                        _issueTags
+                          ..clear()
+                          ..addAll(nextTags);
                         _issueError = null;
                       });
                     },
@@ -781,8 +738,9 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                   const SizedBox(height: 16),
                   const _FieldLabel(text: 'Tingkat Urgensi *'),
                   const SizedBox(height: 8),
-                  IncineratorUrgencyChips(
+                  IncineratorUrgencyDropdown(
                     selected: _urgencyLevel,
+                    hasError: _urgencyError != null,
                     onSelected: (level) {
                       setState(() {
                         _urgencyLevel = level;
@@ -799,7 +757,6 @@ class _JagaIncineratorFormPageState extends State<JagaIncineratorFormPage> {
                   controller: _titleController,
                   maxLength: JagaIncineratorFormValidators.maxTitleLength,
                   onChanged: (_) {
-                    _hasEditedTitleManually = true;
                     if (_titleError != null) {
                       setState(() => _titleError = null);
                     }
@@ -961,10 +918,28 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Text(
-      text,
-      style: AppTextStyles.labelLarge.copyWith(color: colors.textPrimary),
+    final baseStyle = AppTextStyles.labelLarge.copyWith(
+      color: colors.textPrimary,
     );
+    if (text.endsWith(' *')) {
+      final label = text.substring(0, text.length - 2);
+      return Text.rich(
+        TextSpan(
+          style: baseStyle,
+          children: [
+            TextSpan(text: label),
+            TextSpan(
+              text: ' *',
+              style: baseStyle.copyWith(
+                color: colors.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return Text(text, style: baseStyle);
   }
 }
 
@@ -1283,88 +1258,6 @@ class _RegionPickerTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LocationBox extends StatelessWidget {
-  final String address;
-  final double? latitude;
-  final double? longitude;
-  final bool isResolvingGps;
-  final bool hasError;
-  final VoidCallback onPickMap;
-
-  const _LocationBox({
-    required this.address,
-    required this.latitude,
-    required this.longitude,
-    required this.isResolvingGps,
-    required this.hasError,
-    required this.onPickMap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final hasCoords = latitude != null && longitude != null;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: hasError ? colors.error : colors.border),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AkarSvgIcon(AkarIconName.mapPin, color: colors.primaryDark, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  address.isNotEmpty
-                      ? address
-                      : isResolvingGps
-                      ? 'Mengambil titik lokasi GPS...'
-                      : 'Alamat belum dipilih',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: address.isNotEmpty
-                        ? colors.textPrimary
-                        : colors.textHint,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  hasCoords
-                      ? IncineratorUiHelpers.formatCoordinates(
-                          latitude!,
-                          longitude!,
-                        )
-                      : 'Koordinat belum tersedia',
-                  style: AppTextStyles.caption.copyWith(
-                    color: colors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          TextButton(
-            onPressed: onPickMap,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 40),
-              foregroundColor: colors.primaryDark,
-            ),
-            child: const Text('Ubah Peta'),
-          ),
-        ],
       ),
     );
   }

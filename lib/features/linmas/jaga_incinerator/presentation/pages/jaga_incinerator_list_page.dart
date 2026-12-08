@@ -185,150 +185,156 @@ class _JagaIncineratorListPageState extends State<JagaIncineratorListPage> {
       );
     }
 
-    return RefreshIndicator(
-      color: colors.primary,
-      onRefresh: () async {
-        context.read<JagaIncineratorListBloc>().add(
-          const FetchIncineratorReportsEvent(isRefresh: true),
-        );
-      },
-      child: CustomScrollView(
-        controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  IncineratorSummaryCard(summary: state.summary),
-                  const SizedBox(height: 12),
-                  _SearchAndFilterRow(
-                    controller: _searchController,
-                    searchQuery: state.searchQuery,
-                    activeFilterCount: state.activeFilterCount,
-                    onChanged: _onSearchChanged,
-                    onClearSearch: () {
-                      _searchController.clear();
-                      context.read<JagaIncineratorListBloc>().add(
-                        const SearchIncineratorReportsEvent(''),
-                      );
-                    },
-                    onOpenFilter: () => _openFilterSheet(state),
-                  ),
-                  if (state.activeFilterCount > 0) ...[
-                    const SizedBox(height: 10),
-                    _ActiveFilterStrip(
-                      state: state,
-                      onReset: () {
-                        _searchController.clear();
-                        context.read<JagaIncineratorListBloc>().add(
-                          const ResetIncineratorFilterEvent(),
-                        );
-                      },
-                    ),
-                  ],
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Daftar Laporan',
-                          style: AppTextStyles.titleMedium.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Text(
-                          '${state.totalCount} Laporan',
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ],
-              ),
-            ),
-          ),
-          if (state.reports.isEmpty)
-            SliverToBoxAdapter(
-              child: state.hasActiveFilter
-                  ? EmptyStateView(
-                      scrollable: false,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 20,
-                      ),
-                      icon: AkarIconName.searchOff,
-                      title: 'Tidak Ada Laporan Cocok',
-                      message:
-                          'Tidak ditemukan laporan kondisi incinerator yang sesuai dengan pencarian atau filter Anda.',
-                      actionTitle: 'Reset Filter',
-                      actionIcon: AkarIconName.refresh,
-                      onAction: () {
-                        _searchController.clear();
-                        context.read<JagaIncineratorListBloc>().add(
-                          const ResetIncineratorFilterEvent(),
-                        );
-                      },
-                    )
-                  : EmptyStateView(
-                      scrollable: false,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 20,
-                      ),
-                      icon: AkarIconName.jagaIncinerator,
-                      title: 'Belum Ada Laporan Incinerator',
-                      message:
-                          'Laporkan kondisi unit incinerator di wilayah Anda secara rutin atau saat menemukan kendala.',
-                      actionTitle: 'Buat Laporan',
-                      actionIcon: AkarIconName.add,
-                      onAction: _openCreateForm,
-                    ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-              sliver: SliverList.separated(
-                itemCount: state.reports.length + (state.isLoadingMore ? 1 : 0),
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  if (index >= state.reports.length) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Center(
-                        child: CircularProgressIndicator(color: colors.primary),
-                      ),
-                    );
-                  }
-                  final report = state.reports[index];
-                  return IncineratorReportCard(
-                    report: report,
-                    onTap: () => _openDetail(report),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IncineratorSummaryCard(summary: state.summary),
+              const SizedBox(height: 12),
+              _SearchAndFilterRow(
+                controller: _searchController,
+                searchQuery: state.searchQuery,
+                activeFilterCount: state.activeFilterCount,
+                onChanged: _onSearchChanged,
+                onClearSearch: () {
+                  _searchController.clear();
+                  context.read<JagaIncineratorListBloc>().add(
+                    const SearchIncineratorReportsEvent(''),
                   );
                 },
+                onOpenFilter: () => _openFilterSheet(state),
               ),
-            ),
-        ],
-      ),
+              if (state.activeFilterCount > 0) ...[
+                const SizedBox(height: 10),
+                _ActiveFilterStrip(
+                  state: state,
+                  onReset: () {
+                    _searchController.clear();
+                    context.read<JagaIncineratorListBloc>().add(
+                      const ResetIncineratorFilterEvent(),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Daftar Laporan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Text(
+                      '${state.totalCount} Laporan',
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: colors.primary,
+            onRefresh: () async {
+              context.read<JagaIncineratorListBloc>().add(
+                const FetchIncineratorReportsEvent(isRefresh: true),
+              );
+            },
+            child: state.reports.isEmpty
+                ? SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    child: state.hasActiveFilter
+                        ? EmptyStateView(
+                            scrollable: false,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 20,
+                            ),
+                            icon: AkarIconName.searchOff,
+                            title: 'Tidak Ada Laporan Cocok',
+                            message:
+                                'Tidak ditemukan laporan kondisi incinerator yang sesuai dengan pencarian atau filter Anda.',
+                            actionTitle: 'Reset Filter',
+                            actionIcon: AkarIconName.refresh,
+                            onAction: () {
+                              _searchController.clear();
+                              context.read<JagaIncineratorListBloc>().add(
+                                const ResetIncineratorFilterEvent(),
+                              );
+                            },
+                          )
+                        : EmptyStateView(
+                            scrollable: false,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 20,
+                            ),
+                            icon: AkarIconName.jagaIncinerator,
+                            title: 'Belum Ada Laporan Incinerator',
+                            message:
+                                'Laporkan kondisi unit incinerator di wilayah Anda secara rutin atau saat menemukan kendala.',
+                            actionTitle: 'Buat Laporan',
+                            actionIcon: AkarIconName.add,
+                            onAction: _openCreateForm,
+                          ),
+                  )
+                : ListView.separated(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                    itemCount:
+                        state.reports.length + (state.isLoadingMore ? 1 : 0),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      if (index >= state.reports.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: colors.primary,
+                            ),
+                          ),
+                        );
+                      }
+                      final report = state.reports[index];
+                      return IncineratorReportCard(
+                        report: report,
+                        onTap: () => _openDetail(report),
+                      );
+                    },
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }

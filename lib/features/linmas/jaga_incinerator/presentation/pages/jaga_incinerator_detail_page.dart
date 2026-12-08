@@ -111,59 +111,62 @@ class _JagaIncineratorDetailPageState extends State<JagaIncineratorDetailPage> {
             ),
             bottomNavigationBar:
                 (report != null && report.canEditOrDelete)
-                ? SafeArea(
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        border: Border(top: BorderSide(color: colors.border)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: state.isDeleting
-                                  ? null
-                                  : () => _onDelete(report),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                                foregroundColor: colors.errorDark,
-                                side: BorderSide(color: colors.errorBorder),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                ? Container(
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      border: Border(top: BorderSide(color: colors.border)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: state.isDeleting
+                                    ? null
+                                    : () => _onDelete(report),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                  foregroundColor: colors.errorDark,
+                                  side: BorderSide(color: colors.errorBorder),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
+                                child: state.isDeleting
+                                    ? SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: colors.errorDark,
+                                        ),
+                                      )
+                                    : const Text('Hapus'),
                               ),
-                              child: state.isDeleting
-                                  ? SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: colors.errorDark,
-                                      ),
-                                    )
-                                  : const Text('Hapus'),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: state.isDeleting
-                                  ? null
-                                  : () => _onEdit(report),
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 2,
+                              child: ElevatedButton(
+                                onPressed: state.isDeleting
+                                    ? null
+                                    : () => _onEdit(report),
+                                style: ElevatedButton.styleFrom(
+                                  minimumSize: const Size(48, 48),
+                                  backgroundColor: colors.primary,
+                                  foregroundColor: colors.onPrimary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
+                                child: const Text('Ubah Laporan'),
                               ),
-                              child: const Text('Ubah Laporan'),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   )

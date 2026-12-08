@@ -93,6 +93,7 @@ class _IncineratorFilterSheetState extends State<IncineratorFilterSheet> {
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 12),
             Center(
@@ -137,9 +138,9 @@ class _IncineratorFilterSheetState extends State<IncineratorFilterSheet> {
             Divider(height: 1, color: colors.divider),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       'Kondisi Unit',
@@ -147,117 +148,69 @@ class _IncineratorFilterSheetState extends State<IncineratorFilterSheet> {
                         color: colors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: IncineratorConditionStatus.values.map((cond) {
-                        final selected = _selectedCondition == cond;
-                        return FilterChip(
-                          label: Text(cond.shortLabel),
-                          selected: selected,
+                        return _buildFilterChip(
+                          colors: colors,
+                          label: cond.shortLabel,
+                          selected: _selectedCondition == cond,
                           onSelected: (v) {
                             setState(() {
                               _selectedCondition = v ? cond : null;
                             });
                           },
-                          selectedColor: colors.primaryLight,
-                          checkmarkColor: colors.primaryDark,
-                          backgroundColor: colors.surfaceVariant,
-                          side: BorderSide(
-                            color: selected
-                                ? colors.primaryDark
-                                : colors.border,
-                          ),
-                          labelStyle: AppTextStyles.labelMedium.copyWith(
-                            color: selected
-                                ? colors.primaryDark
-                                : colors.textSecondary,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
                         );
                       }).toList(),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     Text(
                       'Status Verifikasi',
                       style: AppTextStyles.labelLarge.copyWith(
                         color: colors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: _filterableStatuses.map((status) {
-                        final selected = _selectedStatus == status;
-                        return FilterChip(
-                          label: Text(status.label),
-                          selected: selected,
+                        return _buildFilterChip(
+                          colors: colors,
+                          label: status.label,
+                          selected: _selectedStatus == status,
                           onSelected: (v) {
                             setState(() {
                               _selectedStatus = v ? status : null;
                             });
                           },
-                          selectedColor: colors.primaryLight,
-                          checkmarkColor: colors.primaryDark,
-                          backgroundColor: colors.surfaceVariant,
-                          side: BorderSide(
-                            color: selected
-                                ? colors.primaryDark
-                                : colors.border,
-                          ),
-                          labelStyle: AppTextStyles.labelMedium.copyWith(
-                            color: selected
-                                ? colors.primaryDark
-                                : colors.textSecondary,
-                            fontWeight: selected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                          ),
                         );
                       }).toList(),
                     ),
                     if (widget.availableDistricts.isNotEmpty) ...[
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       Text(
                         'Kecamatan',
                         style: AppTextStyles.labelLarge.copyWith(
                           color: colors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: widget.availableDistricts.entries.map((entry) {
-                          final selected = _selectedDistrictId == entry.key;
-                          return FilterChip(
-                            label: Text(entry.value),
-                            selected: selected,
+                          return _buildFilterChip(
+                            colors: colors,
+                            label: entry.value,
+                            selected: _selectedDistrictId == entry.key,
                             onSelected: (v) {
                               setState(() {
                                 _selectedDistrictId = v ? entry.key : null;
                               });
                             },
-                            selectedColor: colors.primaryLight,
-                            checkmarkColor: colors.primaryDark,
-                            backgroundColor: colors.surfaceVariant,
-                            side: BorderSide(
-                              color: selected
-                                  ? colors.primaryDark
-                                  : colors.border,
-                            ),
-                            labelStyle: AppTextStyles.labelMedium.copyWith(
-                              color: selected
-                                  ? colors.primaryDark
-                                  : colors.textSecondary,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
                           );
                         }).toList(),
                       ),
@@ -319,6 +272,30 @@ class _IncineratorFilterSheetState extends State<IncineratorFilterSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip({
+    required AppColorScheme colors,
+    required String label,
+    required bool selected,
+    required ValueChanged<bool> onSelected,
+  }) {
+    return FilterChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: onSelected,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      selectedColor: colors.primaryLight,
+      checkmarkColor: colors.primaryDark,
+      backgroundColor: colors.surfaceVariant,
+      side: BorderSide(color: selected ? colors.primaryDark : colors.border),
+      labelStyle: AppTextStyles.labelMedium.copyWith(
+        color: selected ? colors.primaryDark : colors.textSecondary,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
       ),
     );
   }
