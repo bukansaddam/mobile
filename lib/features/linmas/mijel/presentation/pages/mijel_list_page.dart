@@ -250,27 +250,26 @@ class _MijelListBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    if (state.listStatus == MijelListStatus.loading && state.deposits.isEmpty) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const OfflineStatusBanner(),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Memuat daftar setoran mijel...',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
+    if ((state.listStatus == MijelListStatus.initial ||
+            state.listStatus == MijelListStatus.loading) &&
+        state.deposits.isEmpty) {
+      return Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: OfflineStatusBanner(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Memuat daftar setoran mijel...',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.textSecondary,
               ),
             ),
-            const ReportCardShimmerList(itemCount: 4),
-          ],
-        ),
+          ),
+          const Expanded(child: ReportCardShimmerList(itemCount: 4)),
+        ],
       );
     }
 

@@ -281,6 +281,8 @@ class AppRouter {
         memberChatListPath,
         analisisPath,
         jagaIndonesiaPintarPath,
+        mijelPath,
+        catatSetoranMijelPath,
       ];
 
       final isAttemptingLinmasRoute = linmasOnlyPrefixes.any(

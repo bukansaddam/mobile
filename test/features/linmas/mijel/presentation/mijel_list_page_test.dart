@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/widgets/shimmer_loading.dart';
 import 'package:akar/features/linmas/mijel/domain/entities/mijel_deposit_entity.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/create_mijel_deposit_usecase.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/delete_mijel_deposit_usecase.dart';
@@ -39,6 +42,35 @@ void main() {
       ),
     );
   }
+
+  testWidgets('MijelListPage renders loading shimmer without unbounded viewport error and hides FAB', (tester) async {
+    final completer =
+        Completer<Either<Failure, MijelPaginatedDepositsEntity>>();
+    final repo = FakeMijelRepository()
+      ..onGetMyDeposits = ({
+        required int page,
+        required int perPage,
+        required MijelSortBy sortBy,
+        required MijelSortDirection sortDirection,
+        int? locationId,
+        String? dateFrom,
+        String? dateTo,
+      }) => completer.future;
+    final bloc = buildBloc(repo);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(wrap(const MijelListPage(), bloc: bloc));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Memuat daftar setoran mijel...'), findsOneWidget);
+    expect(find.byType(ReportCardShimmerList), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+
+    completer.complete(const Right(MijelPaginatedDepositsEntity()));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('MijelListPage hides FAB on Empty, Filter Kosong, and Error, and shows FAB when Loaded with items', (tester) async {
     final repo = FakeMijelRepository()
