@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 class BansosApiConfig {
   BansosApiConfig._();
 
-  // shortcut: mock bansos hanya untuk pengembangan non-release sebelum /api/bansos/* live, hapus setelah integrasi backend selesai
+  // shortcut: mock bansos hanya untuk pengembangan non-release (DEMO_MODE=true) sebelum /api/bansos/* live, hapus setelah integrasi backend selesai
   static const bool _envMockFlag = bool.fromEnvironment(
-    'BANSOS_USE_MOCK',
+    'DEMO_MODE',
     defaultValue: false,
   );
 
