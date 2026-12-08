@@ -154,7 +154,18 @@ void main() {
       final listAfterCreate = await ds.getActivationSubmissions(
         participantId: participantId,
       );
+      expect(listAfterCreate.any((e) => e.id == 1), isTrue);
       expect(listAfterCreate.any((e) => e.id == submissionId), isTrue);
+
+      final updatedSeeded = await ds.updateActivationReport(
+        participantId: int.parse(participantId),
+        submissionId: 1,
+        notes: 'Catatan seeded diperbarui.',
+      );
+      expect(updatedSeeded.data?.receiverNik, '3201000000000010');
+      expect(updatedSeeded.data?.receiverName, 'Agus Santoso');
+      expect(updatedSeeded.data?.notes, 'Catatan seeded diperbarui.');
+      expect(updatedSeeded.data?.attachments, isNotEmpty);
 
       final updated = await ds.updateActivationReport(
         participantId: int.parse(participantId),
@@ -178,6 +189,17 @@ void main() {
         participantId: participantId,
       );
       expect(listAfterDelete.any((e) => e.id == submissionId), isFalse);
+
+      store.reset();
+      final listAfterReset = await ds.getActivationSubmissions(
+        participantId: participantId,
+      );
+      expect(listAfterReset.length, 1);
+      expect(listAfterReset.first.id, 1);
+      expect(
+        listAfterReset.first.notes,
+        'Penyerahan perlengkapan senter dan rompi piket.',
+      );
     });
   });
 
@@ -286,13 +308,23 @@ void main() {
           jumlahAnggota: 65,
           bidang: 'Sosial',
           alamatSekretariat: 'Jl. Kenanga No. 8, Kel. Sukamaju',
+          province: OrganisasiRegionModel(id: 32, name: 'Jawa Barat'),
+          regency: OrganisasiRegionModel(id: 3273, name: 'Kota Bandung'),
+          district: OrganisasiRegionModel(id: 327301, name: 'Coblong'),
+          village: OrganisasiRegionModel(id: 3273011, name: 'Dago'),
         ),
       );
       expect(added.id, isNotNull);
       expect(added.nama, 'Paguyuban Warga Sejahtera');
+      expect(added.province?.name, 'Jawa Barat');
+      expect(added.regency?.name, 'Kota Bandung');
+      expect(added.district?.name, 'Coblong');
+      expect(added.village?.name, 'Dago');
 
       final filtered = await ds.getOrganisasiList(name: 'Paguyuban');
       expect(filtered.data.length, 1);
+      expect(filtered.data.first.province?.name, 'Jawa Barat');
+      expect(filtered.data.first.village?.name, 'Dago');
 
       final updated = await ds.updateOrganisasi(
         added.id!,
@@ -333,16 +365,27 @@ void main() {
         const InstitusiModel(
           nama: 'SDN Sukamaju 02',
           scope: 'Kelurahan',
-          kategori: 'Pendidikan & Akademik',
-          categoryId: 1,
+          categoryId: 2,
           alamat: 'Jl. Pendidikan No. 5, Kel. Sukamaju',
+          province: InstitusiRegionModel(id: 32, name: 'Jawa Barat'),
+          regency: InstitusiRegionModel(id: 3273, name: 'Kota Bandung'),
+          district: InstitusiRegionModel(id: 327301, name: 'Coblong'),
+          village: InstitusiRegionModel(id: 3273011, name: 'Dago'),
         ),
       );
       expect(added.id, isNotNull);
       expect(added.nama, 'SDN Sukamaju 02');
+      expect(added.kategori, 'Kesehatan Masyarakat');
+      expect(added.province?.name, 'Jawa Barat');
+      expect(added.regency?.name, 'Kota Bandung');
+      expect(added.district?.name, 'Coblong');
+      expect(added.village?.name, 'Dago');
 
       final filtered = await ds.getInstitusiList(name: 'SDN');
       expect(filtered.data.length, 1);
+      expect(filtered.data.first.kategori, 'Kesehatan Masyarakat');
+      expect(filtered.data.first.province?.name, 'Jawa Barat');
+      expect(filtered.data.first.village?.name, 'Dago');
 
       final updated = await ds.updateInstitusi(
         added.id!,

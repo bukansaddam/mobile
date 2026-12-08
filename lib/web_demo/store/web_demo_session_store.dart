@@ -43,6 +43,10 @@ class WebDemoSessionStore {
   final List<Map<String, dynamic>> rondaReports = <Map<String, dynamic>>[];
   Map<String, dynamic> dashboardSummary = <String, dynamic>{};
   Map<String, dynamic> activationStatus = <String, dynamic>{};
+  final Map<String, List<Map<String, dynamic>>>
+      activationSubmissionsByParticipant =
+      <String, List<Map<String, dynamic>>>{};
+  int nextActivationSubmissionId = 500;
   Map<String, dynamic> dataUpdateProfile = <String, dynamic>{};
   final List<Map<String, dynamic>> tokohList = <Map<String, dynamic>>[];
   final List<Map<String, dynamic>> organisasiList = <Map<String, dynamic>>[];
@@ -530,5 +534,8 @@ class WebDemoSessionStore {
           'updated_at': '2026-12-08T08:00:00Z',
         },
       ]);
+
+    activationSubmissionsByParticipant.clear();
+    nextActivationSubmissionId = 500;
   }
 }

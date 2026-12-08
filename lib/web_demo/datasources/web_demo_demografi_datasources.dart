@@ -167,13 +167,18 @@ class WebDemoOrganisasiRemoteDatasource implements OrganisasiRemoteDatasource {
 
   Map<String, dynamic> _toMap(OrganisasiModel model, String id) {
     final now = DateTime.now();
-    return model
+    final map = model
         .copyWith(
           id: id,
           createdAt: model.createdAt ?? now,
           updatedAt: now,
         )
         .toJson();
+    if (model.province != null) map['province'] = model.province!.toJson();
+    if (model.regency != null) map['regency'] = model.regency!.toJson();
+    if (model.district != null) map['district'] = model.district!.toJson();
+    if (model.village != null) map['village'] = model.village!.toJson();
+    return map;
   }
 
   @override
@@ -276,6 +281,23 @@ class WebDemoInstitusiRemoteDatasource implements InstitusiRemoteDatasource {
     }
   }
 
+  static const List<Map<String, Object>> _defaultCategoryDefs = [
+    {'id': 1, 'label': 'Pendidikan & Akademik', 'code': 'pendidikan'},
+    {'id': 2, 'label': 'Kesehatan Masyarakat', 'code': 'kesehatan'},
+    {'id': 3, 'label': 'Pemerintahan & Birokrasi', 'code': 'pemerintahan'},
+    {'id': 4, 'label': 'Keagamaan & Sosial', 'code': 'keagamaan'},
+  ];
+
+  String? _resolveCategoryLabel(int? categoryId) {
+    if (categoryId == null) return null;
+    for (final cat in _defaultCategoryDefs) {
+      if (cat['id'] == categoryId) {
+        return cat['label'] as String;
+      }
+    }
+    return null;
+  }
+
   InstitusiModel _toModel(Map<String, dynamic> raw) {
     final normalized = Map<String, dynamic>.from(raw);
     normalized['scope'] ??= 'Kelurahan';
@@ -284,13 +306,24 @@ class WebDemoInstitusiRemoteDatasource implements InstitusiRemoteDatasource {
 
   Map<String, dynamic> _toMap(InstitusiModel model, String id) {
     final now = DateTime.now();
-    return model
+    final resolvedCategory =
+        model.kategori ?? _resolveCategoryLabel(model.categoryId);
+    final map = model
         .copyWith(
           id: id,
+          kategori: resolvedCategory,
           createdAt: model.createdAt ?? now,
           updatedAt: now,
         )
         .toJson();
+    if (resolvedCategory != null) {
+      map['category'] = resolvedCategory;
+    }
+    if (model.province != null) map['province'] = model.province!.toJson();
+    if (model.regency != null) map['regency'] = model.regency!.toJson();
+    if (model.district != null) map['district'] = model.district!.toJson();
+    if (model.village != null) map['village'] = model.village!.toJson();
+    return map;
   }
 
   @override
@@ -391,31 +424,15 @@ class WebDemoInstitusiRemoteDatasource implements InstitusiRemoteDatasource {
     String domain = 'institution',
   }) async {
     await _delay();
-    return <InstitusiCategoryModel>[
-      InstitusiCategoryModel(
-        id: 1,
-        label: 'Pendidikan & Akademik',
-        code: 'pendidikan',
-        domain: domain,
-      ),
-      InstitusiCategoryModel(
-        id: 2,
-        label: 'Kesehatan Masyarakat',
-        code: 'kesehatan',
-        domain: domain,
-      ),
-      InstitusiCategoryModel(
-        id: 3,
-        label: 'Pemerintahan & Birokrasi',
-        code: 'pemerintahan',
-        domain: domain,
-      ),
-      InstitusiCategoryModel(
-        id: 4,
-        label: 'Keagamaan & Sosial',
-        code: 'keagamaan',
-        domain: domain,
-      ),
-    ];
+    return _defaultCategoryDefs
+        .map(
+          (cat) => InstitusiCategoryModel(
+            id: cat['id'] as int,
+            label: cat['label'] as String,
+            code: cat['code'] as String,
+            domain: domain,
+          ),
+        )
+        .toList();
   }
 }

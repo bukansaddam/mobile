@@ -328,18 +328,53 @@ class WebDemoPanicRemoteDatasource implements PanicRemoteDatasource {
 /// In-memory demo implementation of [ActivationRemoteDatasource].
 class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
   WebDemoActivationRemoteDatasource({
+    WebDemoSessionStore? store,
     this.simulatedDelay = const Duration(milliseconds: 100),
-  });
+  }) : _store = store ?? WebDemoSessionStore.instance;
 
+  final WebDemoSessionStore _store;
   final Duration simulatedDelay;
-  int _nextSubmissionId = 500;
-  final Map<String, List<ActivationSubmissionDataModel>>
-      _submissionsByParticipant = <String, List<ActivationSubmissionDataModel>>{};
 
   Future<void> _delay() async {
     if (simulatedDelay > Duration.zero) {
       await Future<void>.delayed(simulatedDelay);
     }
+  }
+
+  Map<String, dynamic> _submissionToMap(ActivationSubmissionDataModel model) {
+    final map = model.toJson();
+    map['attachments'] = model.attachments.map((a) => a.toJson()).toList();
+    return map;
+  }
+
+  List<Map<String, dynamic>> _ensureParticipantSubmissions(
+    String participantId,
+  ) {
+    return _store.activationSubmissionsByParticipant.putIfAbsent(
+      participantId,
+      () => <Map<String, dynamic>>[
+        _submissionToMap(
+          ActivationSubmissionDataModel(
+            id: 1,
+            receiverNik: '3201000000000010',
+            receiverName: 'Agus Santoso',
+            notes: 'Penyerahan perlengkapan senter dan rompi piket.',
+            createdAt: '2026-12-06T09:30:00Z',
+            attachments: <ActivationAttachmentModel>[
+              ActivationAttachmentModel(
+                id: 1,
+                submissionId: 1,
+                fileName: 'dokumentasi_penyerahan.jpg',
+                mimeType: 'image/jpeg',
+                fileUrl: WebDemoMediaRegistry.instance.samplePathFor(
+                  WebDemoMediaKind.general,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   List<ActivationRunModel> _seedRuns() {
@@ -421,29 +456,8 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
     required String participantId,
   }) async {
     await _delay();
-    return List<ActivationSubmissionDataModel>.from(
-      _submissionsByParticipant[participantId] ??
-          <ActivationSubmissionDataModel>[
-            ActivationSubmissionDataModel(
-              id: 1,
-              receiverNik: '3201000000000010',
-              receiverName: 'Agus Santoso',
-              notes: 'Penyerahan perlengkapan senter dan rompi piket.',
-              createdAt: '2026-12-06T09:30:00Z',
-              attachments: <ActivationAttachmentModel>[
-                ActivationAttachmentModel(
-                  id: 1,
-                  submissionId: 1,
-                  fileName: 'dokumentasi_penyerahan.jpg',
-                  mimeType: 'image/jpeg',
-                  fileUrl: WebDemoMediaRegistry.instance.samplePathFor(
-                    WebDemoMediaKind.general,
-                  ),
-                ),
-              ],
-            ),
-          ],
-    );
+    final list = _ensureParticipantSubmissions(participantId);
+    return list.map(ActivationSubmissionDataModel.fromJson).toList();
   }
 
   @override
@@ -457,7 +471,7 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
     bool skipMediaPreparation = false,
   }) async {
     await _delay();
-    final id = _nextSubmissionId++;
+    final id = _store.nextActivationSubmissionId++;
     final nowIso = DateTime.now().toIso8601String();
     final attachmentModels = attachments.isEmpty
         ? <ActivationAttachmentModel>[
@@ -495,11 +509,8 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
       attachments: attachmentModels,
     );
 
-    final list = _submissionsByParticipant.putIfAbsent(
-      participantId,
-      () => <ActivationSubmissionDataModel>[],
-    );
-    list.insert(0, created);
+    final list = _ensureParticipantSubmissions(participantId);
+    list.insert(0, _submissionToMap(created));
 
     return ActivationSubmissionResponseModel(
       success: true,
@@ -524,14 +535,11 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
   }) async {
     await _delay();
     final key = participantId.toString();
-    final list = _submissionsByParticipant.putIfAbsent(
-      key,
-      () => <ActivationSubmissionDataModel>[],
-    );
-    final idx = list.indexWhere((item) => item.id == submissionId);
+    final list = _ensureParticipantSubmissions(key);
+    final idx = list.indexWhere((item) => item['id'] == submissionId);
 
     final existing = idx >= 0
-        ? list[idx]
+        ? ActivationSubmissionDataModel.fromJson(list[idx])
         : ActivationSubmissionDataModel(
             id: submissionId,
             createdAt: DateTime.now().toIso8601String(),
@@ -543,10 +551,11 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
       receiverName: receiverName ?? existing.receiverName,
     );
 
+    final updatedMap = _submissionToMap(updated);
     if (idx >= 0) {
-      list[idx] = updated;
+      list[idx] = updatedMap;
     } else {
-      list.insert(0, updated);
+      list.insert(0, updatedMap);
     }
 
     return ActivationSubmissionResponseModel(
@@ -566,8 +575,8 @@ class WebDemoActivationRemoteDatasource implements ActivationRemoteDatasource {
     required int submissionId,
   }) async {
     await _delay();
-    final list = _submissionsByParticipant[participantId.toString()];
-    list?.removeWhere((item) => item.id == submissionId);
+    final list = _ensureParticipantSubmissions(participantId.toString());
+    list.removeWhere((item) => item['id'] == submissionId);
   }
 }
 
