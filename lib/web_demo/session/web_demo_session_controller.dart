@@ -59,6 +59,7 @@ class WebDemoSessionController extends ChangeNotifier {
       _role = nextRole;
       WebDemoSessionStore.instance.switchRole(nextRole);
       await _seedAuthSession(nextRole);
+      _navigateToRoleHome(nextRole);
       _sessionGeneration++;
       notifyListeners();
       AppLogger.i('[WEB_DEMO_SESSION] Switched role to ${nextRole.name}');
