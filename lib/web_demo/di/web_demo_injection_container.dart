@@ -1015,12 +1015,25 @@ Future<void> initWebDemoDependencies({
     ),
   );
 
-  // Seed initial authenticated persona into AuthLocalDatasource
+  // Seed initial authenticated persona into AuthLocalDatasource and hydrate AuthBloc
+  // before runApp so browser reloads on deep routes (e.g. #/main, #/presensi)
+  // never mount with AuthInitial.
   final authLocal = sl<AuthLocalDatasource>();
   final seedUser = store.userForRole(initialRole);
   await authLocal.saveUser(seedUser);
   await authLocal.saveToken('demo-access-token-${initialRole.name}');
   await authLocal.saveRefreshToken('demo-refresh-token-${initialRole.name}');
+
+  final authBloc = sl<AuthBloc>();
+  final settled = authBloc.stream
+      .firstWhere((state) => state is! AuthInitial && state is! AuthChecking)
+      .timeout(const Duration(seconds: 5));
+  authBloc.add(const CheckAuthStatusEvent());
+  try {
+    await settled;
+  } catch (e) {
+    AppLogger.w('[WEB_DEMO_DI] Initial AuthBloc hydration timed out ($e)');
+  }
 
   AppLogger.i(
     '[WEB_DEMO_DI] Initialized isolated web demo dependencies (role=${initialRole.name})',

@@ -204,7 +204,18 @@ class WebDemoSessionController extends ChangeNotifier {
     await authLocal.saveRefreshToken('demo-refresh-token-${role.name}');
 
     if (sl.isRegistered<AuthBloc>()) {
-      sl<AuthBloc>().add(const CheckAuthStatusEvent());
+      final authBloc = sl<AuthBloc>();
+      final settled = authBloc.stream
+          .firstWhere(
+            (state) => state is! AuthInitial && state is! AuthChecking,
+          )
+          .timeout(const Duration(seconds: 5));
+      authBloc.add(const CheckAuthStatusEvent());
+      try {
+        await settled;
+      } catch (e) {
+        AppLogger.w('[WEB_DEMO_SESSION] AuthBloc check timed out ($e)');
+      }
     }
   }
 }

@@ -280,5 +280,47 @@ void main() {
         controller.dispose();
       },
     );
+
+    test(
+      'initWebDemoDependencies hydrates AuthBloc to AuthAuthenticated for deep-link refresh',
+      () async {
+        await initWebDemoDependencies(initialRole: WebDemoRole.linmas);
+
+        final authState = webDemoSl<AuthBloc>().state;
+        expect(authState, isA<AuthAuthenticated>());
+        final authenticated = authState as AuthAuthenticated;
+        expect(authenticated.user.role, 'officer');
+      },
+    );
+
+    test(
+      'WebDemoLaunchOptions.fromUri infers Linmas role from Linmas hash routes when role param omitted',
+      () {
+        final mainRefresh = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/#/main'),
+        );
+        expect(mainRefresh.role, WebDemoRole.linmas);
+
+        final presensiRefresh = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/#/presensi'),
+        );
+        expect(presensiRefresh.role, WebDemoRole.linmas);
+
+        final chatRefresh = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/#/member-chat/room-1'),
+        );
+        expect(chatRefresh.role, WebDemoRole.linmas);
+
+        final explicitOverride = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/?role=masyarakat#/main'),
+        );
+        expect(explicitOverride.role, WebDemoRole.masyarakat);
+
+        final masyarakatRefresh = WebDemoLaunchOptions.fromUri(
+          Uri.parse('http://127.0.0.1:8788/mobile/#/masyarakat/main'),
+        );
+        expect(masyarakatRefresh.role, WebDemoRole.masyarakat);
+      },
+    );
   });
 }
