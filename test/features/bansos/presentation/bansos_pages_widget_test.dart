@@ -14,6 +14,7 @@ import 'package:akar/features/bansos/domain/usecases/bansos_usecases.dart';
 import 'package:akar/features/bansos/presentation/bloc/bansos_bloc/bansos_bloc.dart';
 import 'package:akar/features/bansos/presentation/pages/bansos_detail_page.dart';
 import 'package:akar/features/bansos/presentation/pages/bansos_list_page.dart';
+import 'package:akar/features/bansos/presentation/pages/bansos_report_form_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -356,6 +357,114 @@ void main() {
 
       expect(find.text('Hapus'), findsNothing);
       expect(find.text('Ubah Laporan'), findsNothing);
+    });
+  });
+
+  group('BansosReportFormPage', () {
+    const officerUser = UserEntity(id: 9, name: 'Linmas', role: 'officer');
+    const program = BansosProgramEntity(
+      id: 101,
+      title: 'Paket Sembako Tahap 1',
+      category: 'Sembako',
+      description: 'Desc',
+      organizer: 'Kel. Sukajadi',
+      region: 'Kel. Sukajadi',
+      status: BansosProgramStatus.active,
+      myReceiptStatus: BansosReceiptStatus.notReported,
+    );
+
+    testWidgets('member role shows Linmas KTA/name search and manual fallback', (
+      tester,
+    ) async {
+      final repo = _TestBansosRepo();
+      final bloc = _makeBloc(repo);
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(
+        _wrap(
+          child: const BansosReportFormPage(program: program),
+          bansosBloc: bloc,
+          user: memberUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pemberi Bansos (Anggota Linmas)'), findsOneWidget);
+      expect(find.text('Input Manual'), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<BansosGiverTier>), findsNothing);
+    });
+
+    testWidgets('officer role shows Dropdown Tingkatan Pemberi and switches Lainnya to manual', (
+      tester,
+    ) async {
+      final repo = _TestBansosRepo();
+      final bloc = _makeBloc(repo);
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(
+        _wrap(
+          child: const BansosReportFormPage(program: program),
+          bansosBloc: bloc,
+          user: officerUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tingkatan Pemberi'), findsOneWidget);
+      final dropdown = find.byType(DropdownButtonFormField<BansosGiverTier>);
+      expect(dropdown, findsOneWidget);
+
+      await tester.tap(dropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lainnya (Input Manual)').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nama Pemberi (Lainnya)'), findsOneWidget);
+    });
+
+    testWidgets('resubmit mode prefills giver & notes but requires new attachment', (
+      tester,
+    ) async {
+      final repo = _TestBansosRepo();
+      final bloc = _makeBloc(repo);
+      addTearDown(bloc.close);
+
+      final rejected = BansosReceiptEntity(
+        id: 502,
+        programId: 101,
+        status: BansosReceiptStatus.rejected,
+        rejectionReason: 'Foto buram',
+        receivedDate: DateTime(2026, 12, 6),
+        giverTier: BansosGiverTier.linmas,
+        giverId: 128,
+        giverCode: 'AKAR-000128',
+        giverName: 'Agus Setiawan',
+        notes: 'Catatan lama',
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          child: BansosReportFormPage(
+            program: program,
+            existingReceipt: rejected,
+            isResubmit: true,
+          ),
+          bansosBloc: bloc,
+          user: memberUser,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Agus Setiawan'), findsOneWidget);
+      expect(find.text('Catatan lama'), findsOneWidget);
+
+      await tester.tap(find.text('Kirim Laporan Terima'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Wajib menyertakan minimal 1 foto atau video bukti penerimaan.'),
+        findsOneWidget,
+      );
     });
   });
 }
