@@ -10,6 +10,7 @@ import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_b
 import 'package:akar/features/linmas/main/presentation/pages/main_screen.dart';
 import 'package:akar/features/linmas/member_chat/presentation/state/member_chat_mock_store.dart';
 import 'package:akar/features/linmas/member_chat/presentation/widgets/member_chat_app_bar_button.dart';
+import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
 import 'package:akar/features/linmas/panic/presentation/bloc/panic_bloc/panic_bloc.dart';
 import 'package:akar/features/notifications/presentation/bloc/notification_bloc/notification_bloc.dart';
 import 'package:akar/features/profile/presentation/bloc/profile_bloc/profile_bloc.dart';
@@ -88,6 +89,15 @@ class _FakeBankSampahBloc extends Fake implements BankSampahBloc {
   Stream<BankSampahState> get stream => const Stream.empty();
   @override
   List<BankSampahReportEntity> get listReports => const [];
+}
+
+class _FakeMijelBloc extends Fake implements MijelBloc {
+  @override
+  MijelState get state => const MijelState();
+  @override
+  Stream<MijelState> get stream => const Stream.empty();
+  @override
+  void add(MijelEvent event) {}
 }
 
 void main() {
@@ -212,6 +222,7 @@ void main() {
               BlocProvider<ActivationBloc>.value(value: _FakeActivationBloc()),
               BlocProvider<AnalisisBloc>.value(value: _FakeAnalisisBloc()),
               BlocProvider<BankSampahBloc>.value(value: _FakeBankSampahBloc()),
+              BlocProvider<MijelBloc>.value(value: _FakeMijelBloc()),
             ],
             child: MaterialApp.router(routerConfig: router),
           ),

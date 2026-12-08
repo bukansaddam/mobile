@@ -122,6 +122,8 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
         return 'Ronda Malam';
       case OfflineFeatureType.bankSampah:
         return 'Bank Sampah';
+      case OfflineFeatureType.mijel:
+        return 'Mijel';
       case OfflineFeatureType.activation:
         return 'Aktivasi';
     }
@@ -132,6 +134,7 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
     final candidates = [
       payload['title'],
       payload['activity_title'],
+      payload['location_name'],
       payload['waste_type'],
       payload['keterangan'],
     ];

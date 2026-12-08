@@ -78,16 +78,16 @@ class HomeMenuCatalog {
         },
       ),
       HomeMenuItem(
-        id: 'demografi',
-        title: 'Demografi',
-        shortTitle: 'Demografi',
-        subtitle: 'Tokoh sekitar',
-        svgIcon: AkarIconName.demografi,
-        accentColor: colors.emerald,
+        id: 'mijel',
+        title: 'Mijel',
+        shortTitle: 'Mijel',
+        subtitle: 'Minyak jelantah',
+        svgIcon: AkarIconName.jerrycan,
+        accentColor: colors.earth,
         group: HomeMenuGroup.dailyOperations,
         onTap: () {
           onBeforeNavigate();
-          context.pushNamed('demografi');
+          context.pushNamed(AppRouter.mijel);
         },
       ),
       HomeMenuItem(
@@ -101,6 +101,19 @@ class HomeMenuCatalog {
         onTap: () {
           onBeforeNavigate();
           context.pushNamed('bankSampah');
+        },
+      ),
+      HomeMenuItem(
+        id: 'demografi',
+        title: 'Demografi',
+        shortTitle: 'Demografi',
+        subtitle: 'Tokoh sekitar',
+        svgIcon: AkarIconName.demografi,
+        accentColor: colors.emerald,
+        group: HomeMenuGroup.dailyOperations,
+        onTap: () {
+          onBeforeNavigate();
+          context.pushNamed('demografi');
         },
       ),
       HomeMenuItem(
