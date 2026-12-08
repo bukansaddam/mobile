@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:akar/core/widgets/app_local_image.dart';
@@ -64,4 +65,45 @@ void main() {
       expect(find.text('fallback_error'), findsOneWidget);
     },
   );
+
+  group('AppLocalImage.canDisplay', () {
+    test('returns true for registered virtual path, demo_assets, and http(s)', () {
+      final virtualPath = WebDemoMediaRegistry.instance.registerBytes(
+        bytes: _kSamplePngBytes,
+        filename: 'valid.png',
+      );
+
+      expect(AppLocalImage.canDisplay(virtualPath), isTrue);
+      expect(
+        AppLocalImage.canDisplay('demo_assets/photos/demo_kegiatan.webp'),
+        isTrue,
+      );
+      expect(
+        AppLocalImage.canDisplay('https://example.com/photo.jpg'),
+        isTrue,
+      );
+    });
+
+    test('returns false for missing virtual path or missing local file', () {
+      expect(
+        AppLocalImage.canDisplay('webdemo://mem/999/missing.png'),
+        isFalse,
+      );
+      expect(
+        AppLocalImage.canDisplay('/nonexistent/path/to/image.png'),
+        isFalse,
+      );
+    });
+
+    test('returns true for existing local file on non-web', () async {
+      final tempDir = await Directory.systemTemp.createTemp('app_local_img_test');
+      try {
+        final file = File('${tempDir.path}/sample.png')
+          ..writeAsBytesSync(_kSamplePngBytes);
+        expect(AppLocalImage.canDisplay(file.path), isTrue);
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    });
+  });
 }

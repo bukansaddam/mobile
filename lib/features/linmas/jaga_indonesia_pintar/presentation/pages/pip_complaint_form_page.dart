@@ -584,7 +584,7 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(13),
-                  child: file.existsSync()
+                  child: AppLocalImage.canDisplay(file.path)
                       ? AppLocalImage(
                           path: file.path,
                           fit: BoxFit.cover,

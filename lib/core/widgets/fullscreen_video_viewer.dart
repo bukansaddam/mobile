@@ -5,6 +5,7 @@ import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/utils/app_logger.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,9 +65,18 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
     try {
       final url = widget.pathOrUrl;
       if (kIsWeb) {
+        final memoryBytes = WebDemoMediaRegistry.instance.bytesFor(url);
+        final videoUri = memoryBytes != null
+            ? Uri.dataFromBytes(
+                memoryBytes,
+                mimeType: _mimeTypeFromPath(url),
+              )
+            : Uri.parse(url);
         final controller = VideoPlayerController.networkUrl(
-          Uri.parse(url),
-          httpHeaders: widget.httpHeaders ?? const {},
+          videoUri,
+          httpHeaders: memoryBytes != null
+              ? const {}
+              : (widget.httpHeaders ?? const {}),
         );
         await controller.initialize();
         await controller.setLooping(true);
@@ -229,6 +239,19 @@ class _FullscreenVideoViewerState extends State<FullscreenVideoViewer> {
     final dotIndex = path.lastIndexOf('.');
     if (dotIndex == -1 || dotIndex == path.length - 1) return null;
     return path.substring(dotIndex).toLowerCase();
+  }
+
+  String _mimeTypeFromPath(String path) {
+    switch (_extensionFromPath(path)) {
+      case '.webm':
+        return 'video/webm';
+      case '.mov':
+        return 'video/quicktime';
+      case '.m4v':
+        return 'video/x-m4v';
+      default:
+        return 'video/mp4';
+    }
   }
 
   @override

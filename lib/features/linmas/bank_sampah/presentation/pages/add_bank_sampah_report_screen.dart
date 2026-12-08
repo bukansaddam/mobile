@@ -950,7 +950,7 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
     final hasExistingLocal =
         existingLocalPath != null &&
         existingLocalPath.isNotEmpty &&
-        File(existingLocalPath).existsSync();
+        AppLocalImage.canDisplay(existingLocalPath);
     final existingUrl = initial?.displayPhotoUrl ?? initial?.fotoUrl;
     final hasExistingUrl = existingUrl != null && existingUrl.isNotEmpty;
 

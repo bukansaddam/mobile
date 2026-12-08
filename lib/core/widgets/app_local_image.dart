@@ -31,6 +31,23 @@ class AppLocalImage extends StatelessWidget {
     this.errorBuilder,
   });
 
+  /// Checks whether [path] can be rendered safely on the current platform
+  /// without calling `dart:io` filesystem APIs on Web or for virtual paths.
+  static bool canDisplay(String path) {
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) return false;
+    if (WebDemoMediaRegistry.instance.isKnownVirtualPath(trimmed)) return true;
+    if (trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        WebDemoMediaRegistry.instance.isDemoAssetUrl(trimmed)) {
+      return true;
+    }
+    if (trimmed.startsWith('webdemo://') || kIsWeb) {
+      return false;
+    }
+    return File(trimmed).existsSync();
+  }
+
   @override
   Widget build(BuildContext context) {
     final memoryBytes = WebDemoMediaRegistry.instance.bytesFor(path);

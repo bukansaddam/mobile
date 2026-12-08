@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
@@ -356,10 +355,9 @@ class _PipComplaintDetailPageState extends State<PipComplaintDetailPage> {
         errorWidget: (_, _, _) => _buildAttachmentFallback(colors, fileName),
       );
     } else {
-      final file = File(path);
-      if (file.existsSync()) {
+      if (AppLocalImage.canDisplay(path)) {
         content = AppLocalImage(
-          path: file.path,
+          path: path,
           width: 100,
           height: 100,
           fit: BoxFit.cover,

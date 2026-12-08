@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_mutation_policy.dart';
@@ -102,7 +100,7 @@ class BankSampahDetailSheet extends StatelessWidget {
     final hasLocalPhoto =
         report.fotoPath != null &&
         report.fotoPath!.isNotEmpty &&
-        File(report.fotoPath!).existsSync();
+        AppLocalImage.canDisplay(report.fotoPath!);
     final photoUrl = report.displayPhotoUrl ?? report.fotoUrl;
     final hasUrlPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final hasPhoto = hasLocalPhoto || hasUrlPhoto;

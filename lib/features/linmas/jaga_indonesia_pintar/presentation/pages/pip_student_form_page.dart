@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -1280,12 +1278,11 @@ class _DocumentPreviewThumb extends StatelessWidget {
         errorWidget: (_, _, _) => _fallback(colors),
       );
     }
-    final file = File(trimmed);
-    if (file.existsSync()) {
+    if (AppLocalImage.canDisplay(trimmed)) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: AppLocalImage(
-          path: file.path,
+          path: trimmed,
           width: 36,
           height: 36,
           fit: BoxFit.cover,

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:akar/core/constants/api_constants.dart';
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
@@ -125,7 +123,7 @@ class JagaTanahDetailMediaStrip extends StatelessWidget {
                   httpHeaders: headers,
                   errorIcon: AkarIconName.brokenImage,
                 )
-              else if (File(url).existsSync())
+              else if (AppLocalImage.canDisplay(url))
                 AppLocalImage(
                   path: url,
                   fit: BoxFit.cover,
