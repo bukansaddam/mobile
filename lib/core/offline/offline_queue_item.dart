@@ -1,4 +1,13 @@
-enum OfflineFeatureType { jagaTanah, complaint, ronda, bankSampah, mijel, activation, bansos }
+enum OfflineFeatureType {
+  jagaTanah,
+  complaint,
+  ronda,
+  bankSampah,
+  mijel,
+  activation,
+  bansos,
+  jagaIncinerator,
+}
 
 enum OfflineItemStatus {
   pending,

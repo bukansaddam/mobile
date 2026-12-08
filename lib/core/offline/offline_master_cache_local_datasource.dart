@@ -14,6 +14,7 @@ class OfflineMasterCacheLocalDatasource {
   static const String keyCategoriesReport = 'categories_report';
   static const String keyBankSampahLocations = 'bank_sampah_locations';
   static const String keyMijelLocations = 'mijel_locations';
+  static const String keyIncineratorUnits = 'incinerator_units';
   static const String keyBaselineProvinces = 'baseline_regions_provinces';
 
   final Future<Directory> Function() _rootDirectory;
