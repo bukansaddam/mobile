@@ -201,6 +201,10 @@ void main() {
         expect(find.text('Quick Jump'), findsOneWidget);
         expect(find.text('Reset Demo'), findsOneWidget);
         expect(find.text('Demo App Child'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_portal_card')),
+          findsOneWidget,
+        );
 
         final bezelFinder = find.byKey(const ValueKey<String>('web_demo_bezel'));
         expect(bezelFinder, findsOneWidget);

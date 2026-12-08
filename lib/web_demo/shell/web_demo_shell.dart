@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/theme/app_theme.dart';
+import 'package:akar/core/theme/web_demo_portal_colors.dart';
 import 'package:akar/web_demo/bridge/web_demo_post_message_bridge.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
@@ -138,7 +139,7 @@ class _WebDemoShellState extends State<WebDemoShell> {
             child: Theme(
               data: AppTheme.lightTheme,
               child: Material(
-                color: colors.background,
+                color: WebDemoPortalColors.canvas,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     if (constraints.maxWidth >= 840) {
@@ -152,7 +153,6 @@ class _WebDemoShellState extends State<WebDemoShell> {
                     return _CompactStage(
                       controls: widget.options.controls,
                       controller: widget.controller,
-                      colors: colors,
                       keyedChild: keyedChild,
                       mobileBarExpanded: _mobileBarExpanded,
                       onToggleExpanded: () => setState(
@@ -219,7 +219,6 @@ class _EmbedViewport extends StatelessWidget {
       );
     }
 
-    const colors = AppColorScheme.light;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
@@ -232,11 +231,11 @@ class _EmbedViewport extends StatelessWidget {
               child: Theme(
                 data: AppTheme.lightTheme,
                 child: Material(
-                  color: colors.surface.withValues(alpha: 0.94),
+                  color: WebDemoPortalColors.cardSurface.withValues(alpha: 0.96),
                   elevation: 2,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
-                    side: BorderSide(color: colors.border),
+                    side: const BorderSide(color: WebDemoPortalColors.cardBorder),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -267,13 +266,13 @@ class _EmbedViewport extends StatelessWidget {
                               minWidth: 48,
                               minHeight: 48,
                             ),
-                            child: Center(
+                            child: const Center(
                               widthFactor: 1,
                               heightFactor: 1,
                               child: Icon(
                                 Icons.refresh_rounded,
                                 size: 18,
-                                color: colors.primaryDark,
+                                color: WebDemoPortalColors.forestInk,
                               ),
                             ),
                           ),
@@ -395,7 +394,6 @@ class _DesktopStage extends StatelessWidget {
                 ),
                 child: _SideControlPanel(
                   controller: controller,
-                  colors: colors,
                 ),
               ),
             ],
@@ -410,7 +408,6 @@ class _CompactStage extends StatelessWidget {
   const _CompactStage({
     required this.controls,
     required this.controller,
-    required this.colors,
     required this.keyedChild,
     required this.mobileBarExpanded,
     required this.onToggleExpanded,
@@ -418,7 +415,6 @@ class _CompactStage extends StatelessWidget {
 
   final bool controls;
   final WebDemoSessionController controller;
-  final AppColorScheme colors;
   final Widget keyedChild;
   final bool mobileBarExpanded;
   final VoidCallback onToggleExpanded;
@@ -435,9 +431,11 @@ class _CompactStage extends StatelessWidget {
           bottom: false,
           child: Container(
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              border: Border(bottom: BorderSide(color: colors.border)),
+            decoration: const BoxDecoration(
+              color: WebDemoPortalColors.cardSurface,
+              border: Border(
+                bottom: BorderSide(color: WebDemoPortalColors.cardBorder),
+              ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Column(
@@ -445,13 +443,10 @@ class _CompactStage extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        shape: BoxShape.circle,
-                      ),
+                    const Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: WebDemoPortalColors.goldAccent,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -460,7 +455,8 @@ class _CompactStage extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelLarge.copyWith(
-                          color: colors.textPrimary,
+                          color: WebDemoPortalColors.forestInk,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -473,7 +469,7 @@ class _CompactStage extends StatelessWidget {
                           mobileBarExpanded
                               ? Icons.expand_less_rounded
                               : Icons.expand_more_rounded,
-                          color: colors.textPrimary,
+                          color: WebDemoPortalColors.forestInk,
                         ),
                       ),
                     ),
@@ -481,20 +477,18 @@ class _CompactStage extends StatelessWidget {
                 ),
                 if (mobileBarExpanded) ...[
                   const SizedBox(height: 8),
-                  _RoleToggleRow(controller: controller, colors: colors),
+                  _RoleToggleRow(controller: controller),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: _ThemeToggleRow(
                           controller: controller,
-                          colors: colors,
                         ),
                       ),
                       const SizedBox(width: 8),
                       _ResetDemoButton(
                         onTap: controller.resetDemo,
-                        colors: colors,
                         compact: true,
                       ),
                     ],
@@ -513,11 +507,9 @@ class _CompactStage extends StatelessWidget {
 class _SideControlPanel extends StatelessWidget {
   const _SideControlPanel({
     required this.controller,
-    required this.colors,
   });
 
   final WebDemoSessionController controller;
-  final AppColorScheme colors;
 
   @override
   Widget build(BuildContext context) {
@@ -526,130 +518,194 @@ class _SideControlPanel extends StatelessWidget {
         : _masyarakatScenarios;
 
     return Container(
+      key: const ValueKey<String>('web_demo_portal_card'),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.border),
+        color: WebDemoPortalColors.cardSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: WebDemoPortalColors.cardBorder,
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: WebDemoPortalColors.cardShadow,
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    shape: BoxShape.circle,
-                  ),
+      child: CustomPaint(
+        foregroundPainter: const _EditorialCornerBracketsPainter(),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(26, 26, 26, 26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Portal Simulasi',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.headlineSmall.copyWith(
+                  color: WebDemoPortalColors.forestInk,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                  letterSpacing: -0.3,
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Portal Simulasi',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.headlineSmall.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Ganti peran pengguna, tema tampilan, atau lompat langsung ke fitur aktif.',
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: WebDemoPortalColors.oliveMuted,
+                  fontSize: 13.5,
+                  height: 1.5,
                 ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Ganti peran pengguna, tema tampilan, atau lompat langsung ke fitur aktif.',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: colors.textSecondary,
               ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Peran Aktif',
-              style: AppTextStyles.labelLarge.copyWith(
-                color: colors.textPrimary,
+              const SizedBox(height: 18),
+              const Divider(
+                color: WebDemoPortalColors.divider,
+                height: 1,
+                thickness: 1,
               ),
-            ),
-            const SizedBox(height: 8),
-            _RoleToggleRow(controller: controller, colors: colors),
-            const SizedBox(height: 16),
-            Text(
-              'Tema Tampilan',
-              style: AppTextStyles.labelLarge.copyWith(
-                color: colors.textPrimary,
+              const SizedBox(height: 18),
+              Text(
+                'Peran Aktif',
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: WebDemoPortalColors.forestInk,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            _ThemeToggleRow(controller: controller, colors: colors),
-            const SizedBox(height: 20),
-            Text(
-              'Quick Jump',
-              style: AppTextStyles.labelLarge.copyWith(
-                color: colors.textPrimary,
+              const SizedBox(height: 8),
+              _RoleToggleRow(controller: controller),
+              const SizedBox(height: 16),
+              Text(
+                'Tema Tampilan',
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: WebDemoPortalColors.forestInk,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: scenarios
-                  .map(
-                    (item) => _ScenarioChip(
-                      label: item.label,
-                      colors: colors,
-                      onTap: () => controller.navigateToSlug(item.slug),
-                    ),
-                  )
-                  .toList(growable: false),
-            ),
-            const SizedBox(height: 24),
-            Divider(color: colors.divider, height: 1),
-            const SizedBox(height: 16),
-            _ResetDemoButton(
-              onTap: controller.resetDemo,
-              colors: colors,
-            ),
-          ],
+              const SizedBox(height: 8),
+              _ThemeToggleRow(controller: controller),
+              const SizedBox(height: 18),
+              Text(
+                'Quick Jump',
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: WebDemoPortalColors.forestInk,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: scenarios
+                    .map(
+                      (item) => _ScenarioChip(
+                        label: item.label,
+                        onTap: () => controller.navigateToSlug(item.slug),
+                      ),
+                    )
+                    .toList(growable: false),
+              ),
+              const SizedBox(height: 22),
+              const Divider(
+                color: WebDemoPortalColors.divider,
+                height: 1,
+                thickness: 1,
+              ),
+              const SizedBox(height: 18),
+              _ResetDemoButton(
+                onTap: controller.resetDemo,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+class _EditorialCornerBracketsPainter extends CustomPainter {
+  const _EditorialCornerBracketsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const inset = 12.0;
+    const arm = 14.0;
+    const cornerRadius = 6.0;
+
+    final paint = Paint()
+      ..color = WebDemoPortalColors.goldAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final topLeft = Path()
+      ..moveTo(inset, inset + arm)
+      ..lineTo(inset, inset + cornerRadius)
+      ..quadraticBezierTo(inset, inset, inset + cornerRadius, inset)
+      ..lineTo(inset + arm, inset);
+
+    final bottomRight = Path()
+      ..moveTo(size.width - inset - arm, size.height - inset)
+      ..lineTo(size.width - inset - cornerRadius, size.height - inset)
+      ..quadraticBezierTo(
+        size.width - inset,
+        size.height - inset,
+        size.width - inset,
+        size.height - inset - cornerRadius,
+      )
+      ..lineTo(size.width - inset, size.height - inset - arm);
+
+    canvas.drawPath(topLeft, paint);
+    canvas.drawPath(bottomRight, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EditorialCornerBracketsPainter oldDelegate) =>
+      false;
+}
+
 class _RoleToggleRow extends StatelessWidget {
   const _RoleToggleRow({
     required this.controller,
-    required this.colors,
   });
 
   final WebDemoSessionController controller;
-  final AppColorScheme colors;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _SegmentedOptionButton(
-            label: 'Masyarakat',
-            selected: controller.role == WebDemoRole.masyarakat,
-            colors: colors,
-            onTap: () => controller.switchRole(WebDemoRole.masyarakat),
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: WebDemoPortalColors.traySurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: WebDemoPortalColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SegmentedOptionButton(
+              label: 'Masyarakat',
+              icon: Icons.person_outline_rounded,
+              selected: controller.role == WebDemoRole.masyarakat,
+              onTap: () => controller.switchRole(WebDemoRole.masyarakat),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _SegmentedOptionButton(
-            label: 'Linmas',
-            selected: controller.role == WebDemoRole.linmas,
-            colors: colors,
-            onTap: () => controller.switchRole(WebDemoRole.linmas),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _SegmentedOptionButton(
+              label: 'Linmas',
+              icon: Icons.shield_outlined,
+              selected: controller.role == WebDemoRole.linmas,
+              onTap: () => controller.switchRole(WebDemoRole.linmas),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -657,34 +713,40 @@ class _RoleToggleRow extends StatelessWidget {
 class _ThemeToggleRow extends StatelessWidget {
   const _ThemeToggleRow({
     required this.controller,
-    required this.colors,
   });
 
   final WebDemoSessionController controller;
-  final AppColorScheme colors;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _SegmentedOptionButton(
-            label: 'Terang',
-            selected: controller.themeMode != ThemeMode.dark,
-            colors: colors,
-            onTap: () => controller.setThemeMode(ThemeMode.light),
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: WebDemoPortalColors.traySurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: WebDemoPortalColors.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SegmentedOptionButton(
+              label: 'Terang',
+              icon: Icons.light_mode_outlined,
+              selected: controller.themeMode != ThemeMode.dark,
+              onTap: () => controller.setThemeMode(ThemeMode.light),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _SegmentedOptionButton(
-            label: 'Gelap',
-            selected: controller.themeMode == ThemeMode.dark,
-            colors: colors,
-            onTap: () => controller.setThemeMode(ThemeMode.dark),
+          const SizedBox(width: 4),
+          Expanded(
+            child: _SegmentedOptionButton(
+              label: 'Gelap',
+              icon: Icons.dark_mode_outlined,
+              selected: controller.themeMode == ThemeMode.dark,
+              onTap: () => controller.setThemeMode(ThemeMode.dark),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -692,41 +754,56 @@ class _ThemeToggleRow extends StatelessWidget {
 class _SegmentedOptionButton extends StatelessWidget {
   const _SegmentedOptionButton({
     required this.label,
+    required this.icon,
     required this.selected,
-    required this.colors,
     required this.onTap,
   });
 
   final String label;
+  final IconData icon;
   final bool selected;
-  final AppColorScheme colors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? colors.primary : colors.surfaceVariant,
+      color: selected ? WebDemoPortalColors.forestInk : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
+        hoverColor: selected
+            ? WebDemoPortalColors.forestInk
+            : WebDemoPortalColors.traySurfacePressed,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? colors.primaryDark : colors.border,
-            ),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           alignment: Alignment.center,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelLarge.copyWith(
-              color: selected ? colors.onPrimary : colors.textPrimary,
-            ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected
+                    ? WebDemoPortalColors.goldOnDark
+                    : WebDemoPortalColors.oliveMuted,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: selected
+                        ? WebDemoPortalColors.onForest
+                        : WebDemoPortalColors.oliveText,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -737,28 +814,28 @@ class _SegmentedOptionButton extends StatelessWidget {
 class _ScenarioChip extends StatelessWidget {
   const _ScenarioChip({
     required this.label,
-    required this.colors,
     required this.onTap,
   });
 
   final String label;
-  final AppColorScheme colors;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: colors.primaryLight,
-      borderRadius: BorderRadius.circular(999),
+      color: WebDemoPortalColors.traySurface,
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(10),
+        hoverColor: WebDemoPortalColors.traySurfacePressed,
+        splashColor: WebDemoPortalColors.cardBorder,
         child: Container(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: colors.primaryBorder),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: WebDemoPortalColors.cardBorder),
           ),
           child: Center(
             widthFactor: 1,
@@ -768,7 +845,8 @@ class _ScenarioChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.labelMedium.copyWith(
-                color: colors.primaryDark,
+                color: WebDemoPortalColors.oliveText,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -781,51 +859,60 @@ class _ScenarioChip extends StatelessWidget {
 class _ResetDemoButton extends StatelessWidget {
   const _ResetDemoButton({
     required this.onTap,
-    required this.colors,
     this.compact = false,
   });
 
   final VoidCallback onTap;
-  final AppColorScheme colors;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colors.surfaceVariant,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 12 : 16,
-            vertical: 10,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: const [
+          BoxShadow(
+            color: WebDemoPortalColors.ctaShadow,
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: colors.borderStrong),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              Icon(
-                Icons.restart_alt_rounded,
-                size: 18,
-                color: colors.primaryDark,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Reset Demo',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: colors.primaryDark,
+        ],
+      ),
+      child: Material(
+        color: WebDemoPortalColors.forestInk,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 14 : 18,
+              vertical: 12,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+              children: [
+                const Icon(
+                  Icons.restart_alt_rounded,
+                  size: 19,
+                  color: WebDemoPortalColors.goldOnDark,
                 ),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Text(
+                  'Reset Demo',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: WebDemoPortalColors.onForest,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -846,9 +933,8 @@ class _MiniRolePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const colors = AppColorScheme.light;
     return Material(
-      color: selected ? colors.primary : Colors.transparent,
+      color: selected ? WebDemoPortalColors.forestInk : Colors.transparent,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
@@ -865,7 +951,10 @@ class _MiniRolePill extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.labelMedium.copyWith(
-                  color: selected ? colors.onPrimary : colors.textPrimary,
+                  color: selected
+                      ? WebDemoPortalColors.onForest
+                      : WebDemoPortalColors.oliveText,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ),
