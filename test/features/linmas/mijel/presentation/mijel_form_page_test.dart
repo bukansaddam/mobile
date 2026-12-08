@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Ubah Setoran Mijel'), findsOneWidget);
     expect(find.text('Foto Setoran Tersimpan'), findsOneWidget);
 
-    final removeBtn = find.text('Hapus Foto');
+    final removeBtn = find.byTooltip('Hapus Foto');
     await tester.ensureVisible(removeBtn);
     await tester.tap(removeBtn);
     await tester.pumpAndSettle();

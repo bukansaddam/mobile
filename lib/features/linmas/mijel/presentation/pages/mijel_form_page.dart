@@ -12,6 +12,7 @@ import 'package:akar/features/linmas/mijel/domain/validators/mijel_form_validato
 import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
 import 'package:akar/features/linmas/mijel/presentation/utils/mijel_formatters.dart';
 import 'package:akar/features/linmas/mijel/presentation/widgets/mijel_location_picker_sheet.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -115,7 +116,8 @@ class _MijelFormPageState extends State<MijelFormPage> {
   }
 
   void _addQuickVolume(double delta) {
-    final current = MijelFormValidators.parseVolumeInput(_volumeController.text) ?? 0.0;
+    final current =
+        MijelFormValidators.parseVolumeInput(_volumeController.text) ?? 0.0;
     final next = (current + delta).clamp(0.0, MijelFormValidators.maxVolumeLiter);
     setState(() {
       _volumeController.text = _formatVolumeInput(next);
@@ -281,6 +283,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final heroText = colors.isDark ? colors.textPrimary : colors.onPrimary;
 
     return BlocConsumer<MijelBloc, MijelState>(
       listenWhen: (prev, curr) =>
@@ -340,97 +343,110 @@ class _MijelFormPageState extends State<MijelFormPage> {
           appBar: AppPageBar(
             title: _isEdit ? 'Ubah Setoran Mijel' : 'Catat Setoran Mijel',
           ),
-          bottomNavigationBar: SafeArea(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                border: Border(top: BorderSide(color: colors.border)),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: isSubmitting ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.onPrimary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: isSubmitting
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            color: colors.onPrimary,
-                          ),
-                        )
-                      : Text(
-                          _isEdit ? 'Simpan Perubahan' : 'Simpan Laporan',
-                          style: AppTextStyles.labelLarge.copyWith(
-                            color: colors.onPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+          bottomNavigationBar: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              boxShadow: [
+                BoxShadow(
+                  color: colors.shadow.withValues(alpha: 0.08),
+                  blurRadius: 10,
+                  offset: const Offset(0, -4),
                 ),
+              ],
+            ),
+            child: SafeArea(
+              child: ElevatedButton(
+                onPressed: isSubmitting ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colors.primary,
+                  foregroundColor: colors.onPrimary,
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 0,
+                ),
+                child: isSubmitting
+                    ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : Text(
+                        _isEdit ? 'Simpan Perubahan' : 'Simpan Laporan',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ),
-          body: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colors.infoLight,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: colors.info.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AkarSvgIcon(
-                        AkarIconName.info,
-                        color: colors.info,
-                        size: 18,
+          body: GestureDetector(
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: colors.primaryLight,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: colors.primary.withValues(alpha: 0.3),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'Catat hasil penyetoran minyak jelantah. Nilai konversi dihitung otomatis sesuai tarif per liter yang berlaku.',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: colors.textPrimary,
+                    ),
+                    child: Row(
+                      children: [
+                        AkarSvgIcon(
+                          AkarIconName.info,
+                          color: colors.primary,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Catat hasil penyetoran minyak jelantah. Nilai konversi dihitung otomatis sesuai tarif per liter yang berlaku.',
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: colors.primaryDark,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Titik Kumpul Mijel', requiredField: true),
-                const SizedBox(height: 8),
-                Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
+                  const SizedBox(height: 16),
+                  const _FieldLabel(
+                    label: 'Titik Kumpul Mijel',
+                    requiredField: true,
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
                     onTap: () => _pickLocation(state),
                     borderRadius: BorderRadius.circular(14),
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: locationError != null
                               ? colors.error
-                              : colors.border,
+                              : colors.borderStrong,
                         ),
                       ),
                       child: Row(
@@ -439,454 +455,580 @@ class _MijelFormPageState extends State<MijelFormPage> {
                             width: 38,
                             height: 38,
                             decoration: BoxDecoration(
-                              color: colors.earth.withValues(alpha: 0.14),
+                              color: _selectedLocation != null
+                                  ? colors.warningLight
+                                  : colors.surfaceVariant,
                               borderRadius: BorderRadius.circular(10),
+                              border: _selectedLocation != null
+                                  ? Border.all(color: colors.warningBorder)
+                                  : null,
                             ),
                             alignment: Alignment.center,
                             child: AkarSvgIcon(
                               AkarIconName.jerrycan,
                               style: AkarIconStyle.bulk,
-                              color: colors.earth,
+                              color: _selectedLocation != null
+                                  ? colors.earth
+                                  : colors.textHint,
                               size: 20,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _selectedLocation?.name ??
-                                            'Pilih Titik Kumpul Mijel',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTextStyles.titleMedium
-                                            .copyWith(
-                                              color: _selectedLocation != null
-                                                  ? colors.textPrimary
-                                                  : colors.textHint,
-                                              fontWeight: FontWeight.w700,
+                            child: _selectedLocation != null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              _selectedLocation!.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTextStyles.bodyMedium
+                                                  .copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: colors.textPrimary,
+                                                  ),
                                             ),
+                                          ),
+                                          if (_selectedLocation!
+                                                  .distanceMeters !=
+                                              null) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: colors.info.withValues(
+                                                  alpha: 0.1,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                border: Border.all(
+                                                  color: colors.info.withValues(
+                                                    alpha: 0.3,
+                                                  ),
+                                                ),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  AkarSvgIcon(
+                                                    AkarIconName.navigation,
+                                                    size: 11,
+                                                    color: colors.info,
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  Text(
+                                                    MijelFormatters.formatDistance(
+                                                      _selectedLocation!
+                                                          .distanceMeters,
+                                                    ),
+                                                    style: AppTextStyles
+                                                        .labelSmall
+                                                        .copyWith(
+                                                          color: colors.info,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
-                                    ),
-                                    if (_selectedLocation?.distanceMeters !=
-                                        null) ...[
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        MijelFormatters.formatDistance(
-                                          _selectedLocation!.distanceMeters,
+                                      if (_selectedLocation!
+                                          .address
+                                          .isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          _selectedLocation!.address,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyles.caption.copyWith(
+                                            color: colors.textSecondary,
+                                          ),
                                         ),
-                                        style: AppTextStyles.labelSmall
-                                            .copyWith(
-                                              color: colors.primaryDark,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
+                                      ],
                                     ],
-                                  ],
-                                ),
-                                if (_selectedLocation != null &&
-                                    _selectedLocation!.address.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _selectedLocation!.address,
+                                  )
+                                : Text(
+                                    'Cari atau pilih Titik Kumpul Mijel...',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: colors.textSecondary,
+                                    style: AppTextStyles.bodyMedium.copyWith(
+                                      color: colors.textHint,
                                     ),
                                   ),
-                                ],
-                              ],
-                            ),
                           ),
                           const SizedBox(width: 8),
                           AkarSvgIcon(
-                            AkarIconName.chevronDown,
+                            AkarIconName.search,
                             color: colors.textSecondary,
-                            size: 18,
+                            size: 20,
                           ),
                         ],
                       ),
                     ),
                   ),
-                ),
-                if (locationError != null)
-                  _FieldErrorText(message: locationError),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Tanggal Penyetoran', requiredField: true),
-                const SizedBox(height: 8),
-                Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
+                  if (locationError != null)
+                    _FieldErrorText(message: locationError),
+                  const SizedBox(height: 16),
+                  const _FieldLabel(
+                    label: 'Tanggal Penyetoran',
+                    requiredField: true,
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(14),
                     child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
+                        color: colors.surface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: dateError != null
                               ? colors.error
-                              : colors.border,
+                              : colors.borderStrong,
                         ),
                       ),
                       child: Row(
                         children: [
-                          AkarSvgIcon(
-                            AkarIconName.calendar,
-                            color: colors.primary,
-                            size: 18,
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: colors.primaryLight,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: AkarSvgIcon(
+                              AkarIconName.calendar,
+                              color: colors.primary,
+                              size: 20,
+                            ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               DateFormat(
-                                'dd MMMM yyyy',
+                                'd MMMM yyyy',
                                 'id_ID',
                               ).format(_selectedDate),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.bodyMedium.copyWith(
-                                color: colors.textPrimary,
                                 fontWeight: FontWeight.w600,
+                                color: colors.textPrimary,
                               ),
                             ),
+                          ),
+                          AkarSvgIcon(
+                            AkarIconName.edit,
+                            color: colors.textSecondary,
+                            size: 20,
                           ),
                         ],
                       ),
                     ),
                   ),
-                ),
-                if (dateError != null) _FieldErrorText(message: dateError),
-                const SizedBox(height: 16),
-                const _FieldLabel(
-                  label: 'Volume Minyak Jelantah (Liter)',
-                  requiredField: true,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _volumeController,
-                  focusNode: _volumeFocusNode,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  if (dateError != null) _FieldErrorText(message: dateError),
+                  const SizedBox(height: 16),
+                  const _FieldLabel(
+                    label: 'Volume Minyak Jelantah (Liter)',
+                    requiredField: true,
                   ),
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() => _volumeError = null),
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: '0.0',
-                    hintStyle: AppTextStyles.bodyMedium.copyWith(
-                      color: colors.textHint,
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _volumeController,
+                    focusNode: _volumeFocusNode,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    suffixText: 'L',
-                    suffixStyle: AppTextStyles.titleMedium.copyWith(
-                      color: colors.textSecondary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    filled: true,
-                    fillColor: colors.surface,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: colors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: volumeError != null
-                            ? colors.error
-                            : colors.border,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+[\.,]?\d{0,2}'),
                       ),
+                    ],
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) => setState(() => _volumeError = null),
+                    style: AppTextStyles.headlineSmall.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: volumeError != null
-                            ? colors.error
-                            : colors.primary,
-                        width: 1.5,
+                    decoration: InputDecoration(
+                      hintText: '0.0',
+                      hintStyle: AppTextStyles.headlineSmall.copyWith(
+                        color: colors.textHint,
                       ),
-                    ),
-                  ),
-                ),
-                if (volumeError != null) _FieldErrorText(message: volumeError),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _quickVolumes.map((val) {
-                    return ActionChip(
-                      label: Text('+${val.toInt()} L'),
-                      onPressed: () => _addQuickVolume(val),
-                      backgroundColor: colors.surface,
-                      side: BorderSide(color: colors.border),
-                      labelStyle: AppTextStyles.labelMedium.copyWith(
-                        color: colors.primaryDark,
-                        fontWeight: FontWeight.w700,
+                      filled: true,
+                      fillColor: colors.surface,
+                      suffixText: 'L',
+                      suffixStyle: AppTextStyles.titleLarge.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colors.primary,
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
                       ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Nilai Setoran (Otomatis)'),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: colors.primaryLight,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: colors.primaryBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Estimasi Total Nilai:',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.labelSmall.copyWith(
-                                color: colors.primaryDark,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              MijelFormatters.formatRupiah(estimatedTotal),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.headlineSmall.copyWith(
-                                color: colors.primaryDark,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: colors.borderStrong),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: volumeError != null
+                              ? colors.error
+                              : colors.borderStrong,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Flexible(
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: volumeError != null
+                              ? colors.error
+                              : colors.primary,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (volumeError != null) _FieldErrorText(message: volumeError),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _quickVolumes.map((val) {
+                      return InkWell(
+                        onTap: () => _addQuickVolume(val),
+                        borderRadius: BorderRadius.circular(20),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                            horizontal: 12,
+                            vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(10),
+                            color: colors.primaryLight,
+                            borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: colors.primaryBorder),
                           ),
                           child: Text(
-                            MijelFormatters.formatRate(activeRate),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.labelSmall.copyWith(
+                            '+${val.toInt()} L',
+                            style: AppTextStyles.labelMedium.copyWith(
                               color: colors.primaryDark,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      );
+                    }).toList(),
                   ),
-                ),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Foto Bukti Penyetoran (Opsional)'),
-                const SizedBox(height: 8),
-                Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    onTap: _showPhotoSourceSheet,
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: photoError != null
-                              ? colors.error
-                              : colors.border,
+                  const SizedBox(height: 16),
+                  const _FieldLabel(label: 'Nilai Setoran (Otomatis)'),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: colors.primaryGradient,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.primary.withValues(alpha: 0.25),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
                         ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (hasLocalPhoto) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.file(
-                                File(_pickedPhotoPath!),
-                                width: double.infinity,
-                                height: 140,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                          ] else if (hasExistingPhoto) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child:
-                                  existingPhotoUrl.startsWith('http://') ||
-                                      existingPhotoUrl.startsWith('https://')
-                                  ? AppNetworkImage(
-                                      imageUrl: existingPhotoUrl,
-                                      width: double.infinity,
-                                      height: 140,
-                                      fit: BoxFit.cover,
-                                      errorIcon: AkarIconName.brokenImage,
-                                    )
-                                  : Image.file(
-                                      File(existingPhotoUrl),
-                                      width: double.infinity,
-                                      height: 140,
-                                      fit: BoxFit.cover,
-                                    ),
-                            ),
-                            const SizedBox(height: 10),
-                          ],
-                          Row(
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: colors.primaryLight,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                alignment: Alignment.center,
-                                child: AkarSvgIcon(
-                                  AkarIconName.camera,
-                                  color: colors.primaryDark,
-                                  size: 20,
+                              Text(
+                                'Estimasi Total Nilai:',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: heroText.withValues(alpha: 0.85),
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      hasLocalPhoto
-                                          ? 'Foto Bukti Terlampir'
-                                          : (hasExistingPhoto
-                                                ? 'Foto Setoran Tersimpan'
-                                                : 'Ambil Foto / Pilih dari Galeri'),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyles.titleMedium.copyWith(
-                                        color: colors.textPrimary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      hasLocalPhoto
-                                          ? 'Ketuk untuk ganti atau hapus lampiran foto'
-                                          : (hasExistingPhoto
-                                                ? 'Ketuk untuk mengganti foto bukti setoran'
-                                                : 'Dokumentasi jerigen saat penyetoran (Opsional)'),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTextStyles.bodySmall.copyWith(
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  MijelFormatters.formatRupiah(estimatedTotal),
+                                  style: AppTextStyles.headlineMedium.copyWith(
+                                    color: heroText,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                          if (hasLocalPhoto || hasExistingPhoto) ...[
-                            const SizedBox(height: 8),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton(
-                                onPressed: _removePhoto,
-                                child: Text(
-                                  'Hapus Foto',
-                                  style: AppTextStyles.labelMedium.copyWith(
-                                    color: colors.error,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                        ),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: heroText.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              MijelFormatters.formatRate(activeRate),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption.copyWith(
+                                color: heroText,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ],
-                        ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const _FieldLabel(label: 'Foto Bukti Penyetoran (Opsional)'),
+                  const SizedBox(height: 8),
+                  _buildPhotoSection(
+                    colors: colors,
+                    hasLocalPhoto: hasLocalPhoto,
+                    hasExistingPhoto: hasExistingPhoto,
+                    existingPhotoUrl: existingPhotoUrl,
+                    hasError: photoError != null,
+                  ),
+                  if (photoError != null) _FieldErrorText(message: photoError),
+                  const SizedBox(height: 16),
+                  const _FieldLabel(label: 'Catatan (Opsional)'),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _notesController,
+                    focusNode: _notesFocusNode,
+                    maxLines: 3,
+                    maxLength: MijelFormValidators.maxNotesLength,
+                    textInputAction: TextInputAction.done,
+                    onChanged: (_) => setState(() => _notesError = null),
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText:
+                          'Contoh: Setoran minyak goreng bekas warga RT 03 dalam 2 jerigen bersih...',
+                      hintStyle: AppTextStyles.bodyMedium.copyWith(
+                        color: colors.textHint,
+                      ),
+                      filled: true,
+                      fillColor: colors.surface,
+                      contentPadding: const EdgeInsets.all(14),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(color: colors.borderStrong),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: notesError != null
+                              ? colors.error
+                              : colors.borderStrong,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide(
+                          color: notesError != null
+                              ? colors.error
+                              : colors.primary,
+                          width: 2,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (photoError != null) _FieldErrorText(message: photoError),
-                const SizedBox(height: 16),
-                const _FieldLabel(label: 'Catatan (Opsional)'),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _notesController,
-                  focusNode: _notesFocusNode,
-                  maxLines: 3,
-                  maxLength: MijelFormValidators.maxNotesLength,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() => _notesError = null),
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText:
-                        'Contoh: Setoran minyak goreng bekas warga RT 03 dalam 2 jerigen bersih...',
-                    hintStyle: AppTextStyles.bodySmall.copyWith(
-                      color: colors.textHint,
-                    ),
-                    filled: true,
-                    fillColor: colors.surface,
-                    contentPadding: const EdgeInsets.all(14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: colors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: notesError != null
-                            ? colors.error
-                            : colors.border,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(
-                        color: notesError != null
-                            ? colors.error
-                            : colors.primary,
-                        width: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-                if (notesError != null) _FieldErrorText(message: notesError),
-                const SizedBox(height: 24),
-              ],
+                  if (notesError != null) _FieldErrorText(message: notesError),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildPhotoSection({
+    required AppColorScheme colors,
+    required bool hasLocalPhoto,
+    required bool hasExistingPhoto,
+    required String? existingPhotoUrl,
+    required bool hasError,
+  }) {
+    if (hasLocalPhoto || hasExistingPhoto) {
+      final isRemote =
+          !hasLocalPhoto &&
+          (existingPhotoUrl!.startsWith('http://') ||
+              existingPhotoUrl.startsWith('https://'));
+      final overlayBg = colors.secondary.withValues(alpha: 0.7);
+      final overlayFg = colors.onSecondary;
+
+      return Stack(
+        children: [
+          Container(
+            height: 180,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: hasError ? colors.error : colors.borderStrong,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: hasLocalPhoto
+                  ? Image.file(File(_pickedPhotoPath!), fit: BoxFit.cover)
+                  : (isRemote
+                        ? AppNetworkImage(
+                            imageUrl: existingPhotoUrl,
+                            height: 180,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorIcon: AkarIconName.brokenImage,
+                          )
+                        : Image.file(File(existingPhotoUrl!), fit: BoxFit.cover)),
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: Row(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: overlayBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: AkarSvgIcon(
+                      AkarIconName.refresh,
+                      color: overlayFg,
+                      size: 20,
+                    ),
+                    tooltip: 'Ganti Foto',
+                    onPressed: _showPhotoSourceSheet,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  decoration: BoxDecoration(
+                    color: overlayBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: AkarSvgIcon(
+                      AkarIconName.delete,
+                      color: colors.error,
+                      size: 20,
+                    ),
+                    tooltip: 'Hapus Foto',
+                    onPressed: _removePhoto,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            left: 12,
+            bottom: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: overlayBg,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                hasLocalPhoto
+                    ? 'Foto Bukti Terlampir'
+                    : 'Foto Setoran Tersimpan',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: overlayFg,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return InkWell(
+      onTap: _showPhotoSourceSheet,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 124),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: hasError ? colors.error : colors.borderStrong,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: colors.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: AkarSvgIcon(
+                AkarIconName.camera,
+                color: colors.primary,
+                size: 22,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Ambil Foto / Pilih dari Galeri',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.titleMedium.copyWith(
+                color: colors.primaryDark,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'Dokumentasi jerigen saat penyetoran (Opsional)',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
