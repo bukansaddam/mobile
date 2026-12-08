@@ -1,0 +1,18 @@
+{
+  "name": "AKAR Mobile Demo",
+  "short_name": "AKAR Demo",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#0D8E34",
+  "description": "Simulasi interaktif aplikasi layanan desa dan komunitas AKAR.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    }
+  ]
+}
