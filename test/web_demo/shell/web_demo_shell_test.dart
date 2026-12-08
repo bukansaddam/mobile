@@ -177,7 +177,7 @@ void main() {
     });
 
     testWidgets(
-      'in embed=false at 1280x900 renders side control panel and 390x844 bezel',
+      'in embed=false at 1280x900 starts with Portal Simulasi hidden and reveals it on tap alongside 390x844 bezel',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -194,21 +194,34 @@ void main() {
           ),
         );
 
+        final bezelFinder = find.byKey(const ValueKey<String>('web_demo_bezel'));
+        expect(bezelFinder, findsOneWidget);
+        expect(tester.getSize(bezelFinder), const Size(390, 844));
+        expect(find.text('Demo App Child'), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_portal_card')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_show_portal_button')),
+          findsOneWidget,
+        );
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('web_demo_show_portal_button')),
+        );
+        await tester.pumpAndSettle();
+
         expect(find.text('Masyarakat'), findsOneWidget);
         expect(find.text('Linmas'), findsOneWidget);
         expect(find.text('Terang'), findsOneWidget);
         expect(find.text('Gelap'), findsOneWidget);
         expect(find.text('Quick Jump'), findsOneWidget);
         expect(find.text('Reset Demo'), findsOneWidget);
-        expect(find.text('Demo App Child'), findsOneWidget);
         expect(
           find.byKey(const ValueKey<String>('web_demo_portal_card')),
           findsOneWidget,
         );
-
-        final bezelFinder = find.byKey(const ValueKey<String>('web_demo_bezel'));
-        expect(bezelFinder, findsOneWidget);
-        expect(tester.getSize(bezelFinder), const Size(390, 844));
       },
     );
 
@@ -262,6 +275,11 @@ void main() {
 
         expect(mountCount, 1);
         expect(controller.sessionGeneration, 0);
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('web_demo_show_portal_button')),
+        );
+        await tester.pumpAndSettle();
 
         await tester.tap(find.text('Reset Demo'));
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -337,6 +355,11 @@ void main() {
 
         expect(themeBloc.isClosed, isFalse);
 
+        await tester.tap(
+          find.byKey(const ValueKey<String>('web_demo_show_portal_button')),
+        );
+        await tester.pumpAndSettle();
+
         await tester.tap(find.text('Reset Demo'));
         await tester.runAsync(() => Future<void>.delayed(Duration.zero));
         await tester.pumpAndSettle();
@@ -361,6 +384,11 @@ void main() {
             child: const SizedBox.expand(),
           ),
         );
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('web_demo_show_portal_button')),
+        );
+        await tester.pumpAndSettle();
 
         final chipSize = tester.getSize(
           find.ancestor(
@@ -451,7 +479,7 @@ void main() {
     );
 
     testWidgets(
-      'Portal Simulasi card does not scroll internally (even on Linmas) and can be hidden and shown',
+      'Portal Simulasi starts hidden by default, animates open/closed, and does not scroll internally on Linmas',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 900);
         tester.view.devicePixelRatio = 1.0;
@@ -471,7 +499,25 @@ void main() {
         final cardFinder = find.byKey(
           const ValueKey<String>('web_demo_portal_card'),
         );
+        final showFinder = find.byKey(
+          const ValueKey<String>('web_demo_show_portal_button'),
+        );
+
+        // Hidden by default; show button visible with >= 48x48dp tap target.
+        expect(cardFinder, findsNothing);
+        expect(showFinder, findsOneWidget);
+        final showSize = tester.getSize(showFinder);
+        expect(showSize.width, greaterThanOrEqualTo(48));
+        expect(showSize.height, greaterThanOrEqualTo(48));
+
+        // Tap show -> animates open.
+        await tester.tap(showFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
         expect(cardFinder, findsOneWidget);
+        await tester.pumpAndSettle();
+
+        expect(showFinder, findsNothing);
         expect(
           find.descendant(
             of: cardFinder,
@@ -489,7 +535,7 @@ void main() {
         final linmasCardSize = tester.getSize(cardFinder);
         expect(linmasCardSize.height, lessThanOrEqualTo(844));
 
-        // Hide Portal Simulasi card.
+        // Hide Portal Simulasi card -> animates closed.
         final hideFinder = find.byKey(
           const ValueKey<String>('web_demo_hide_portal_button'),
         );
@@ -499,23 +545,13 @@ void main() {
         expect(hideSize.height, greaterThanOrEqualTo(48));
 
         await tester.tap(hideFinder);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(cardFinder, findsOneWidget);
         await tester.pumpAndSettle();
 
         expect(cardFinder, findsNothing);
-        final showFinder = find.byKey(
-          const ValueKey<String>('web_demo_show_portal_button'),
-        );
         expect(showFinder, findsOneWidget);
-        final showSize = tester.getSize(showFinder);
-        expect(showSize.width, greaterThanOrEqualTo(48));
-        expect(showSize.height, greaterThanOrEqualTo(48));
-
-        // Show Portal Simulasi card again.
-        await tester.tap(showFinder);
-        await tester.pumpAndSettle();
-
-        expect(cardFinder, findsOneWidget);
-        expect(showFinder, findsNothing);
       },
     );
   });

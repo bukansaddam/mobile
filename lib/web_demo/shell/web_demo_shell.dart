@@ -91,14 +91,29 @@ class WebDemoShell extends StatefulWidget {
   State<WebDemoShell> createState() => _WebDemoShellState();
 }
 
-class _WebDemoShellState extends State<WebDemoShell> {
+class _WebDemoShellState extends State<WebDemoShell>
+    with SingleTickerProviderStateMixin {
   late final WebDemoPostMessageBridge _bridge;
+  late final AnimationController _panelAnimController;
+  late final Animation<double> _panelCurve;
   bool _mobileBarExpanded = false;
-  bool _desktopPanelVisible = true;
+  bool _desktopPanelVisible = false;
 
   @override
   void initState() {
     super.initState();
+    _panelAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+      reverseDuration: const Duration(milliseconds: 220),
+      value: 0.0,
+    );
+    _panelCurve = CurvedAnimation(
+      parent: _panelAnimController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
     _bridge = WebDemoPostMessageBridge(controller: widget.controller);
     _bridge.attach(emitReadyEvent: widget.options.embed);
 
@@ -108,8 +123,23 @@ class _WebDemoShellState extends State<WebDemoShell> {
     });
   }
 
+  void _toggleDesktopPanel() {
+    final nextVisible = !_desktopPanelVisible;
+    setState(() => _desktopPanelVisible = nextVisible);
+    final disableAnimations =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (disableAnimations) {
+      _panelAnimController.value = nextVisible ? 1.0 : 0.0;
+    } else if (nextVisible) {
+      _panelAnimController.forward();
+    } else {
+      _panelAnimController.reverse();
+    }
+  }
+
   @override
   void dispose() {
+    _panelAnimController.dispose();
     _bridge.dispose();
     super.dispose();
   }
@@ -151,9 +181,8 @@ class _WebDemoShellState extends State<WebDemoShell> {
                         keyedChild: keyedChild,
                         maxWidth: constraints.maxWidth,
                         panelVisible: _desktopPanelVisible,
-                        onTogglePanelVisible: () => setState(
-                          () => _desktopPanelVisible = !_desktopPanelVisible,
-                        ),
+                        panelAnimation: _panelCurve,
+                        onTogglePanelVisible: _toggleDesktopPanel,
                       );
                     }
                     return _CompactStage(
@@ -304,6 +333,7 @@ class _DesktopStage extends StatelessWidget {
     required this.keyedChild,
     required this.maxWidth,
     required this.panelVisible,
+    required this.panelAnimation,
     required this.onTogglePanelVisible,
   });
 
@@ -313,6 +343,7 @@ class _DesktopStage extends StatelessWidget {
   final Widget keyedChild;
   final double maxWidth;
   final bool panelVisible;
+  final Animation<double> panelAnimation;
   final VoidCallback onTogglePanelVisible;
 
   @override
@@ -401,26 +432,79 @@ class _DesktopStage extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (controls && panelVisible) ...[
-                  const SizedBox(width: 24),
-                  SizedBox(
-                    width: panelWidth,
-                    child: _SideControlPanel(
-                      controller: controller,
-                      panelWidth: panelWidth,
-                      onHide: onTogglePanelVisible,
+                if (controls)
+                  AnimatedBuilder(
+                    animation: panelAnimation,
+                    builder: (context, child) {
+                      final t = panelAnimation.value;
+                      if (t <= 0.0) {
+                        return const SizedBox.shrink();
+                      }
+                      final content = IgnorePointer(
+                        ignoring: !panelVisible,
+                        child: Opacity(
+                          opacity: t.clamp(0.0, 1.0),
+                          child: Transform.translate(
+                            offset: Offset(20 * (1 - t), 0),
+                            child: child,
+                          ),
+                        ),
+                      );
+                      if (t >= 1.0) {
+                        return content;
+                      }
+                      return ClipRect(
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          widthFactor: t.clamp(0.0, 1.0),
+                          child: content,
+                        ),
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 24),
+                      child: SizedBox(
+                        width: panelWidth,
+                        child: _SideControlPanel(
+                          controller: controller,
+                          panelWidth: panelWidth,
+                          onHide: onTogglePanelVisible,
+                        ),
+                      ),
                     ),
                   ),
-                ],
               ],
             ),
           ),
         ),
-        if (controls && !panelVisible)
+        if (controls)
           Positioned(
             top: 20,
             right: 24,
-            child: _ShowPortalButton(onTap: onTogglePanelVisible),
+            child: AnimatedBuilder(
+              animation: panelAnimation,
+              builder: (context, child) {
+                final showT = (1.0 - panelAnimation.value).clamp(0.0, 1.0);
+                if (showT <= 0.0) {
+                  return const SizedBox.shrink();
+                }
+                return IgnorePointer(
+                  ignoring: panelVisible,
+                  child: Opacity(
+                    opacity: showT,
+                    child: Transform.translate(
+                      offset: Offset(0, -8 * (1 - showT)),
+                      child: Transform.scale(
+                        scale: 0.94 + 0.06 * showT,
+                        alignment: Alignment.topRight,
+                        child: child,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              child: _ShowPortalButton(onTap: onTogglePanelVisible),
+            ),
           ),
       ],
     );
