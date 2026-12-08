@@ -1,3 +1,4 @@
+import 'package:akar/core/config/app_feature_flags.dart';
 import 'package:akar/core/errors/exceptions.dart';
 import 'package:akar/features/linmas/mijel/data/datasources/mijel_remote_datasource.dart';
 import 'package:akar/features/linmas/mijel/data/models/mijel_deposit_model.dart';
@@ -6,13 +7,9 @@ import 'package:intl/intl.dart';
 
 /// Sumber data demo in-memory sementara untuk Modul Mijel sebelum backend aktif.
 ///
-/// Ubah [isEnabled] ke `false` (atau hapus kelas ini) saat endpoint `/api/mijel/*`
-/// sudah tersedia di server.
+/// Aktif otomatis saat `--dart-define=DEMO_MODE=true` (atau override `MIJEL_DEMO_MODE`).
 class MijelDemoDataSourceImpl implements MijelRemoteDataSource {
-  static const bool isEnabled = bool.fromEnvironment(
-    'MIJEL_DEMO_MODE',
-    defaultValue: true,
-  );
+  static bool get isEnabled => AppFeatureFlags.isMijelDemoEnabled;
 
   static const double _defaultPricePerLiter = 6000.0;
 
