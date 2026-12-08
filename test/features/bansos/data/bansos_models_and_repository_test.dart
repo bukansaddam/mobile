@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:akar/core/errors/exceptions.dart';
 import 'package:akar/core/errors/failures.dart';
@@ -344,4 +346,77 @@ void main() {
       expect(remote.lastRemovedAttachmentIds, [7]);
     });
   });
+
+  group('BansosRemoteDatasourceImpl DioException mapping', () {
+    test('throws NetworkException on connectionError', () async {
+      final dio = Dio();
+      dio.httpClientAdapter = _StubHttpAdapter(
+        (options) => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+          message: 'Socket error',
+        ),
+      );
+      final ds = BansosRemoteDatasourceImpl(dio: dio);
+
+      expect(
+        () => ds.getPrograms(),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+
+    test('throws ValidationException with fieldErrors on 422', () async {
+      final dio = Dio();
+      dio.httpClientAdapter = _StubHttpAdapter(
+        (options) async => ResponseBody.fromString(
+          jsonEncode({
+            'success': false,
+            'message': 'Validasi gagal',
+            'errors': {
+              'giver_name': ['Nama pemberi wajib diisi'],
+            },
+          }),
+          422,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
+      final ds = BansosRemoteDatasourceImpl(dio: dio);
+
+      await expectLater(
+        ds.submitReceipt(
+          programId: 1,
+          attachmentPaths: const [],
+          receivedDate: '2026-12-08',
+          capturedAt: '2026-12-08T10:00:00+07:00',
+          giverTier: 'linmas',
+          giverName: '',
+        ),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.errors?['giver_name'],
+            'giver_name errors',
+            ['Nama pemberi wajib diisi'],
+          ),
+        ),
+      );
+    });
+  });
+}
+
+class _StubHttpAdapter implements HttpClientAdapter {
+  final Future<ResponseBody> Function(RequestOptions options) handler;
+
+  _StubHttpAdapter(this.handler);
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) => handler(options);
 }
