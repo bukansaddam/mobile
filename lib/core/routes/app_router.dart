@@ -22,6 +22,9 @@ import 'package:akar/features/linmas/demografi/organisasi/presentation/pages/add
 import 'package:akar/features/linmas/bank_sampah/domain/entities/bank_sampah_report_entity.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/bank_sampah_list_screen.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/pages/add_bank_sampah_report_screen.dart';
+import 'package:akar/features/linmas/mijel/domain/entities/mijel_deposit_entity.dart';
+import 'package:akar/features/linmas/mijel/presentation/pages/mijel_form_page.dart';
+import 'package:akar/features/linmas/mijel/presentation/pages/mijel_list_page.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
@@ -121,6 +124,8 @@ class AppRouter {
   static const String tambahOrganisasi = 'tambahOrganisasi';
   static const String bankSampah = 'bankSampah';
   static const String tambahBankSampah = 'tambahBankSampah';
+  static const String mijel = 'mijel';
+  static const String catatSetoranMijel = 'catatSetoranMijel';
   static const String laporanInsidentil = 'laporanInsidentil';
   static const String tambahLaporanInsidentil = 'tambahLaporanInsidentil';
   static const String jagaTanah = 'jagaTanah';
@@ -156,6 +161,8 @@ class AppRouter {
   static const String tambahOrganisasiPath = '/tambah-organisasi';
   static const String bankSampahPath = '/bank-sampah';
   static const String tambahBankSampahPath = '/tambah-bank-sampah';
+  static const String mijelPath = '/mijel';
+  static const String catatSetoranMijelPath = '/mijel/form';
   static const String activationDetailPath = '/activation-detail';
   static const String laporanInsidentilPath = '/laporan-insidentil';
   static const String tambahLaporanInsidentilPath =
@@ -521,6 +528,21 @@ class AppRouter {
               ? state.extra as BankSampahReportEntity
               : null;
           return AddBankSampahReportScreen(initialReport: initialReport);
+        },
+      ),
+      GoRoute(
+        path: mijelPath,
+        name: mijel,
+        builder: (context, state) => const MijelListPage(),
+      ),
+      GoRoute(
+        path: catatSetoranMijelPath,
+        name: catatSetoranMijel,
+        builder: (context, state) {
+          final initialDeposit = state.extra is MijelDepositEntity
+              ? state.extra as MijelDepositEntity
+              : null;
+          return MijelFormPage(initialDeposit: initialDeposit);
         },
       ),
       GoRoute(

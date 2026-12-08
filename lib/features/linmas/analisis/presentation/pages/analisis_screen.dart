@@ -1,4 +1,5 @@
 import 'package:akar/features/linmas/analisis/presentation/widgets/bank_sampah_analisis_card.dart';
+import 'package:akar/features/linmas/analisis/presentation/widgets/mijel_analisis_card.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -73,6 +74,9 @@ class AnalisisScreen extends StatelessWidget {
                         _navigateToPenugasan(context);
                       },
                     ),
+                    const SizedBox(height: 20),
+
+                    const MijelAnalisisCard(),
                     const SizedBox(height: 20),
 
                     BlocBuilder<BankSampahBloc, BankSampahState>(

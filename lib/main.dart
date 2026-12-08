@@ -28,6 +28,7 @@ import 'package:akar/features/linmas/demografi/tokoh/presentation/bloc/tokoh_blo
 import 'package:akar/features/linmas/demografi/organisasi/presentation/bloc/organisasi_bloc/organisasi_bloc.dart';
 import 'package:akar/features/linmas/demografi/institusi/presentation/bloc/institusi_bloc/institusi_bloc.dart';
 import 'package:akar/features/linmas/bank_sampah/presentation/bloc/bank_sampah_bloc/bank_sampah_bloc.dart';
+import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
 import 'package:akar/features/masyarakat/main/presentation/bloc/main_bloc/main_bloc.dart';
 import 'package:akar/features/notifications/presentation/bloc/notification_bloc/notification_bloc.dart';
 import 'package:akar/features/notifications/presentation/widgets/notification_lifecycle_listener.dart';
@@ -84,6 +85,7 @@ class MyApp extends StatelessWidget {
         BlocProvider<OrganisasiBloc>(create: (_) => di.sl<OrganisasiBloc>()),
         BlocProvider<InstitusiBloc>(create: (_) => di.sl<InstitusiBloc>()),
         BlocProvider<BankSampahBloc>(create: (_) => di.sl<BankSampahBloc>()),
+        BlocProvider<MijelBloc>(create: (_) => di.sl<MijelBloc>()),
         BlocProvider<MainBloc>(create: (_) => di.sl<MainBloc>()),
         BlocProvider<SurveyBloc>(create: (_) => di.sl<SurveyBloc>()),
         BlocProvider<NotificationBloc>(

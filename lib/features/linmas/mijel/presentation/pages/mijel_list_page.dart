@@ -1,4 +1,5 @@
 import 'package:akar/core/offline/widgets/offline_status_banner.dart';
+import 'package:akar/core/routes/app_router.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
@@ -66,7 +67,7 @@ class _MijelListPageState extends State<MijelListPage> {
       widget.onOpenCreateForm!();
       return;
     }
-    context.pushNamed('catatSetoranMijel');
+    context.pushNamed(AppRouter.catatSetoranMijel);
   }
 
   void _openEditForm(MijelDepositEntity deposit) {
@@ -74,7 +75,7 @@ class _MijelListPageState extends State<MijelListPage> {
       widget.onOpenEditForm!(deposit);
       return;
     }
-    context.pushNamed('catatSetoranMijel', extra: deposit);
+    context.pushNamed(AppRouter.catatSetoranMijel, extra: deposit);
   }
 
   Future<void> _openFilterSheet(MijelState state) async {

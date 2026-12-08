@@ -9,6 +9,16 @@ import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/offline/offline_sync_coordinator.dart';
 import 'package:akar/features/linmas/activation/data/sync/activation_sync_handler.dart';
 import 'package:akar/features/linmas/bank_sampah/data/sync/bank_sampah_sync_handler.dart';
+import 'package:akar/features/linmas/mijel/data/datasources/mijel_remote_datasource.dart';
+import 'package:akar/features/linmas/mijel/data/repositories/mijel_repository_impl.dart';
+import 'package:akar/features/linmas/mijel/data/sync/mijel_sync_handler.dart';
+import 'package:akar/features/linmas/mijel/domain/repositories/mijel_repository.dart';
+import 'package:akar/features/linmas/mijel/domain/usecases/create_mijel_deposit_usecase.dart';
+import 'package:akar/features/linmas/mijel/domain/usecases/delete_mijel_deposit_usecase.dart';
+import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_deposits_usecase.dart';
+import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_locations_usecase.dart';
+import 'package:akar/features/linmas/mijel/domain/usecases/update_mijel_deposit_usecase.dart';
+import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/data/sync/jaga_tanah_sync_handler.dart';
 import 'package:akar/features/linmas/ronda_malam/data/sync/ronda_sync_handler.dart';
 import 'package:akar/features/masyarakat/complaint/data/sync/complaint_sync_handler.dart';
@@ -310,6 +320,7 @@ Future<void> init() async {
       ..registerHandler(JagaTanahSyncHandler(remoteDatasource: sl()))
       ..registerHandler(ComplaintSyncHandler(remoteDatasource: sl()))
       ..registerHandler(BankSampahSyncHandler(remoteDataSource: sl()))
+      ..registerHandler(MijelSyncHandler(remoteDataSource: sl()))
       ..registerHandler(ActivationSyncHandler(remoteDatasource: sl()));
     return coordinator;
   });
@@ -353,6 +364,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<BankSampahRemoteDataSource>(
     () => BankSampahRemoteDataSourceImpl(masterCache: sl()),
+  );
+  sl.registerLazySingleton<MijelRemoteDataSource>(
+    () => MijelRemoteDataSourceImpl(masterCache: sl()),
   );
   sl.registerLazySingleton<MemberDashboardRemoteDataSource>(
     () => MemberDashboardRemoteDataSourceImpl(),
@@ -416,6 +430,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<BankSampahRepository>(
     () => BankSampahRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<MijelRepository>(
+    () => MijelRepositoryImpl(remoteDataSource: sl()),
   );
   sl.registerLazySingleton<MemberDashboardRepository>(
     () => MemberDashboardRepositoryImpl(remoteDataSource: sl()),
@@ -528,6 +545,21 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<AddBankSampahLocationUsecase>(
     () => AddBankSampahLocationUsecase(sl()),
+  );
+  sl.registerLazySingleton<GetMijelDepositsUseCase>(
+    () => GetMijelDepositsUseCase(sl()),
+  );
+  sl.registerLazySingleton<GetMijelLocationsUseCase>(
+    () => GetMijelLocationsUseCase(sl()),
+  );
+  sl.registerLazySingleton<CreateMijelDepositUseCase>(
+    () => CreateMijelDepositUseCase(sl()),
+  );
+  sl.registerLazySingleton<UpdateMijelDepositUseCase>(
+    () => UpdateMijelDepositUseCase(sl()),
+  );
+  sl.registerLazySingleton<DeleteMijelDepositUseCase>(
+    () => DeleteMijelDepositUseCase(sl()),
   );
   sl.registerLazySingleton<GetMemberDashboardUsecase>(
     () => GetMemberDashboardUsecase(sl()),
@@ -728,6 +760,17 @@ Future<void> init() async {
       deleteReportUsecase: sl(),
       getLocationsUsecase: sl(),
       addLocationUsecase: sl(),
+      offlineQueue: sl(),
+      authLocalDatasource: sl(),
+    ),
+  );
+  sl.registerFactory<MijelBloc>(
+    () => MijelBloc(
+      getDepositsUseCase: sl(),
+      getLocationsUseCase: sl(),
+      createDepositUseCase: sl(),
+      updateDepositUseCase: sl(),
+      deleteDepositUseCase: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
     ),
