@@ -25,6 +25,13 @@ import 'package:akar/features/linmas/bank_sampah/presentation/pages/add_bank_sam
 import 'package:akar/features/linmas/mijel/domain/entities/mijel_deposit_entity.dart';
 import 'package:akar/features/linmas/mijel/presentation/pages/mijel_form_page.dart';
 import 'package:akar/features/linmas/mijel/presentation/pages/mijel_list_page.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/entities/incinerator_report_entity.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_detail_bloc/jaga_incinerator_detail_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_form_bloc/jaga_incinerator_form_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_list_bloc/jaga_incinerator_list_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/pages/jaga_incinerator_detail_page.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/pages/jaga_incinerator_form_page.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/pages/jaga_incinerator_list_page.dart';
 import 'package:akar/features/linmas/jaga_tanah/domain/entities/jaga_tanah_detail_entity.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/create_jaga_tanah_bloc/create_jaga_tanah_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/presentation/bloc/jaga_tanah_detail_bloc/jaga_tanah_detail_bloc.dart';
@@ -142,6 +149,9 @@ class AppRouter {
   static const String memberChatRoom = 'memberChatRoom';
   static const String analisis = 'analisis';
   static const String jagaIndonesiaPintar = 'jagaIndonesiaPintar';
+  static const String jagaIncinerator = 'jagaIncinerator';
+  static const String jagaIncineratorForm = 'jagaIncineratorForm';
+  static const String jagaIncineratorDetail = 'jagaIncineratorDetail';
 
   // Masyarakat Routes
   static const String masyarakatMain = 'masyarakatMain';
@@ -181,6 +191,9 @@ class AppRouter {
   static const String memberChatRoomPath = '/member-chat/:roomId';
   static const String analisisPath = '/analisis';
   static const String jagaIndonesiaPintarPath = '/jaga-indonesia-pintar';
+  static const String jagaIncineratorPath = '/jaga-incinerator';
+  static const String jagaIncineratorFormPath = '/jaga-incinerator/form';
+  static const String jagaIncineratorDetailPath = '/jaga-incinerator/detail';
 
   static const String masyarakatMainPath = '/masyarakat/main';
   static const String complaintDetailPath = '/masyarakat/complaint-detail';
@@ -292,6 +305,7 @@ class AppRouter {
         jagaIndonesiaPintarPath,
         mijelPath,
         catatSetoranMijelPath,
+        jagaIncineratorPath,
       ];
 
       final isAttemptingLinmasRoute = linmasOnlyPrefixes.any(
@@ -554,6 +568,56 @@ class AppRouter {
               ? state.extra as MijelDepositEntity
               : null;
           return MijelFormPage(initialDeposit: initialDeposit);
+        },
+      ),
+      GoRoute(
+        path: jagaIncineratorPath,
+        name: jagaIncinerator,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => BlocProvider<JagaIncineratorListBloc>(
+          create: (_) =>
+              sl<JagaIncineratorListBloc>()
+                ..add(const FetchIncineratorReportsEvent()),
+          child: const JagaIncineratorListPage(),
+        ),
+      ),
+      GoRoute(
+        path: jagaIncineratorFormPath,
+        name: jagaIncineratorForm,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final initialReport = state.extra is IncineratorReportEntity
+              ? state.extra as IncineratorReportEntity
+              : null;
+          return BlocProvider<JagaIncineratorFormBloc>(
+            create: (_) =>
+                sl<JagaIncineratorFormBloc>()
+                  ..add(const LoadIncineratorUnitsEvent()),
+            child: JagaIncineratorFormPage(initialReport: initialReport),
+          );
+        },
+      ),
+      GoRoute(
+        path: jagaIncineratorDetailPath,
+        name: jagaIncineratorDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final rawExtra = state.extra;
+          final reportId = switch (rawExtra) {
+            int id => id,
+            String s => int.tryParse(s) ?? 0,
+            _ => 0,
+          };
+          return BlocProvider<JagaIncineratorDetailBloc>(
+            create: (_) {
+              final bloc = sl<JagaIncineratorDetailBloc>();
+              if (reportId > 0) {
+                bloc.add(FetchIncineratorReportDetailEvent(reportId));
+              }
+              return bloc;
+            },
+            child: JagaIncineratorDetailPage(reportId: reportId),
+          );
         },
       ),
       GoRoute(
@@ -1033,6 +1097,24 @@ class AppRouter {
 
   static Future<void> toJagaIndonesiaPintar(BuildContext context) {
     return context.pushNamed(jagaIndonesiaPintar);
+  }
+
+  static Future<void> toJagaIncinerator(BuildContext context) {
+    return context.pushNamed(jagaIncinerator);
+  }
+
+  static Future<bool?> toJagaIncineratorForm(
+    BuildContext context, {
+    IncineratorReportEntity? initialReport,
+  }) {
+    return context.pushNamed<bool>(jagaIncineratorForm, extra: initialReport);
+  }
+
+  static Future<bool?> toJagaIncineratorDetail(
+    BuildContext context,
+    int reportId,
+  ) {
+    return context.pushNamed<bool>(jagaIncineratorDetail, extra: reportId);
   }
 
   static Future<void> toMemberChatNew(BuildContext context) {

@@ -4,7 +4,8 @@ import 'package:equatable/equatable.dart';
 /// Jenis laporan Linmas yang memperoleh insentif poin setelah diverifikasi.
 enum ReportPointCategory {
   jagaTanah(10),
-  laporanInsidentil(1);
+  laporanInsidentil(1),
+  jagaIncinerator(1);
 
   final int defaultPoints;
 

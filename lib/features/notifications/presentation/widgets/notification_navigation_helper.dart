@@ -51,6 +51,19 @@ class NotificationNavigationHelper {
       }
 
       final reportId = item.resolvedReportId;
+      if (!isMember && item.isJagaIncinerator) {
+        final parsedId = reportId != null ? int.tryParse(reportId) : null;
+        if (parsedId != null && parsedId > 0) {
+          await router.pushNamed(
+            AppRouter.jagaIncineratorDetail,
+            extra: parsedId,
+          );
+        } else {
+          await router.pushNamed(AppRouter.jagaIncinerator);
+        }
+        return;
+      }
+
       if (item.isJagaTanah && !isMember && reportId != null) {
         await router.pushNamed(AppRouter.jagaTanahDetail, extra: reportId);
         return;

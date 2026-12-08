@@ -132,5 +132,18 @@ void main() {
         '/api/bank-sampah/deposits/42',
       );
     });
+
+    test('jaga incinerator endpoints decode accurately', () {
+      expect(ApiConstants.incineratorUnits, '/api/jaga-incinerator/units');
+      expect(
+        ApiConstants.incineratorReportsMe,
+        '/api/jaga-incinerator/reports/me',
+      );
+      expect(ApiConstants.incineratorReports, '/api/jaga-incinerator/reports');
+      expect(
+        ApiConstants.incineratorReportDetail(12),
+        '/api/jaga-incinerator/reports/12',
+      );
+    });
   });
 }

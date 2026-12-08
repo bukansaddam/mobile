@@ -128,6 +128,8 @@ class _PendingQueueBottomSheetState extends State<PendingQueueBottomSheet> {
         return 'Aktivasi';
       case OfflineFeatureType.bansos:
         return 'Lapor Terima Bansos';
+      case OfflineFeatureType.jagaIncinerator:
+        return 'Jaga Incinerator';
     }
   }
 

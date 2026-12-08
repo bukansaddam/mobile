@@ -78,7 +78,8 @@ void main() {
       expect(find.text('Laporan Jaga Tanah'), findsOneWidget);
       expect(find.text('+10 Poin'), findsOneWidget);
       expect(find.text('Laporan Insidentil'), findsOneWidget);
-      expect(find.text('+1 Poin'), findsOneWidget);
+      expect(find.text('Laporan Jaga Incinerator'), findsOneWidget);
+      expect(find.text('+1 Poin'), findsNWidgets(2));
       expect(
         find.textContaining('setelah laporan diverifikasi'),
         findsWidgets,
@@ -99,6 +100,7 @@ void main() {
       expect(find.text('Laporan Jaga Tanah'), findsNothing);
       expect(find.text('+10 Poin'), findsNothing);
       expect(find.text('Laporan Insidentil'), findsNothing);
+      expect(find.text('Laporan Jaga Incinerator'), findsNothing);
       expect(find.text('+1 Poin'), findsNothing);
     });
 
@@ -130,7 +132,8 @@ void main() {
           expect(find.text('Laporan Jaga Tanah'), findsOneWidget);
           expect(find.text('+10 Poin'), findsOneWidget);
           expect(find.text('Laporan Insidentil'), findsOneWidget);
-          expect(find.text('+1 Poin'), findsOneWidget);
+          expect(find.text('Laporan Jaga Incinerator'), findsOneWidget);
+          expect(find.text('+1 Poin'), findsNWidgets(2));
           expect(tester.takeException(), isNull);
         }
       },

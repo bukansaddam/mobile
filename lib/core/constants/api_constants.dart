@@ -1386,4 +1386,21 @@ class ApiConstants {
       '$bansosPrograms/$programId$_bansosReceiptsSuffix';
   static String bansosReceiptDetail(dynamic receiptId) =>
       '$bansosReceipts/$receiptId';
+
+  // Jaga Incinerator
+  static final String incineratorUnits = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 171, 250, 60, 112, 149, 228,
+    56, 127, 56, 0, 171, 94, 104, 123, 182, 108, 161,
+  ]);
+  static final String incineratorReportsMe = EndpointSecurity.decode(
+    const <int>[
+      117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 171, 250, 60, 112, 149, 228,
+      56, 127, 56, 0, 171, 94, 111, 112, 175, 119, 160, 144, 60, 6, 134, 20,
+    ],
+  );
+  static final String incineratorReports = EndpointSecurity.decode(const <int>[
+    117, 79, 44, 118, 230, 43, 108, 130, 174, 5, 171, 250, 60, 112, 149, 228,
+    56, 127, 56, 0, 171, 94, 111, 112, 175, 119, 160, 144, 60,
+  ]);
+  static String incineratorReportDetail(dynamic id) => '$incineratorReports/$id';
 }

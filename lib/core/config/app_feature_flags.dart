@@ -20,6 +20,18 @@ class AppFeatureFlags {
     overrideValue: _mijelDemoOverride,
   );
 
+  static const bool _hasJagaIncineratorDemoOverride = bool.hasEnvironment(
+    'JAGA_INCINERATOR_DEMO_MODE',
+  );
+  static const bool _jagaIncineratorDemoOverride = bool.fromEnvironment(
+    'JAGA_INCINERATOR_DEMO_MODE',
+  );
+
+  static bool get isJagaIncineratorDemoEnabled => resolveModuleDemo(
+    hasOverride: _hasJagaIncineratorDemoOverride,
+    overrideValue: _jagaIncineratorDemoOverride,
+  );
+
   static bool resolveModuleDemo({
     bool globalDemoMode = demoMode,
     bool hasOverride = false,
