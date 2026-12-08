@@ -344,19 +344,7 @@ class BankSampahBloc extends Bloc<BankSampahEvent, BankSampahState> {
             _offlineQueue != null &&
             bankIdInt != null &&
             bankIdInt > 0) {
-          if (WebDemoConfig.isEnabled) {
-      userLatitude = DemoLocationProvider.defaultLatLng.latitude;
-      userLongitude = DemoLocationProvider.defaultLatLng.longitude;
-      isFetchingLocation = false;
-      listLocations = _calculateDistances(
-        listLocations,
-        userLatitude!,
-        userLongitude!,
-      );
-      return;
-    }
-
-    try {
+          try {
             final userId =
                 _authLocalDatasource?.getCachedUserId() ?? 'anonymous';
             final reportDateStr = DateFormat('yyyy-MM-dd')
