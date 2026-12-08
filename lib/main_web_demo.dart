@@ -4,6 +4,7 @@ import 'package:akar/core/theme/bloc/theme_bloc.dart';
 import 'package:akar/web_demo/di/web_demo_injection_container.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
+import 'package:akar/web_demo/shell/web_demo_scroll_behavior.dart';
 import 'package:akar/web_demo/shell/web_demo_shell.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +31,7 @@ Future<void> main() async {
     WebDemoShell(
       controller: controller,
       options: options,
-      child: const MyApp(),
+      child: const MyApp(scrollBehavior: WebDemoScrollBehavior()),
     ),
   );
 }

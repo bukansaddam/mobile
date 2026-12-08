@@ -27,7 +27,9 @@ import 'package:akar/features/notifications/presentation/widgets/notification_li
 import 'package:akar/features/survey/presentation/bloc/survey_bloc/survey_bloc.dart';
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.scrollBehavior});
+
+  final ScrollBehavior? scrollBehavior;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,7 @@ class MyApp extends StatelessWidget {
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: themeState.themeMode,
+                scrollBehavior: scrollBehavior,
                 routerConfig: AppRouter.router,
                 builder: (context, child) {
                   // Jembatan sementara untuk plugin pihak ketiga yang masih memakai package:flutter/material.dart.

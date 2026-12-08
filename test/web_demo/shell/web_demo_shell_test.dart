@@ -2,6 +2,7 @@ import 'package:akar/core/theme/bloc/theme_bloc.dart';
 import 'package:akar/web_demo/bridge/web_demo_post_message_bridge.dart';
 import 'package:akar/web_demo/session/web_demo_launch_options.dart';
 import 'package:akar/web_demo/session/web_demo_session_controller.dart';
+import 'package:akar/web_demo/shell/web_demo_scroll_behavior.dart';
 import 'package:akar/web_demo/shell/web_demo_shell.dart';
 import 'package:akar/web_demo/store/web_demo_session_store.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -390,6 +391,50 @@ void main() {
         expect(miniPillSize.height, greaterThanOrEqualTo(48));
         expect(embedResetSize.width, greaterThanOrEqualTo(48));
         expect(embedResetSize.height, greaterThanOrEqualTo(48));
+      },
+    );
+
+    testWidgets(
+      'renders phone status/notif bar and hides scrollbars via WebDemoScrollBehavior',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        String? navigatedPath;
+        final navController = WebDemoSessionController(
+          navigateCallback: (path) => navigatedPath = path,
+        );
+        addTearDown(navController.dispose);
+
+        await tester.pumpWidget(
+          WebDemoShell(
+            controller: navController,
+            options: const WebDemoLaunchOptions(embed: false, controls: true),
+            child: ListView(
+              children: const [SizedBox(height: 1200, child: Text('Scrollable'))],
+            ),
+          ),
+        );
+
+        expect(
+          find.byKey(const ValueKey<String>('web_demo_phone_status_bar')),
+          findsOneWidget,
+        );
+        expect(find.byType(Scrollbar), findsNothing);
+        expect(find.byType(RawScrollbar), findsNothing);
+
+        final scrollConfig = tester.widget<ScrollConfiguration>(
+          find.byType(ScrollConfiguration).first,
+        );
+        expect(scrollConfig.behavior, isA<WebDemoScrollBehavior>());
+
+        await tester.tap(
+          find.byKey(const ValueKey<String>('web_demo_status_bar_notif')),
+        );
+        await tester.pump();
+        expect(navigatedPath, '/notifications');
       },
     );
   });
