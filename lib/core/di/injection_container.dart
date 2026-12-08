@@ -28,6 +28,20 @@ import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_deposits_us
 import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_locations_usecase.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/update_mijel_deposit_usecase.dart';
 import 'package:akar/features/linmas/mijel/presentation/bloc/mijel_bloc/mijel_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/data/datasources/jaga_incinerator_demo_datasource.dart';
+import 'package:akar/features/linmas/jaga_incinerator/data/datasources/jaga_incinerator_remote_datasource.dart';
+import 'package:akar/features/linmas/jaga_incinerator/data/repositories/jaga_incinerator_repository_impl.dart';
+import 'package:akar/features/linmas/jaga_incinerator/data/sync/jaga_incinerator_sync_handler.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/repositories/jaga_incinerator_repository.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/create_incinerator_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/delete_incinerator_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/get_incinerator_report_detail_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/get_incinerator_units_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/get_my_incinerator_reports_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/domain/usecases/update_incinerator_report_usecase.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_detail_bloc/jaga_incinerator_detail_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_form_bloc/jaga_incinerator_form_bloc.dart';
+import 'package:akar/features/linmas/jaga_incinerator/presentation/bloc/jaga_incinerator_list_bloc/jaga_incinerator_list_bloc.dart';
 import 'package:akar/features/linmas/jaga_tanah/data/sync/jaga_tanah_sync_handler.dart';
 import 'package:akar/features/linmas/ronda_malam/data/sync/ronda_sync_handler.dart';
 import 'package:akar/features/masyarakat/complaint/data/sync/complaint_sync_handler.dart';
@@ -330,6 +344,7 @@ Future<void> init() async {
       ..registerHandler(ComplaintSyncHandler(remoteDatasource: sl()))
       ..registerHandler(BankSampahSyncHandler(remoteDataSource: sl()))
       ..registerHandler(MijelSyncHandler(remoteDataSource: sl()))
+      ..registerHandler(JagaIncineratorSyncHandler(remoteDataSource: sl()))
       ..registerHandler(ActivationSyncHandler(remoteDatasource: sl()))
       ..registerHandler(BansosSyncHandler(remoteDatasource: sl()));
     return coordinator;
@@ -379,6 +394,11 @@ Future<void> init() async {
     () => MijelDemoDataSourceImpl.isEnabled
         ? MijelDemoDataSourceImpl()
         : MijelRemoteDataSourceImpl(masterCache: sl()),
+  );
+  sl.registerLazySingleton<JagaIncineratorRemoteDataSource>(
+    () => JagaIncineratorDemoDataSourceImpl.isEnabled
+        ? JagaIncineratorDemoDataSourceImpl()
+        : JagaIncineratorRemoteDataSourceImpl(masterCache: sl()),
   );
   sl.registerLazySingleton<MemberDashboardRemoteDataSource>(
     () => MemberDashboardRemoteDataSourceImpl(),
@@ -445,6 +465,27 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<MijelRepository>(
     () => MijelRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<JagaIncineratorRepository>(
+    () => JagaIncineratorRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<GetIncineratorUnitsUseCase>(
+    () => GetIncineratorUnitsUseCase(sl()),
+  );
+  sl.registerLazySingleton<GetMyIncineratorReportsUseCase>(
+    () => GetMyIncineratorReportsUseCase(sl()),
+  );
+  sl.registerLazySingleton<GetIncineratorReportDetailUseCase>(
+    () => GetIncineratorReportDetailUseCase(sl()),
+  );
+  sl.registerLazySingleton<CreateIncineratorReportUseCase>(
+    () => CreateIncineratorReportUseCase(sl()),
+  );
+  sl.registerLazySingleton<UpdateIncineratorReportUseCase>(
+    () => UpdateIncineratorReportUseCase(sl()),
+  );
+  sl.registerLazySingleton<DeleteIncineratorReportUseCase>(
+    () => DeleteIncineratorReportUseCase(sl()),
   );
   sl.registerLazySingleton<MemberDashboardRepository>(
     () => MemberDashboardRepositoryImpl(remoteDataSource: sl()),
@@ -785,6 +826,24 @@ Future<void> init() async {
       deleteDepositUseCase: sl(),
       offlineQueue: sl(),
       authLocalDatasource: sl(),
+    ),
+  );
+  sl.registerFactory<JagaIncineratorListBloc>(
+    () => JagaIncineratorListBloc(getMyReports: sl()),
+  );
+  sl.registerFactory<JagaIncineratorFormBloc>(
+    () => JagaIncineratorFormBloc(
+      getUnits: sl(),
+      createReport: sl(),
+      updateReport: sl(),
+      offlineQueue: sl(),
+      authLocalDatasource: sl(),
+    ),
+  );
+  sl.registerFactory<JagaIncineratorDetailBloc>(
+    () => JagaIncineratorDetailBloc(
+      getReportDetail: sl(),
+      deleteReport: sl(),
     ),
   );
   sl.registerFactory<MemberDashboardBloc>(
