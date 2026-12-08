@@ -108,14 +108,14 @@ if git ls-remote --exit-code --heads "$REPO_URL" "$BRANCH" >/dev/null 2>&1; then
   git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$STAGE_DIR"
 else
   git clone --depth 1 "$REPO_URL" "$STAGE_DIR"
-  git -C "$STAGE_DIR" checkout -b "$BRANCH"
+  git -C "$STAGE_DIR" checkout -B "$BRANCH"
 fi
 
 echo "==> Syncing verified web demo bundle into distribution repo..."
 stage_bundle "$STAGE_DIR"
 
 SOURCE_SHA="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
-COMMIT_MSG="chore(web-demo): publish static bundle from ${SOURCE_SHA}"
+COMMIT_MSG="🐳 chore: publish static web demo bundle from ${SOURCE_SHA}"
 
 git -C "$STAGE_DIR" add -A
 if git -C "$STAGE_DIR" diff --cached --quiet; then
