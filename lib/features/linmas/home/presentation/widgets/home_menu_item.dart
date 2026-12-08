@@ -194,10 +194,7 @@ class HomeMenuCatalog {
         group: HomeMenuGroup.programJaga,
         onTap: () {
           onBeforeNavigate();
-          AppToast.showInfo(
-            context,
-            message: 'Fitur Jaga Incinerator segera hadir pada tahap berikutnya.',
-          );
+          AppRouter.toJagaIncinerator(context);
         },
       ),
       HomeMenuItem(
