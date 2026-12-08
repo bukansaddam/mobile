@@ -50,11 +50,15 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     add(InitTrackingEvent());
 
     if (!kIsWeb && _service != null) {
-      _serviceSubscription = _service.on('locationUpdated').listen((event) {
-        if (event != null) {
-          add(UpdateTrackingDataEvent.fromMap(event));
-        }
-      });
+      try {
+        _serviceSubscription = _service.on('locationUpdated').listen((event) {
+          if (event != null) {
+            add(UpdateTrackingDataEvent.fromMap(event));
+          }
+        });
+      } catch (_) {
+        // Abaikan jika plugin platform tidak tersedia (mis. desktop/test).
+      }
     }
 
     if (!kIsWeb && (serviceStatusStream != null || backgroundService == null)) {

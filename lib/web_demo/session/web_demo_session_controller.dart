@@ -1,0 +1,171 @@
+import 'package:akar/core/di/service_locator.dart';
+import 'package:akar/core/routes/app_router.dart';
+import 'package:akar/core/theme/bloc/theme_bloc.dart';
+import 'package:akar/features/auth/data/datasources/auth_local_datasource.dart';
+import 'package:akar/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
+import 'package:akar/features/linmas/member_chat/presentation/state/member_chat_mock_store.dart';
+import 'package:akar/features/linmas/mijel/data/datasources/mijel_demo_datasource.dart';
+import 'package:akar/features/linmas/mijel/data/datasources/mijel_remote_datasource.dart';
+import 'package:akar/features/payment/presentation/state/payment_mock_store.dart';
+import 'package:akar/utils/app_logger.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:akar/web_demo/session/web_demo_launch_options.dart';
+import 'package:akar/web_demo/store/web_demo_session_store.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Coordinates active demo persona, theme mode, session resets, and allowlisted
+/// deep-link navigation for the Web Demo embed runtime.
+class WebDemoSessionController extends ChangeNotifier {
+  WebDemoSessionController({
+    WebDemoRole initialRole = WebDemoRole.masyarakat,
+    ThemeMode initialThemeMode = ThemeMode.light,
+    String? initialRouteSlug,
+    void Function(String path)? navigateCallback,
+  }) : _role = initialRole,
+       _themeMode = initialThemeMode,
+       _pendingRouteSlug = WebDemoLaunchOptions.sanitizeRouteSlug(
+         initialRouteSlug,
+       ),
+       _navigateCallback =
+           navigateCallback ?? ((path) => AppRouter.router.go(path));
+
+  final void Function(String path) _navigateCallback;
+
+  WebDemoRole _role;
+  ThemeMode _themeMode;
+  int _sessionGeneration = 0;
+  String? _pendingRouteSlug;
+  Future<void> _operationQueue = Future<void>.value();
+
+  /// Currently selected demo persona.
+  WebDemoRole get role => _role;
+
+  /// Currently selected theme mode.
+  ThemeMode get themeMode => _themeMode;
+
+  /// Monotonically incremented on every role switch or demo reset.
+  int get sessionGeneration => _sessionGeneration;
+
+  /// Queued route slug waiting for router readiness, or `null`.
+  String? get pendingRouteSlug => _pendingRouteSlug;
+
+  /// Switches the active demo persona to [nextRole], persists the seeded user
+  /// and tokens into [AuthLocalDatasource], and refreshes [AuthBloc].
+  Future<void> switchRole(WebDemoRole nextRole) {
+    _role = nextRole;
+    final opGeneration = ++_sessionGeneration;
+    WebDemoSessionStore.instance.switchRole(nextRole);
+    notifyListeners();
+
+    return _enqueue(() async {
+      if (opGeneration != _sessionGeneration) return;
+      await _seedAuthSession(nextRole, opGeneration);
+      AppLogger.i('[WEB_DEMO_SESSION] Switched role to ${nextRole.name}');
+    });
+  }
+
+  /// Updates the active [ThemeMode] and syncs [ThemeBloc] when registered.
+  void setThemeMode(ThemeMode mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    if (sl.isRegistered<ThemeBloc>()) {
+      sl<ThemeBloc>().add(ChangeThemeModeEvent(mode));
+    }
+    notifyListeners();
+  }
+
+  /// Resets all in-memory demo fixtures, media uploads, and mock stores, then
+  /// re-seeds the active persona session.
+  Future<void> resetDemo() {
+    final targetRole = _role;
+    final opGeneration = ++_sessionGeneration;
+    notifyListeners();
+
+    return _enqueue(() async {
+      if (opGeneration != _sessionGeneration) return;
+
+      final store = WebDemoSessionStore.instance;
+      store.reset();
+      store.switchRole(targetRole);
+
+      WebDemoMediaRegistry.instance.clear();
+      MemberChatMockStore.instance.reset();
+      PaymentMockStore.instance.reset();
+
+      if (sl.isRegistered<MijelRemoteDataSource>()) {
+        final mijelDs = sl<MijelRemoteDataSource>();
+        if (mijelDs is MijelDemoDataSourceImpl) {
+          mijelDs.reset();
+        }
+      }
+
+      if (opGeneration != _sessionGeneration) return;
+      await _seedAuthSession(targetRole, opGeneration);
+      AppLogger.i(
+        '[WEB_DEMO_SESSION] Demo reset complete (role=${targetRole.name}, gen=$opGeneration)',
+      );
+    });
+  }
+
+  /// Validates [slug] against [WebDemoLaunchOptions.allowedRouteSlugs] and
+  /// navigates to the matching route, returning `true` if allowlisted.
+  bool navigateToSlug(String slug) {
+    final sanitized = WebDemoLaunchOptions.sanitizeRouteSlug(slug);
+    final path = WebDemoLaunchOptions.resolvePathForSlug(sanitized);
+    if (sanitized == null || path == null) {
+      AppLogger.w('[WEB_DEMO_SESSION] Rejected unknown route slug: $slug');
+      return false;
+    }
+
+    try {
+      _navigateCallback(path);
+      _pendingRouteSlug = null;
+      return true;
+    } catch (e) {
+      AppLogger.w(
+        '[WEB_DEMO_SESSION] Router not ready for $path, queuing pending slug ($e)',
+      );
+      _pendingRouteSlug = sanitized;
+      return true;
+    }
+  }
+
+  /// Navigates to [pendingRouteSlug] if one is queued and clears the queue.
+  void consumePendingRoute() {
+    final slug = _pendingRouteSlug;
+    if (slug == null) return;
+    _pendingRouteSlug = null;
+    navigateToSlug(slug);
+  }
+
+  Future<void> _enqueue(Future<void> Function() task) {
+    final next = _operationQueue.then((_) => task());
+    _operationQueue = next.catchError((Object error, StackTrace stackTrace) {
+      AppLogger.e(
+        '[WEB_DEMO_SESSION] Session operation failed',
+        error,
+        stackTrace,
+      );
+    });
+    return next;
+  }
+
+  Future<void> _seedAuthSession(WebDemoRole role, int opGeneration) async {
+    if (!sl.isRegistered<AuthLocalDatasource>()) return;
+    final authLocal = sl<AuthLocalDatasource>();
+    final user = WebDemoSessionStore.instance.userForRole(role);
+
+    await authLocal.saveUser(user);
+    if (opGeneration != _sessionGeneration) return;
+
+    await authLocal.saveToken('demo-access-token-${role.name}');
+    if (opGeneration != _sessionGeneration) return;
+
+    await authLocal.saveRefreshToken('demo-refresh-token-${role.name}');
+    if (opGeneration != _sessionGeneration) return;
+
+    if (sl.isRegistered<AuthBloc>()) {
+      sl<AuthBloc>().add(const CheckAuthStatusEvent());
+    }
+  }
+}

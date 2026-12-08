@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:akar/core/di/service_locator.dart';
+export 'package:akar/core/di/service_locator.dart';
 
 import 'package:akar/core/network/dio_client.dart';
 import 'package:akar/core/security/secure_token_storage.dart';
@@ -250,8 +252,6 @@ import 'package:akar/features/permissions/data/services/app_permission_service.d
 import 'package:akar/features/permissions/data/services/device_permission_gateway.dart';
 import 'package:akar/features/permissions/domain/services/permission_gateway.dart';
 import 'package:akar/features/permissions/presentation/bloc/permission_onboarding_bloc/permission_onboarding_bloc.dart';
-
-final sl = GetIt.instance;
 
 Future<void> init() async {
   // Core & External
