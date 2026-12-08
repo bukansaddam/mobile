@@ -326,6 +326,8 @@ class WebDemoBankSampahRemoteDataSource implements BankSampahRemoteDataSource {
     );
     final location = _findLocation(bankId);
     final value = (weightKg * _pricePerKg).roundToDouble();
+    final createdAt =
+        DateTime.tryParse('${reportDate.trim()}T09:00:00Z') ?? DateTime.now();
 
     existing['bank_id'] = int.tryParse(location.id) ?? bankId;
     existing['bank_name'] = location.nama;
@@ -334,6 +336,7 @@ class WebDemoBankSampahRemoteDataSource implements BankSampahRemoteDataSource {
     existing['weight_kg'] = weightKg;
     existing['value'] = value;
     existing['points_earned'] = (value / 100).round();
+    existing['created_at'] = createdAt.toIso8601String();
     if (notes != null) {
       existing['notes'] = notes.trim();
     }
@@ -726,7 +729,7 @@ class WebDemoJagaTanahRemoteDatasource implements JagaTanahRemoteDatasource {
         latitude: lat,
         longitude: lng,
         polygonPoints: polygonPoints,
-        geometryType: 'Polygon',
+        geometryType: (raw['type'] as String?) ?? 'Polygon',
         estimatedArea: (raw['estimated_area'] as String?) ?? '625 m²',
         locationAccess:
             (raw['location_access'] as String?) ?? 'Akses jalan lingkungan beraspal',
@@ -739,6 +742,7 @@ class WebDemoJagaTanahRemoteDatasource implements JagaTanahRemoteDatasource {
         usageLevel: (raw['usage_level'] as String?) ?? 'Rendah',
         maintenanceStatus:
             (raw['maintenance_status'] as String?) ?? 'Terpantau berkala',
+        conditionInfoSource: raw['condition_info_source'] as String?,
         tenureInfoSource:
             (raw['tenure_info_source'] as String?) ?? 'Arsip RT/RW setempat',
         possessionMarkers:
@@ -914,6 +918,27 @@ class WebDemoJagaTanahRemoteDatasource implements JagaTanahRemoteDatasource {
     existing['category'] = _categoryLabelFor(categoryId);
     final subLabel = _subCategoryLabelFor(categoryId, subCategoryId);
     if (subLabel != null) existing['sub_category'] = subLabel;
+    existing['type'] = type;
+    if (locationAccess != null) existing['location_access'] = locationAccess;
+    if (fieldCondition != null) existing['field_condition'] = fieldCondition;
+    if (dominantLandCover != null) {
+      existing['dominant_land_cover'] = dominantLandCover;
+    }
+    if (visibleUsage != null) existing['visible_usage'] = visibleUsage;
+    if (usageLevel != null) existing['usage_level'] = usageLevel;
+    if (maintenanceStatus != null) {
+      existing['maintenance_status'] = maintenanceStatus;
+    }
+    if (conditionInfoSource != null) {
+      existing['condition_info_source'] = conditionInfoSource;
+    }
+    if (tenureInfoSource != null) {
+      existing['tenure_info_source'] = tenureInfoSource;
+    }
+    if (possessionMarkers != null) {
+      existing['possession_markers'] = possessionMarkers;
+    }
+    if (conflictInfo != null) existing['conflict_info'] = conflictInfo;
     if (boundaryGeojson != null) existing['boundary_geojson'] = boundaryGeojson;
     if (estimatedArea != null) existing['estimated_area'] = estimatedArea;
     if (attachments.isNotEmpty) existing['photo_url'] = attachments.first.path;

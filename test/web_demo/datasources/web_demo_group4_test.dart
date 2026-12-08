@@ -58,11 +58,15 @@ void main() {
         bankId: 1,
         wasteType: 'Kardus & Kertas',
         weightKg: 7.5,
-        reportDate: '2026-12-08',
+        reportDate: '2026-12-10',
         notes: 'Penyesuaian berat timbangan',
       );
       expect(updated.beratKg, 7.5);
       expect(updated.catatan, 'Penyesuaian berat timbangan');
+      expect(
+        updated.createdAt.toUtc(),
+        DateTime.utc(2026, 12, 10, 9),
+      );
 
       await ds.deleteDeposit(int.parse(created.id));
       final afterDelete = await ds.getMyDeposits();
@@ -165,8 +169,32 @@ void main() {
         latitude: -6.4850,
         longitude: 106.8480,
         categoryId: 1,
+        type: 'polygon',
+        locationAccess: 'Jalan setapak konblok',
+        fieldCondition: 'Patok baru terpasang',
+        dominantLandCover: 'Rumput pendek',
+        visibleUsage: 'Taman warga sementara',
+        usageLevel: 'Sedang',
+        maintenanceStatus: 'Baru dibersihkan',
+        conditionInfoSource: 'Ketua RT 05',
+        tenureInfoSource: 'Buku tanah kelurahan',
+        possessionMarkers: 'Pagar bambu keliling',
+        conflictInfo: 'Tidak ada keberatan tetangga',
       );
       expect(updated.title, 'Lahan Kosong RT 05 (Revisi)');
+
+      final updatedDetail = await ds.getReportDetail('${created.id}');
+      expect(updatedDetail.entity.geometryType, 'polygon');
+      expect(updatedDetail.entity.locationAccess, 'Jalan setapak konblok');
+      expect(updatedDetail.entity.fieldCondition, 'Patok baru terpasang');
+      expect(updatedDetail.entity.dominantLandCover, 'Rumput pendek');
+      expect(updatedDetail.entity.visibleUsage, 'Taman warga sementara');
+      expect(updatedDetail.entity.usageLevel, 'Sedang');
+      expect(updatedDetail.entity.maintenanceStatus, 'Baru dibersihkan');
+      expect(updatedDetail.entity.conditionInfoSource, 'Ketua RT 05');
+      expect(updatedDetail.entity.tenureInfoSource, 'Buku tanah kelurahan');
+      expect(updatedDetail.entity.possessionMarkers, 'Pagar bambu keliling');
+      expect(updatedDetail.entity.conflictInfo, 'Tidak ada keberatan tetangga');
 
       await ds.deleteReport('${created.id}');
       final afterDelete = await ds.getMyReports();
