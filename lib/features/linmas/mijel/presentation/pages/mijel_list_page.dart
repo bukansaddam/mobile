@@ -186,34 +186,32 @@ class _MijelListPageState extends State<MijelListPage> {
                   ),
                 )
               : null,
-          body: RefreshIndicator(
+          body: _MijelListBody(
+            state: state,
+            scrollController: _scrollController,
             onRefresh: () async {
               context.read<MijelBloc>().add(
                 const FetchMijelDepositsEvent(isRefresh: true),
               );
             },
-            child: _MijelListBody(
-              state: state,
-              scrollController: _scrollController,
-              onCreateTap: _openCreateForm,
-              onResetFilter: () => context.read<MijelBloc>().add(
-                const ResetMijelFilterEvent(),
-              ),
-              onRetry: () => context.read<MijelBloc>().add(
-                const FetchMijelDepositsEvent(),
-              ),
-              onRetryLoadMore: () => context.read<MijelBloc>().add(
-                const LoadMoreMijelDepositsEvent(),
-              ),
-              onTapDeposit: _openDetailSheet,
-              onRemoveLocationFilter: () => context.read<MijelBloc>().add(
-                const ApplyMijelFilterEvent(clearLocation: true),
-              ),
-              onResetSortFilter: () => context.read<MijelBloc>().add(
-                const ApplyMijelFilterEvent(
-                  sortBy: MijelSortBy.date,
-                  sortDirection: MijelSortDirection.desc,
-                ),
+            onCreateTap: _openCreateForm,
+            onResetFilter: () => context.read<MijelBloc>().add(
+              const ResetMijelFilterEvent(),
+            ),
+            onRetry: () => context.read<MijelBloc>().add(
+              const FetchMijelDepositsEvent(),
+            ),
+            onRetryLoadMore: () => context.read<MijelBloc>().add(
+              const LoadMoreMijelDepositsEvent(),
+            ),
+            onTapDeposit: _openDetailSheet,
+            onRemoveLocationFilter: () => context.read<MijelBloc>().add(
+              const ApplyMijelFilterEvent(clearLocation: true),
+            ),
+            onResetSortFilter: () => context.read<MijelBloc>().add(
+              const ApplyMijelFilterEvent(
+                sortBy: MijelSortBy.date,
+                sortDirection: MijelSortDirection.desc,
               ),
             ),
           ),
@@ -226,6 +224,7 @@ class _MijelListPageState extends State<MijelListPage> {
 class _MijelListBody extends StatelessWidget {
   final MijelState state;
   final ScrollController scrollController;
+  final Future<void> Function() onRefresh;
   final VoidCallback onCreateTap;
   final VoidCallback onResetFilter;
   final VoidCallback onRetry;
@@ -237,6 +236,7 @@ class _MijelListBody extends StatelessWidget {
   const _MijelListBody({
     required this.state,
     required this.scrollController,
+    required this.onRefresh,
     required this.onCreateTap,
     required this.onResetFilter,
     required this.onRetry,
@@ -267,150 +267,165 @@ class _MijelListBody extends StatelessWidget {
     }
 
     if (state.listStatus == MijelListStatus.failure && state.deposits.isEmpty) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const OfflineStatusBanner(),
-            ErrorStateView(
-              title: 'Gagal Memuat Laporan',
-              message:
-                  state.errorMessage ??
-                  'Tidak dapat terhubung ke server untuk mengambil daftar setoran mijel. Periksa koneksi Anda lalu coba lagi.',
-              retryText: 'Coba Lagi',
-              scrollable: false,
-              onRetry: onRetry,
-            ),
-          ],
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const OfflineStatusBanner(),
+              ErrorStateView(
+                title: 'Gagal Memuat Laporan',
+                message:
+                    state.errorMessage ??
+                    'Tidak dapat terhubung ke server untuk mengambil daftar setoran mijel. Periksa koneksi Anda lalu coba lagi.',
+                retryText: 'Coba Lagi',
+                scrollable: false,
+                onRetry: onRetry,
+              ),
+            ],
+          ),
         ),
       );
     }
 
     if (state.deposits.isEmpty) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            const OfflineStatusBanner(),
-            if (state.hasActiveFilter) ...[
-              _ActiveFilterBar(
-                state: state,
-                onRemoveLocationFilter: onRemoveLocationFilter,
-                onResetSortFilter: onResetSortFilter,
-              ),
-              const SizedBox(height: 12),
-              EmptyStateView(
-                icon: AkarIconName.searchOff,
-                title: 'Laporan Tidak Ditemukan',
-                message:
-                    'Tidak ditemukan setoran mijel yang sesuai dengan filter lokasi atau pengurutan yang dipilih.',
-                actionTitle: 'Reset Filter',
-                scrollable: false,
-                onAction: onResetFilter,
-              ),
-            ] else
-              EmptyStateView(
-                icon: AkarIconName.jerrycan,
-                title: 'Belum Ada Laporan Mijel',
-                message:
-                    'Catat penyetoran minyak jelantah warga untuk memantau akumulasi volume dan nilai setoran.',
-                actionTitle: '+ Catat Setoran',
-                scrollable: false,
-                onAction: onCreateTap,
-              ),
-          ],
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const OfflineStatusBanner(),
+              if (state.hasActiveFilter) ...[
+                _ActiveFilterBar(
+                  state: state,
+                  onRemoveLocationFilter: onRemoveLocationFilter,
+                  onResetSortFilter: onResetSortFilter,
+                ),
+                const SizedBox(height: 12),
+                EmptyStateView(
+                  icon: AkarIconName.searchOff,
+                  title: 'Laporan Tidak Ditemukan',
+                  message:
+                      'Tidak ditemukan setoran mijel yang sesuai dengan filter lokasi atau pengurutan yang dipilih.',
+                  actionTitle: 'Reset Filter',
+                  scrollable: false,
+                  onAction: onResetFilter,
+                ),
+              ] else
+                EmptyStateView(
+                  icon: AkarIconName.jerrycan,
+                  title: 'Belum Ada Laporan Mijel',
+                  message:
+                      'Catat penyetoran minyak jelantah warga untuk memantau akumulasi volume dan nilai setoran.',
+                  actionTitle: '+ Catat Setoran',
+                  scrollable: false,
+                  onAction: onCreateTap,
+                ),
+            ],
+          ),
         ),
       );
     }
 
     final hasFooter = state.hasNextPage || state.loadMoreErrorMessage != null;
-    final headerCount = state.hasActiveFilter ? 4 : 3;
-    final itemCount = headerCount + state.deposits.length + (hasFooter ? 1 : 0);
+    final listCount = state.deposits.length + (hasFooter ? 1 : 0);
 
-    return ListView.separated(
-      controller: scrollController,
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-      itemCount: itemCount,
-      separatorBuilder: (_, index) =>
-          index == 0 ? const SizedBox.shrink() : const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        var cursor = 0;
-        if (index == cursor++) {
-          return const OfflineStatusBanner();
-        }
-        if (state.hasActiveFilter) {
-          if (index == cursor++) {
-            return _ActiveFilterBar(
-              state: state,
-              onRemoveLocationFilter: onRemoveLocationFilter,
-              onResetSortFilter: onResetSortFilter,
-            );
-          }
-        }
-        if (index == cursor++) {
-          return MijelSummaryCard(summary: state.summary);
-        }
-        if (index == cursor++) {
-          return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  'Daftar Setoran',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w700,
+              const OfflineStatusBanner(),
+              if (state.hasActiveFilter) ...[
+                _ActiveFilterBar(
+                  state: state,
+                  onRemoveLocationFilter: onRemoveLocationFilter,
+                  onResetSortFilter: onResetSortFilter,
+                ),
+                const SizedBox(height: 12),
+              ],
+              MijelSummaryCard(summary: state.summary),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Daftar Setoran',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Text(
-                '${state.summary.totalDeposits > 0 ? state.summary.totalDeposits : state.deposits.length} Laporan',
-                style: AppTextStyles.labelMedium.copyWith(
-                  color: colors.textSecondary,
-                ),
+                  Text(
+                    '${state.summary.totalDeposits > 0 ? state.summary.totalDeposits : state.deposits.length} Laporan',
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ],
-          );
-        }
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: onRefresh,
+            child: ListView.separated(
+              controller: scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+              itemCount: listCount,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                if (index < state.deposits.length) {
+                  final deposit = state.deposits[index];
+                  return MijelDepositCard(
+                    deposit: deposit,
+                    onTap: () => onTapDeposit(deposit),
+                  );
+                }
 
-        final itemIndex = index - cursor;
-        if (itemIndex < state.deposits.length) {
-          final deposit = state.deposits[itemIndex];
-          return MijelDepositCard(
-            deposit: deposit,
-            onTap: () => onTapDeposit(deposit),
-          );
-        }
+                if (state.loadMoreErrorMessage != null) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      children: [
+                        Text(
+                          state.loadMoreErrorMessage!,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: colors.error,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: onRetryLoadMore,
+                          child: const Text('Muat Ulang Halaman Berikutnya'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
 
-        if (state.loadMoreErrorMessage != null) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              children: [
-                Text(
-                  state.loadMoreErrorMessage!,
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySmall.copyWith(color: colors.error),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: onRetryLoadMore,
-                  child: const Text('Muat Ulang Halaman Berikutnya'),
-                ),
-              ],
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              },
             ),
-          );
-        }
-
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Center(child: CircularProgressIndicator()),
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 }
