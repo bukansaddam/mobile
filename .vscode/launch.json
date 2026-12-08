@@ -13,6 +13,32 @@
             ]
         },
         {
+            "name": "flutter-akar (demo mode)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=.env",
+                "--dart-define=DEMO_MODE=true"
+            ]
+        },
+        {
+            "name": "flutter-akar (local mode)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=.env.local"
+            ]
+        },
+        {
+            "name": "flutter-akar (local + demo mode)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define-from-file=.env.local",
+                "--dart-define=DEMO_MODE=true"
+            ]
+        },
+        {
             "name": "flutter-akar (profile mode)",
             "request": "launch",
             "type": "dart",
