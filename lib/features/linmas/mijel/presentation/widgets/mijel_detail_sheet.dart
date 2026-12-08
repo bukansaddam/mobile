@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_mutation_policy.dart';
@@ -126,13 +128,7 @@ class MijelDetailSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     child: Stack(
                       children: [
-                        AppNetworkImage(
-                          imageUrl: deposit.photoUrl!,
-                          width: double.infinity,
-                          height: 176,
-                          fit: BoxFit.cover,
-                          errorIcon: AkarIconName.brokenImage,
-                        ),
+                        _DepositPhotoPreview(photoUrl: deposit.photoUrl!),
                         Positioned(
                           right: 10,
                           bottom: 10,
@@ -486,6 +482,47 @@ class MijelDetailSheet extends StatelessWidget {
       case MijelDepositStatus.rejected:
         return (colors.errorLight, colors.errorDark);
     }
+  }
+}
+
+class _DepositPhotoPreview extends StatelessWidget {
+  final String photoUrl;
+
+  const _DepositPhotoPreview({required this.photoUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final isRemote =
+        photoUrl.startsWith('http://') || photoUrl.startsWith('https://');
+    if (isRemote) {
+      return AppNetworkImage(
+        imageUrl: photoUrl,
+        width: double.infinity,
+        height: 176,
+        fit: BoxFit.cover,
+        errorIcon: AkarIconName.brokenImage,
+      );
+    }
+    return Image.file(
+      File(photoUrl),
+      width: double.infinity,
+      height: 176,
+      fit: BoxFit.cover,
+      errorBuilder: (context, _, _) {
+        final colors = context.appColors;
+        return Container(
+          width: double.infinity,
+          height: 176,
+          color: colors.surfaceVariant,
+          alignment: Alignment.center,
+          child: AkarSvgIcon(
+            AkarIconName.brokenImage,
+            color: colors.textHint,
+            size: 32,
+          ),
+        );
+      },
+    );
   }
 }
 

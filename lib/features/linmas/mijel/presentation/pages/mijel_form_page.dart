@@ -742,13 +742,22 @@ class _MijelFormPageState extends State<MijelFormPage> {
                           ] else if (hasExistingPhoto) ...[
                             ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: AppNetworkImage(
-                                imageUrl: existingPhotoUrl,
-                                width: double.infinity,
-                                height: 140,
-                                fit: BoxFit.cover,
-                                errorIcon: AkarIconName.brokenImage,
-                              ),
+                              child:
+                                  existingPhotoUrl.startsWith('http://') ||
+                                      existingPhotoUrl.startsWith('https://')
+                                  ? AppNetworkImage(
+                                      imageUrl: existingPhotoUrl,
+                                      width: double.infinity,
+                                      height: 140,
+                                      fit: BoxFit.cover,
+                                      errorIcon: AkarIconName.brokenImage,
+                                    )
+                                  : Image.file(
+                                      File(existingPhotoUrl),
+                                      width: double.infinity,
+                                      height: 140,
+                                      fit: BoxFit.cover,
+                                    ),
                             ),
                             const SizedBox(height: 10),
                           ],

@@ -9,6 +9,7 @@ import 'package:akar/core/offline/offline_queue_local_datasource.dart';
 import 'package:akar/core/offline/offline_sync_coordinator.dart';
 import 'package:akar/features/linmas/activation/data/sync/activation_sync_handler.dart';
 import 'package:akar/features/linmas/bank_sampah/data/sync/bank_sampah_sync_handler.dart';
+import 'package:akar/features/linmas/mijel/data/datasources/mijel_demo_datasource.dart';
 import 'package:akar/features/linmas/mijel/data/datasources/mijel_remote_datasource.dart';
 import 'package:akar/features/linmas/mijel/data/repositories/mijel_repository_impl.dart';
 import 'package:akar/features/linmas/mijel/data/sync/mijel_sync_handler.dart';
@@ -366,7 +367,9 @@ Future<void> init() async {
     () => BankSampahRemoteDataSourceImpl(masterCache: sl()),
   );
   sl.registerLazySingleton<MijelRemoteDataSource>(
-    () => MijelRemoteDataSourceImpl(masterCache: sl()),
+    () => MijelDemoDataSourceImpl.isEnabled
+        ? MijelDemoDataSourceImpl()
+        : MijelRemoteDataSourceImpl(masterCache: sl()),
   );
   sl.registerLazySingleton<MemberDashboardRemoteDataSource>(
     () => MemberDashboardRemoteDataSourceImpl(),
