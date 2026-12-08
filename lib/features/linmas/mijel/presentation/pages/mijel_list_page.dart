@@ -255,10 +255,7 @@ class _MijelListBody extends StatelessWidget {
         state.deposits.isEmpty) {
       return const Column(
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: OfflineStatusBanner(),
-          ),
+          OfflineStatusBanner(margin: EdgeInsets.fromLTRB(16, 8, 16, 8)),
           Expanded(
             child: ReportCardShimmerList(
               itemCount: 4,
@@ -335,9 +332,10 @@ class _MijelListBody extends StatelessWidget {
     return ListView.separated(
       controller: scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       itemCount: itemCount,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, index) =>
+          index == 0 ? const SizedBox.shrink() : const SizedBox(height: 12),
       itemBuilder: (context, index) {
         var cursor = 0;
         if (index == cursor++) {
@@ -443,6 +441,8 @@ class _ActiveFilterBar extends StatelessWidget {
           InputChip(
             label: Text('${state.sortBy.label}: ${state.sortDirection.label}'),
             onDeleted: onResetSortFilter,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
             backgroundColor: colors.primaryLight,
             deleteIconColor: colors.primaryDark,
             labelStyle: AppTextStyles.labelSmall.copyWith(
@@ -455,6 +455,8 @@ class _ActiveFilterBar extends StatelessWidget {
           InputChip(
             label: Text('Lokasi: ${state.selectedLocationName}'),
             onDeleted: onRemoveLocationFilter,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
             backgroundColor: colors.primaryLight,
             deleteIconColor: colors.primaryDark,
             labelStyle: AppTextStyles.labelSmall.copyWith(
