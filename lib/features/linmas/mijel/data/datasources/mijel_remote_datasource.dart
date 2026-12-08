@@ -75,10 +75,9 @@ class MijelRemoteDataSourceImpl extends BaseRemoteDataSource
 
   MijelRemoteDataSourceImpl({
     Dio? dioClient,
-    OfflineMasterCacheLocalDatasource? masterCache,
+    this._masterCache,
     this.skipImageCompression = false,
-  }) : _dioOverride = dioClient,
-       _masterCache = masterCache;
+  }) : _dioOverride = dioClient;
 
   @override
   Dio get dio => _dioOverride ?? super.dio;

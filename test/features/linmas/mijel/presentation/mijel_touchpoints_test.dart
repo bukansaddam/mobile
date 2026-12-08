@@ -1,5 +1,4 @@
 import 'package:akar/core/errors/failures.dart';
-import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/features/linmas/analisis/presentation/widgets/mijel_analisis_card.dart';

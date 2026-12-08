@@ -11,8 +11,7 @@ import 'package:akar/utils/app_logger.dart';
 class MijelRepositoryImpl implements MijelRepository {
   final MijelRemoteDataSource _remoteDataSource;
 
-  const MijelRepositoryImpl({required MijelRemoteDataSource remoteDataSource})
-    : _remoteDataSource = remoteDataSource;
+  const MijelRepositoryImpl({required this._remoteDataSource});
 
   @override
   Future<Either<Failure, MijelPaginatedDepositsEntity>> getMyDeposits({

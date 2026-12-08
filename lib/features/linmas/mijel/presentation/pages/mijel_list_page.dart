@@ -251,79 +251,85 @@ class _MijelListBody extends StatelessWidget {
     final colors = context.appColors;
 
     if (state.listStatus == MijelListStatus.loading && state.deposits.isEmpty) {
-      return ListView(
+      return SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        children: [
-          const OfflineStatusBanner(),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                'Memuat daftar setoran mijel...',
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: colors.textSecondary,
+        child: Column(
+          children: [
+            const OfflineStatusBanner(),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Memuat daftar setoran mijel...',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
             ),
-          ),
-          const ReportCardShimmerList(itemCount: 4),
-        ],
+            const ReportCardShimmerList(itemCount: 4),
+          ],
+        ),
       );
     }
 
     if (state.listStatus == MijelListStatus.failure && state.deposits.isEmpty) {
-      return ListView(
+      return SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        children: [
-          const OfflineStatusBanner(),
-          ErrorStateView(
-            title: 'Gagal Memuat Laporan',
-            message:
-                state.errorMessage ??
-                'Tidak dapat terhubung ke server untuk mengambil daftar setoran mijel. Periksa koneksi Anda lalu coba lagi.',
-            retryText: 'Coba Lagi',
-            scrollable: false,
-            onRetry: onRetry,
-          ),
-        ],
+        child: Column(
+          children: [
+            const OfflineStatusBanner(),
+            ErrorStateView(
+              title: 'Gagal Memuat Laporan',
+              message:
+                  state.errorMessage ??
+                  'Tidak dapat terhubung ke server untuk mengambil daftar setoran mijel. Periksa koneksi Anda lalu coba lagi.',
+              retryText: 'Coba Lagi',
+              scrollable: false,
+              onRetry: onRetry,
+            ),
+          ],
+        ),
       );
     }
 
     if (state.deposits.isEmpty) {
-      return ListView(
+      return SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
-        children: [
-          const OfflineStatusBanner(),
-          if (state.hasActiveFilter) ...[
-            _ActiveFilterBar(
-              state: state,
-              onRemoveLocationFilter: onRemoveLocationFilter,
-              onResetSortFilter: onResetSortFilter,
-            ),
-            const SizedBox(height: 12),
-            EmptyStateView(
-              icon: AkarIconName.searchOff,
-              title: 'Laporan Tidak Ditemukan',
-              message:
-                  'Tidak ditemukan setoran mijel yang sesuai dengan filter lokasi atau pengurutan yang dipilih.',
-              actionTitle: 'Reset Filter',
-              scrollable: false,
-              onAction: onResetFilter,
-            ),
-          ] else
-            EmptyStateView(
-              icon: AkarIconName.jerrycan,
-              title: 'Belum Ada Laporan Mijel',
-              message:
-                  'Catat penyetoran minyak jelantah warga untuk memantau akumulasi volume dan nilai setoran.',
-              actionTitle: '+ Catat Setoran',
-              scrollable: false,
-              onAction: onCreateTap,
-            ),
-        ],
+        child: Column(
+          children: [
+            const OfflineStatusBanner(),
+            if (state.hasActiveFilter) ...[
+              _ActiveFilterBar(
+                state: state,
+                onRemoveLocationFilter: onRemoveLocationFilter,
+                onResetSortFilter: onResetSortFilter,
+              ),
+              const SizedBox(height: 12),
+              EmptyStateView(
+                icon: AkarIconName.searchOff,
+                title: 'Laporan Tidak Ditemukan',
+                message:
+                    'Tidak ditemukan setoran mijel yang sesuai dengan filter lokasi atau pengurutan yang dipilih.',
+                actionTitle: 'Reset Filter',
+                scrollable: false,
+                onAction: onResetFilter,
+              ),
+            ] else
+              EmptyStateView(
+                icon: AkarIconName.jerrycan,
+                title: 'Belum Ada Laporan Mijel',
+                message:
+                    'Catat penyetoran minyak jelantah warga untuk memantau akumulasi volume dan nilai setoran.',
+                actionTitle: '+ Catat Setoran',
+                scrollable: false,
+                onAction: onCreateTap,
+              ),
+          ],
+        ),
       );
     }
 

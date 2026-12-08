@@ -39,16 +39,14 @@ class MijelBloc extends Bloc<MijelEvent, MijelState> {
     required CreateMijelDepositUseCase createDepositUseCase,
     required UpdateMijelDepositUseCase updateDepositUseCase,
     required DeleteMijelDepositUseCase deleteDepositUseCase,
-    OfflineQueueLocalDatasource? offlineQueue,
-    AuthLocalDatasource? authLocalDatasource,
+    this._offlineQueue,
+    this._authLocalDatasource,
     Future<Position?> Function()? positionFetcher,
   }) : _getDeposits = getDepositsUseCase,
        _getLocations = getLocationsUseCase,
        _createDeposit = createDepositUseCase,
        _updateDeposit = updateDepositUseCase,
        _deleteDeposit = deleteDepositUseCase,
-       _offlineQueue = offlineQueue,
-       _authLocalDatasource = authLocalDatasource,
        _positionFetcher = positionFetcher ?? _defaultPositionFetcher,
        super(const MijelState()) {
     on<FetchMijelDepositsEvent>(_onFetchDeposits);

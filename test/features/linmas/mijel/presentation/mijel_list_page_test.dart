@@ -1,8 +1,6 @@
 import 'package:akar/core/errors/failures.dart';
-import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_theme.dart';
 import 'package:akar/features/linmas/mijel/domain/entities/mijel_deposit_entity.dart';
-import 'package:akar/features/linmas/mijel/domain/entities/mijel_location_entity.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/create_mijel_deposit_usecase.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/delete_mijel_deposit_usecase.dart';
 import 'package:akar/features/linmas/mijel/domain/usecases/get_mijel_deposits_usecase.dart';

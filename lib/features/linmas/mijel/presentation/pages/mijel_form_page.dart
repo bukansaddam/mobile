@@ -415,7 +415,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _FieldLabel(label: 'Titik Kumpul Mijel', requiredField: true),
+                const _FieldLabel(label: 'Titik Kumpul Mijel', requiredField: true),
                 const SizedBox(height: 8),
                 Material(
                   color: colors.surface,
@@ -517,7 +517,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                 if (locationError != null)
                   _FieldErrorText(message: locationError),
                 const SizedBox(height: 16),
-                _FieldLabel(label: 'Tanggal Penyetoran', requiredField: true),
+                const _FieldLabel(label: 'Tanggal Penyetoran', requiredField: true),
                 const SizedBox(height: 8),
                 Material(
                   color: colors.surface,
@@ -565,7 +565,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                 ),
                 if (dateError != null) _FieldErrorText(message: dateError),
                 const SizedBox(height: 16),
-                _FieldLabel(
+                const _FieldLabel(
                   label: 'Volume Minyak Jelantah (Liter)',
                   requiredField: true,
                 ),
@@ -643,7 +643,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                   }).toList(),
                 ),
                 const SizedBox(height: 16),
-                _FieldLabel(label: 'Nilai Setoran (Otomatis)'),
+                const _FieldLabel(label: 'Nilai Setoran (Otomatis)'),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -707,7 +707,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _FieldLabel(label: 'Foto Bukti Penyetoran (Opsional)'),
+                const _FieldLabel(label: 'Foto Bukti Penyetoran (Opsional)'),
                 const SizedBox(height: 8),
                 Material(
                   color: colors.surface,
@@ -827,7 +827,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
                 ),
                 if (photoError != null) _FieldErrorText(message: photoError),
                 const SizedBox(height: 16),
-                _FieldLabel(label: 'Catatan (Opsional)'),
+                const _FieldLabel(label: 'Catatan (Opsional)'),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _notesController,

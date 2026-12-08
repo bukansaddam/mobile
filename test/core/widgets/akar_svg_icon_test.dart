@@ -75,7 +75,7 @@ void main() {
         AkarSvgIcon.assetPathFor(AkarIconName.recycle, AkarIconStyle.bulk),
         'assets/icons/bulk/recycle.svg',
       );
-      expect(AkarIconName.values.length, 98);
+      expect(AkarIconName.values.length, 99);
       for (final name in AkarIconName.values) {
         for (final style in AkarIconStyle.values) {
           final path = AkarSvgIcon.assetPathFor(name, style);
