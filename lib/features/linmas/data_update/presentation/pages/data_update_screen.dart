@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/di/injection_container.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:akar/core/errors/failures.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
@@ -598,6 +601,16 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   Future<void> _pickKtpPhoto(ImageSource source) async {
     setState(() => _isPickingPhoto = true);
     try {
+      if (WebDemoConfig.isEnabled) {
+        final path = await DemoMediaPickerSheet.show(
+          context,
+          kind: WebDemoMediaKind.ektp,
+        );
+        if (!mounted || path == null) return;
+        _onPhotoSelected(File(path), isKtp: true);
+        return;
+      }
+
       File? selectedFile;
       if (source == ImageSource.camera) {
         selectedFile = await KtpCameraPage.open(context);
@@ -650,6 +663,9 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
     if (widget.profilePhotoCropperOverride != null) {
       return widget.profilePhotoCropperOverride!(sourceFile);
     }
+    if (WebDemoConfig.isEnabled) {
+      return sourceFile;
+    }
 
     final colors = context.appColors;
     final cropped = await ImageCropper().cropImage(
@@ -685,6 +701,21 @@ class _DataUpdateScreenState extends State<DataUpdateScreen> {
   Future<void> _pickProfilePhoto(ImageSource source) async {
     setState(() => _isPickingPhoto = true);
     try {
+      if (WebDemoConfig.isEnabled) {
+        final path = await DemoMediaPickerSheet.show(
+          context,
+          kind: WebDemoMediaKind.general,
+        );
+        if (!mounted || path == null) return;
+        final virtualFile = File(path);
+        _onPhotoSelected(
+          virtualFile,
+          isKtp: false,
+          rawProfileSource: virtualFile,
+        );
+        return;
+      }
+
       final picked = await ImagePicker().pickImage(
         source: source,
         maxWidth: 2400,

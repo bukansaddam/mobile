@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JagaTanahAttachmentTile extends StatelessWidget {
@@ -63,8 +62,8 @@ class JagaTanahAttachmentTile extends StatelessWidget {
                         ],
                       ),
                     )
-                  : Image.file(
-                      File(path),
+                  : AppLocalImage(
+                      path: path,
                       fit: BoxFit.cover,
                       cacheWidth: 300,
                       cacheHeight: 300,

@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -903,7 +902,7 @@ class _MijelFormPageState extends State<MijelFormPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: hasLocalPhoto
-                  ? Image.file(File(_pickedPhotoPath!), fit: BoxFit.cover)
+                  ? AppLocalImage(path: _pickedPhotoPath!, fit: BoxFit.cover)
                   : (isRemote
                         ? AppNetworkImage(
                             imageUrl: existingPhotoUrl,
@@ -912,7 +911,10 @@ class _MijelFormPageState extends State<MijelFormPage> {
                             fit: BoxFit.cover,
                             errorIcon: AkarIconName.brokenImage,
                           )
-                        : Image.file(File(existingPhotoUrl!), fit: BoxFit.cover)),
+                        : AppLocalImage(
+                            path: existingPhotoUrl!,
+                            fit: BoxFit.cover,
+                          )),
             ),
           ),
           Positioned(

@@ -1,8 +1,11 @@
 import 'dart:io';
 
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _mediaWhite = Colors.white; // media-overlay
@@ -130,10 +133,13 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
         ),
       );
     } else {
-      final file = File(imagePathOrUrl);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
+      final isVirtualOrWeb =
+          kIsWeb ||
+          WebDemoMediaRegistry.instance.isKnownVirtualPath(imagePathOrUrl) ||
+          WebDemoMediaRegistry.instance.isDemoAssetUrl(imagePathOrUrl);
+      if (isVirtualOrWeb || File(imagePathOrUrl).existsSync()) {
+        return AppLocalImage(
+          path: imagePathOrUrl,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) => const Center(
             child: AkarSvgIcon(

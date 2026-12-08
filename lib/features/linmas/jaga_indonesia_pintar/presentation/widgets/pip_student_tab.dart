@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/jaga_demo_widgets.dart';
@@ -482,8 +483,8 @@ class _StudentDocumentRow extends StatelessWidget {
       if (file.existsSync()) {
         return ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: Image.file(
-            file,
+          child: AppLocalImage(
+            path: file.path,
             width: 44,
             height: 44,
             fit: BoxFit.cover,

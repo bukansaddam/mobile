@@ -12,7 +12,10 @@ import 'package:akar/core/widgets/app_dialogs.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:flutter/foundation.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
 import 'package:akar/core/widgets/report_point_banner_strip.dart';
@@ -718,9 +721,14 @@ class _ComplaintDetailPageState extends State<ComplaintDetailPage> {
                                           httpHeaders: _apiAuthHeaders(imgPath),
                                           errorIcon: AkarIconName.brokenImage,
                                         )
-                                      else if (File(imgPath).existsSync())
-                                        Image.file(
-                                          File(imgPath),
+                                      else if (kIsWeb ||
+                                          WebDemoMediaRegistry.instance
+                                              .isKnownVirtualPath(imgPath) ||
+                                          WebDemoMediaRegistry.instance
+                                              .isDemoAssetUrl(imgPath) ||
+                                          File(imgPath).existsSync())
+                                        AppLocalImage(
+                                          path: imgPath,
                                           fit: BoxFit.cover,
                                           cacheWidth: 300,
                                           cacheHeight: 300,

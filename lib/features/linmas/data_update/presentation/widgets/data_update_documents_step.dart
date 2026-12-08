@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/auth/presentation/widgets/ektp_scan_step.dart';
@@ -367,8 +368,8 @@ class _ProfileThumbnail extends StatelessWidget {
           width: 76,
           height: 76,
           child: profilePic != null
-              ? Image.file(
-                  profilePic!,
+              ? AppLocalImage(
+                  path: profilePic!.path,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => ColoredBox(
                     color: colors.surfaceElevated,

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -344,8 +345,8 @@ class _ThumbnailBox extends StatelessWidget {
               width: width,
               height: height,
               child: file != null
-                  ? Image.file(
-                      file!,
+                  ? AppLocalImage(
+                      path: file!.path,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => ColoredBox(
                         color: colors.surfaceElevated,

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/entrance_transition.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -91,8 +92,8 @@ class _EktpPreviewCardState extends State<EktpPreviewCard>
     if (widget.photo != null) {
       content = _EktpPhotoOverlay(
         colors: colors,
-        image: Image.file(
-          widget.photo!,
+        image: AppLocalImage(
+          path: widget.photo!.path,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => ColoredBox(
             color: colors.surfaceElevated,

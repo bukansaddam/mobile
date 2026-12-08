@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -693,8 +694,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               child: ClipOval(
                 child: _selectedImage != null
-                    ? Image.file(
-                        File(_selectedImage!.path),
+                    ? AppLocalImage(
+                        path: _selectedImage!.path,
                         width: 104,
                         height: 104,
                         fit: BoxFit.cover,

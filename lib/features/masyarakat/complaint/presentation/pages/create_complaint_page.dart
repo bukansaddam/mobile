@@ -8,7 +8,10 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
+import 'package:flutter/foundation.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -897,9 +900,12 @@ class _CreateComplaintPageState extends State<CreateComplaintPage> {
                   httpHeaders: headers,
                   errorIcon: AkarIconName.brokenImage,
                 )
-              : File(path).existsSync()
-              ? Image.file(
-                  File(path),
+              : (kIsWeb ||
+                    WebDemoMediaRegistry.instance.isKnownVirtualPath(path) ||
+                    WebDemoMediaRegistry.instance.isDemoAssetUrl(path) ||
+                    File(path).existsSync())
+              ? AppLocalImage(
+                  path: path,
                   fit: BoxFit.cover,
                   cacheWidth: 300,
                   cacheHeight: 300,

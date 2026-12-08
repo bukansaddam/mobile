@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
@@ -584,8 +585,8 @@ class _PipComplaintFormPageState extends State<PipComplaintFormPage> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(13),
                   child: file.existsSync()
-                      ? Image.file(
-                          file,
+                      ? AppLocalImage(
+                          path: file.path,
                           fit: BoxFit.cover,
                           cacheWidth: 300,
                           cacheHeight: 300,

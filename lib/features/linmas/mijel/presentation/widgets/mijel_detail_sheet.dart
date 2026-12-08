@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/report_mutation_policy.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/features/linmas/mijel/domain/entities/mijel_deposit_entity.dart';
@@ -503,8 +502,8 @@ class _DepositPhotoPreview extends StatelessWidget {
         errorIcon: AkarIconName.brokenImage,
       );
     }
-    return Image.file(
-      File(photoUrl),
+    return AppLocalImage(
+      path: photoUrl,
       width: double.infinity,
       height: 176,
       fit: BoxFit.cover,

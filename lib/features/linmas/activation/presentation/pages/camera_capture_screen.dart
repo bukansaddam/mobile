@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/utils/image_compress_helper.dart';
 import 'package:akar/core/widgets/app_dialogs.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,6 +23,12 @@ class CameraCaptureScreen {
     double? stampLongitude,
     String? stampAddress,
   }) async {
+    if (WebDemoConfig.isEnabled) {
+      return DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.general,
+      );
+    }
     try {
       final ImagePicker picker = ImagePicker();
       final XFile? photo = await picker.pickImage(
@@ -47,6 +56,13 @@ class CameraCaptureScreen {
 
   /// Merekam video lewat kamera; hasil .mov atau berkas besar dikompres ke MP4.
   static Future<String?> openVideo(BuildContext context) async {
+    if (WebDemoConfig.isEnabled) {
+      return DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.video,
+        allowVideo: true,
+      );
+    }
     try {
       final ImagePicker picker = ImagePicker();
       final XFile? video = await picker.pickVideo(

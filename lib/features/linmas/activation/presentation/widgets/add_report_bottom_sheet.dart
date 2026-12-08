@@ -6,6 +6,7 @@ import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/utils/file_security_utils.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/fullscreen_image_viewer.dart';
 import 'package:akar/core/widgets/fullscreen_video_viewer.dart';
@@ -369,8 +370,8 @@ class _AddReportBottomSheetState extends State<AddReportBottomSheet> {
         backgroundColor: colors.border,
       );
     } else {
-      preview = Image.file(
-        File(pathOrUrl),
+      preview = AppLocalImage(
+        path: pathOrUrl,
         width: 100,
         height: 100,
         cacheWidth: 300,

@@ -6,10 +6,13 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:akar/core/config/web_demo_config.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
 import 'package:akar/core/widgets/app_toast.dart';
+import 'package:akar/web_demo/media/demo_media_picker_sheet.dart';
+import 'package:akar/web_demo/media/web_demo_media_registry.dart';
 
 /// Halaman kamera in-app untuk memotret e-KTP dengan bingkai panduan.
 ///
@@ -18,7 +21,14 @@ import 'package:akar/core/widgets/app_toast.dart';
 class KtpCameraPage extends StatefulWidget {
   const KtpCameraPage({super.key});
 
-  static Future<File?> open(BuildContext context) {
+  static Future<File?> open(BuildContext context) async {
+    if (WebDemoConfig.isEnabled) {
+      final path = await DemoMediaPickerSheet.show(
+        context,
+        kind: WebDemoMediaKind.ektp,
+      );
+      return path == null ? null : File(path);
+    }
     return Navigator.push<File>(
       context,
       MaterialPageRoute(

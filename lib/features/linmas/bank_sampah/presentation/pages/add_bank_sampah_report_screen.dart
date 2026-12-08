@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:akar/core/theme/app_color_scheme.dart';
 import 'package:akar/core/theme/app_text_styles.dart';
 import 'package:akar/core/widgets/akar_svg_icon.dart';
+import 'package:akar/core/widgets/app_local_image.dart';
 import 'package:akar/core/widgets/app_network_image.dart';
 import 'package:akar/core/widgets/app_page_bar.dart';
 import 'package:akar/core/widgets/app_toast.dart';
@@ -966,7 +967,10 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.file(_selectedPhoto!, fit: BoxFit.cover),
+                child: AppLocalImage(
+                  path: _selectedPhoto!.path,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             Positioned(
@@ -1031,7 +1035,10 @@ class _AddBankSampahReportScreenState extends State<AddBankSampahReportScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: hasExistingLocal
-                    ? Image.file(File(existingLocalPath), fit: BoxFit.cover)
+                    ? AppLocalImage(
+                        path: existingLocalPath,
+                        fit: BoxFit.cover,
+                      )
                     : AppNetworkImage(
                         imageUrl: existingUrl!,
                         height: 180,
