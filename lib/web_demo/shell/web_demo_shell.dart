@@ -94,6 +94,7 @@ class WebDemoShell extends StatefulWidget {
 class _WebDemoShellState extends State<WebDemoShell> {
   late final WebDemoPostMessageBridge _bridge;
   bool _mobileBarExpanded = false;
+  bool _desktopPanelVisible = true;
 
   @override
   void initState() {
@@ -148,6 +149,11 @@ class _WebDemoShellState extends State<WebDemoShell> {
                         controller: widget.controller,
                         colors: colors,
                         keyedChild: keyedChild,
+                        maxWidth: constraints.maxWidth,
+                        panelVisible: _desktopPanelVisible,
+                        onTogglePanelVisible: () => setState(
+                          () => _desktopPanelVisible = !_desktopPanelVisible,
+                        ),
                       );
                     }
                     return _CompactStage(
@@ -296,110 +302,127 @@ class _DesktopStage extends StatelessWidget {
     required this.controller,
     required this.colors,
     required this.keyedChild,
+    required this.maxWidth,
+    required this.panelVisible,
+    required this.onTogglePanelVisible,
   });
 
   final bool controls;
   final WebDemoSessionController controller;
   final AppColorScheme colors;
   final Widget keyedChild;
+  final double maxWidth;
+  final bool panelVisible;
+  final VoidCallback onTogglePanelVisible;
 
   @override
   Widget build(BuildContext context) {
     final baseMediaQuery = MediaQueryData.fromView(View.of(context));
+    final panelWidth = (maxWidth - 485).clamp(340.0, 480.0);
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(2.5),
-              decoration: BoxDecoration(
-                color: colors.textSecondary.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(54),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.shadow,
-                    blurRadius: 32,
-                    offset: const Offset(0, 14),
+    return Stack(
+      children: [
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    color: colors.textSecondary.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(54),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.shadow,
+                        blurRadius: 32,
+                        offset: const Offset(0, 14),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: Colors.black,
-                  borderRadius: BorderRadius.circular(51.5),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(42),
-                  child: SizedBox(
-                    key: const ValueKey<String>('web_demo_bezel'),
-                    width: 390,
-                    height: 844,
-                    child: WebDemoViewportMetrics(
-                      safeAreaPadding:
-                          WebDemoViewportMetrics.defaultPhonePadding,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: MediaQuery(
-                              data: baseMediaQuery.copyWith(
-                                size: const Size(390, 844),
-                                padding:
-                                    WebDemoViewportMetrics.defaultPhonePadding,
-                                viewPadding:
-                                    WebDemoViewportMetrics.defaultPhonePadding,
+                  child: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(51.5),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(42),
+                      child: SizedBox(
+                        key: const ValueKey<String>('web_demo_bezel'),
+                        width: 390,
+                        height: 844,
+                        child: WebDemoViewportMetrics(
+                          safeAreaPadding:
+                              WebDemoViewportMetrics.defaultPhonePadding,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: MediaQuery(
+                                  data: baseMediaQuery.copyWith(
+                                    size: const Size(390, 844),
+                                    padding: WebDemoViewportMetrics
+                                        .defaultPhonePadding,
+                                    viewPadding: WebDemoViewportMetrics
+                                        .defaultPhonePadding,
+                                  ),
+                                  child: keyedChild,
+                                ),
                               ),
-                              child: keyedChild,
-                            ),
-                          ),
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            child: IgnorePointer(
-                              child: _PhoneStatusBar(
-                                isDark: controller.themeMode == ThemeMode.dark,
-                                showDynamicIsland: true,
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: IgnorePointer(
+                                  child: _PhoneStatusBar(
+                                    isDark:
+                                        controller.themeMode == ThemeMode.dark,
+                                    showDynamicIsland: true,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 8,
-                            child: IgnorePointer(
-                              child: _PhoneHomeIndicator(
-                                isDark: controller.themeMode == ThemeMode.dark,
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                bottom: 8,
+                                child: IgnorePointer(
+                                  child: _PhoneHomeIndicator(
+                                    isDark:
+                                        controller.themeMode == ThemeMode.dark,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+                if (controls && panelVisible) ...[
+                  const SizedBox(width: 24),
+                  SizedBox(
+                    width: panelWidth,
+                    child: _SideControlPanel(
+                      controller: controller,
+                      panelWidth: panelWidth,
+                      onHide: onTogglePanelVisible,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            if (controls) ...[
-              const SizedBox(width: 24),
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: 320,
-                  maxWidth: 360,
-                  maxHeight: 844,
-                ),
-                child: _SideControlPanel(
-                  controller: controller,
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
-      ),
+        if (controls && !panelVisible)
+          Positioned(
+            top: 20,
+            right: 24,
+            child: _ShowPortalButton(onTap: onTogglePanelVisible),
+          ),
+      ],
     );
   }
 }
@@ -507,15 +530,20 @@ class _CompactStage extends StatelessWidget {
 class _SideControlPanel extends StatelessWidget {
   const _SideControlPanel({
     required this.controller,
+    required this.panelWidth,
+    required this.onHide,
   });
 
   final WebDemoSessionController controller;
+  final double panelWidth;
+  final VoidCallback onHide;
 
   @override
   Widget build(BuildContext context) {
     final scenarios = controller.role == WebDemoRole.linmas
         ? _linmasScenarios
         : _masyarakatScenarios;
+    final useTwoColumnToggles = panelWidth >= 440;
 
     return Container(
       key: const ValueKey<String>('web_demo_portal_card'),
@@ -536,59 +564,112 @@ class _SideControlPanel extends StatelessWidget {
       ),
       child: CustomPaint(
         foregroundPainter: const _EditorialCornerBracketsPainter(),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(26, 26, 26, 26),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Portal Simulasi',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.headlineSmall.copyWith(
-                  color: WebDemoPortalColors.forestInk,
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2,
-                  letterSpacing: -0.3,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Portal Simulasi',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.headlineSmall.copyWith(
+                        color: WebDemoPortalColors.forestInk,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _HidePortalButton(onTap: onHide),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 'Ganti peran pengguna, tema tampilan, atau lompat langsung ke fitur aktif.',
                 style: AppTextStyles.bodySmall.copyWith(
                   color: WebDemoPortalColors.oliveMuted,
-                  fontSize: 13.5,
-                  height: 1.5,
+                  fontSize: 13,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
               const Divider(
                 color: WebDemoPortalColors.divider,
                 height: 1,
                 thickness: 1,
               ),
-              const SizedBox(height: 18),
-              Text(
-                'Peran Aktif',
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: WebDemoPortalColors.forestInk,
-                  fontWeight: FontWeight.w700,
+              const SizedBox(height: 12),
+              if (useTwoColumnToggles)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 11,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Peran Aktif',
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: WebDemoPortalColors.forestInk,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _RoleToggleRow(controller: controller),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 9,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Tema Tampilan',
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: WebDemoPortalColors.forestInk,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _ThemeToggleRow(controller: controller),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              else ...[
+                Text(
+                  'Peran Aktif',
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: WebDemoPortalColors.forestInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              _RoleToggleRow(controller: controller),
-              const SizedBox(height: 16),
-              Text(
-                'Tema Tampilan',
-                style: AppTextStyles.labelLarge.copyWith(
-                  color: WebDemoPortalColors.forestInk,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 6),
+                _RoleToggleRow(controller: controller),
+                const SizedBox(height: 12),
+                Text(
+                  'Tema Tampilan',
+                  style: AppTextStyles.labelLarge.copyWith(
+                    color: WebDemoPortalColors.forestInk,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              _ThemeToggleRow(controller: controller),
-              const SizedBox(height: 18),
+                const SizedBox(height: 6),
+                _ThemeToggleRow(controller: controller),
+              ],
+              const SizedBox(height: 14),
               Text(
                 'Quick Jump',
                 style: AppTextStyles.labelLarge.copyWith(
@@ -596,10 +677,10 @@ class _SideControlPanel extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 6,
+                runSpacing: 6,
                 children: scenarios
                     .map(
                       (item) => _ScenarioChip(
@@ -609,17 +690,136 @@ class _SideControlPanel extends StatelessWidget {
                     )
                     .toList(growable: false),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 14),
               const Divider(
                 color: WebDemoPortalColors.divider,
                 height: 1,
                 thickness: 1,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               _ResetDemoButton(
                 onTap: controller.resetDemo,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HidePortalButton extends StatelessWidget {
+  const _HidePortalButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Sembunyikan Portal Simulasi',
+      child: Material(
+        key: const ValueKey<String>('web_demo_hide_portal_button'),
+        color: WebDemoPortalColors.traySurface,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          hoverColor: WebDemoPortalColors.traySurfacePressed,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: WebDemoPortalColors.cardBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.visibility_off_outlined,
+                  size: 16,
+                  color: WebDemoPortalColors.oliveMuted,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Sembunyikan',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: WebDemoPortalColors.oliveText,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShowPortalButton extends StatelessWidget {
+  const _ShowPortalButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Tampilkan Portal Simulasi',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: const [
+            BoxShadow(
+              color: WebDemoPortalColors.cardShadow,
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Material(
+          key: const ValueKey<String>('web_demo_show_portal_button'),
+          color: WebDemoPortalColors.cardSurface,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            hoverColor: WebDemoPortalColors.traySurface,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: WebDemoPortalColors.cardBorder,
+                  width: 1.2,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.tune_rounded,
+                    size: 18,
+                    color: WebDemoPortalColors.goldAccent,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Portal Simulasi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.labelLarge.copyWith(
+                      color: WebDemoPortalColors.forestInk,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -777,25 +977,26 @@ class _SegmentedOptionButton extends StatelessWidget {
             : WebDemoPortalColors.traySurfacePressed,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           alignment: Alignment.center,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
                 icon,
-                size: 16,
+                size: 15,
                 color: selected
                     ? WebDemoPortalColors.goldOnDark
                     : WebDemoPortalColors.oliveMuted,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelLarge.copyWith(
+                    fontSize: 13,
                     color: selected
                         ? WebDemoPortalColors.onForest
                         : WebDemoPortalColors.oliveText,
@@ -832,7 +1033,7 @@ class _ScenarioChip extends StatelessWidget {
         splashColor: WebDemoPortalColors.cardBorder,
         child: Container(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: WebDemoPortalColors.cardBorder),
@@ -846,6 +1047,7 @@ class _ScenarioChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.labelMedium.copyWith(
                 color: WebDemoPortalColors.oliveText,
+                fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
